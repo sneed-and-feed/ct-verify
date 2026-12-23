@@ -1,0 +1,20 @@
+# Raw bulk downloads & DuckDB caches (reproducible via scripts)
+data/raw/
+data/db/
+*.json.gz
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Python / uv / node
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+
+# Secrets & temp
+.env
+tmp_*/
+*.tmp
