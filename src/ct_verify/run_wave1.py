@@ -210,30 +210,33 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
     )
     (DB_DIR / "trial_digests.json").write_text(json.dumps(trial_digests), encoding="utf-8")
 
-    # 4. Cross-source PubMed audit (Wave 1.5)
+    # 4. Cross-source PubMed audit (Wave 1.5 — free mode 3 req/s handles 2,400 batched PMIDs in ~16s)
     xref_stats: dict[str, Any] = {"skipped": skip_pubmed}
     if not skip_pubmed:
-        # Feed top internal anomalies + high-enrollment studies with RESULT PMIDs
-        ranked_internal = sorted(
-            [w for w in all_witnesses if w.linked_pmids_result],
-            key=lambda w: w.severity_score,
-            reverse=True,
-        )
+        # Stratify top internal anomalies across EVERY invariant family so PubMed checks all signal types
+        by_fam_linked: dict[str, list[Witness]] = defaultdict(list)
+        for w in all_witnesses:
+            if w.linked_pmids_result:
+                by_fam_linked[w.invariant_id].append(w)
         cand_ncts: list[str] = []
         seen_c: set[str] = set()
-        for w in ranked_internal:
-            if w.nct_id not in seen_c:
-                seen_c.add(w.nct_id)
-                cand_ncts.append(w.nct_id)
-            if len(cand_ncts) >= 250:
-                break
+        for fam in ("INV-FLOW", "INV-AE", "INV-STAT", "INV-BASE", "INV-DUP", "INV-TEMP", "INV-SCHEMA"):
+            fam_ws = sorted(by_fam_linked.get(fam, []), key=lambda w: w.severity_score, reverse=True)
+            added = 0
+            for w in fam_ws:
+                if w.nct_id not in seen_c:
+                    seen_c.add(w.nct_id)
+                    cand_ncts.append(w.nct_id)
+                    added += 1
+                if added >= 80:
+                    break
         # Pad with largest completed Phase 2/3/4 RESULT-linked trials for high-impact discovery
         big_linked = sorted(
             [n for n, d in trial_digests.items() if d["result_pmids"] and n not in seen_c and (d.get("enrollment_count") or 0) >= 200],
             key=lambda n: trial_digests[n].get("enrollment_count") or 0,
             reverse=True,
         )
-        cand_ncts.extend(big_linked[:150])
+        cand_ncts.extend(big_linked[:250])
         xref_ws, xref_stats = run_pubmed_cross_audit(
             trial_digests, cand_ncts, ts, next_id,
             control_sample_size=300, max_total_pmids=max_total_pmids,
@@ -241,7 +244,7 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
         all_witnesses.extend(xref_ws)
         all_clusters = dup_clusters + build_sponsor_and_year_clusters(all_witnesses, dict(res_sponsor_totals), dict(res_year_totals))
 
-    # 5. Prevalence summary with exact denominators
+    # 5. Prevalence summary with exact denominators & yearly failure breakdown
     denom_by_inv = {
         "INV-TEMP": len(seen_proto_ncts),
         "INV-SCHEMA": len(seen_proto_ncts),
@@ -253,8 +256,12 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
         "INV-XREF-PUB": xref_stats.get("n_candidate_ncts", 0) + xref_stats.get("n_control_ncts", 0),
     }
     sub_groups: dict[tuple[str, str], list[Witness]] = defaultdict(list)
+    yr_inv_ncts: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for w in all_witnesses:
         sub_groups[(w.invariant_id, w.sub_rule)].append(w)
+        yr = (w.results_first_post_date or "")[:4]
+        if len(yr) == 4 and yr.isdigit():
+            yr_inv_ncts[yr][w.invariant_id].add(w.nct_id)
 
     by_sub_rule = []
     for (inv_id, sub), ws in sorted(sub_groups.items()):
@@ -269,8 +276,21 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
             "rate": round(uniq / denom, 6) if denom else None,
         })
 
-    # Count title-exact duplicate registrations across 617K (informational)
-    title_dup_clusters = {k: v for k, v in title_dup_map.items() if len(set(v)) >= 2}
+    yearly_rates = {}
+    for yr in sorted(res_year_totals.keys()):
+        tot_y = res_year_totals[yr]
+        yearly_rates[yr] = {
+            "total_results_studies": tot_y,
+            "failing_by_invariant": {inv: len(ns) for inv, ns in sorted(yr_inv_ncts.get(yr, {}).items())},
+        }
+
+    # Export exact title+sponsor+enrollment duplicate groups sample (617K sweep)
+    title_dup_clusters = {k: sorted(set(v)) for k, v in title_dup_map.items() if len(set(v)) >= 2}
+    title_dup_sample = [
+        {"brief_title": k[0], "lead_sponsor": k[1], "enrollment": k[2], "nct_ids": v}
+        for k, v in sorted(title_dup_clusters.items(), key=lambda kv: (len(kv[1]), kv[0][2]), reverse=True)[:50]
+    ]
+    (DATA_DIR / "title_dups_sample.json").write_text(json.dumps(title_dup_sample, indent=2), encoding="utf-8")
 
     prevalence = {
         "data_timestamp": ts,
@@ -284,39 +304,49 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
         "xref_stats": xref_stats,
         "by_sub_rule": by_sub_rule,
         "results_studies_by_year": dict(sorted(res_year_totals.items())),
+        "yearly_failures": yearly_rates,
     }
     (DATA_DIR / "prevalence_summary.json").write_text(json.dumps(prevalence, indent=2), encoding="utf-8")
     (DATA_DIR / "sponsor_clusters.json").write_text(
         json.dumps([c.model_dump() for c in all_clusters[:200]], indent=2), encoding="utf-8"
     )
 
-    # 6. Build DuckDB database for fast ad-hoc queries & Wave 2/3 slicing
+    # 6. Bulk load DuckDB via PyArrow (sub-second for 617K rows!)
+    import pyarrow as pa
+
+    proto_tbl = pa.table({
+        "nct_id": [r[0] for r in proto_rows],
+        "lead_sponsor": [r[1] for r in proto_rows],
+        "overall_status": [r[2] for r in proto_rows],
+        "study_type": [r[3] for r in proto_rows],
+        "phase": [r[4] for r in proto_rows],
+        "enrollment_count": pa.array([r[5] for r in proto_rows], type=pa.int64()),
+        "enrollment_type": [r[6] for r in proto_rows],
+        "has_results": pa.array([r[7] for r in proto_rows], type=pa.bool_()),
+        "start_date": [r[8] for r in proto_rows],
+        "results_first_post_date": [r[9] for r in proto_rows],
+    })
+    wit_tbl = pa.table({
+        "witness_id": [w.witness_id for w in all_witnesses],
+        "invariant_id": [w.invariant_id for w in all_witnesses],
+        "sub_rule": [w.sub_rule for w in all_witnesses],
+        "severity_tier": [w.severity_tier for w in all_witnesses],
+        "severity_score": pa.array([w.severity_score for w in all_witnesses], type=pa.float64()),
+        "nct_id": [w.nct_id for w in all_witnesses],
+        "lead_sponsor": [w.lead_sponsor or "" for w in all_witnesses],
+        "phase": [w.phase or "" for w in all_witnesses],
+        "enrollment_count": pa.array([w.enrollment_count for w in all_witnesses], type=pa.int64()),
+        "results_first_post_date": [w.results_first_post_date or "" for w in all_witnesses],
+        "predicate_violated": [w.predicate_violated for w in all_witnesses],
+        "explanation": [w.explanation for w in all_witnesses],
+    })
     con = duckdb.connect(str(DUCKDB_PATH))
+    con.register("_proto_tbl", proto_tbl)
     con.execute("DROP TABLE IF EXISTS studies_proto")
-    con.execute(
-        "CREATE TABLE studies_proto (nct_id VARCHAR, lead_sponsor VARCHAR, overall_status VARCHAR, "
-        "study_type VARCHAR, phase VARCHAR, enrollment_count BIGINT, enrollment_type VARCHAR, "
-        "has_results BOOLEAN, start_date VARCHAR, results_first_post_date VARCHAR)"
-    )
-    con.executemany("INSERT INTO studies_proto VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", proto_rows)
+    con.execute("CREATE TABLE studies_proto AS SELECT * FROM _proto_tbl")
+    con.register("_wit_tbl", wit_tbl)
     con.execute("DROP TABLE IF EXISTS witnesses")
-    con.execute(
-        "CREATE TABLE witnesses (witness_id VARCHAR, invariant_id VARCHAR, sub_rule VARCHAR, "
-        "severity_tier VARCHAR, severity_score DOUBLE, nct_id VARCHAR, lead_sponsor VARCHAR, "
-        "phase VARCHAR, enrollment_count BIGINT, results_first_post_date VARCHAR, "
-        "predicate_violated VARCHAR, explanation VARCHAR)"
-    )
-    con.executemany(
-        "INSERT INTO witnesses VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [
-            (
-                w.witness_id, w.invariant_id, w.sub_rule, w.severity_tier, w.severity_score,
-                w.nct_id, w.lead_sponsor, w.phase, w.enrollment_count, w.results_first_post_date,
-                w.predicate_violated, w.explanation,
-            )
-            for w in all_witnesses
-        ],
-    )
+    con.execute("CREATE TABLE witnesses AS SELECT * FROM _wit_tbl")
     con.close()
 
     # 7. Build Investigation Docket & export proof-carrying witness artifacts (.json + .smt2)
@@ -327,11 +357,12 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
         if w.witness_id in smt_blobs:
             (WITNESS_DIR / f"{w.witness_id}.smt2").write_text(smt_blobs[w.witness_id], encoding="utf-8")
 
-    # Also export top 200 Z3 SMT files for reproducibility
-    for wid, smt_txt in list(smt_blobs.items())[:200]:
+    # Export top 300 Z3 SMT files sorted by severity_score for reproducibility
+    w_scores = {w.witness_id: w.severity_score for w in all_witnesses if w.witness_id in smt_blobs}
+    for wid in sorted(w_scores, key=lambda k: w_scores[k], reverse=True)[:300]:
         p = WITNESS_DIR / f"{wid}.smt2"
         if not p.exists():
-            p.write_text(smt_txt, encoding="utf-8")
+            p.write_text(smt_blobs[wid], encoding="utf-8")
 
     write_docket_outputs(docket, prevalence, manifest, DATA_DIR, SWARM_DIR)
     print(f"[wave1] COMPLETE! Docket={len(docket)} entries -> data/docket.md | DuckDB -> {DUCKDB_PATH}", flush=True)
@@ -340,7 +371,7 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 1200) -> None
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Wave 1 formal verification pipeline")
     parser.add_argument("--skip-pubmed", action="store_true")
-    parser.add_argument("--max-pmids", type=int, default=1200)
+    parser.add_argument("--max-pmids", type=int, default=2400)
     args = parser.parse_args()
     run_wave1(skip_pubmed=args.skip_pubmed, max_total_pmids=args.max_pmids)
 

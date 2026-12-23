@@ -25,7 +25,7 @@ from ct_verify.schemas import Witness
 _RATIO_PARAM_RE = re.compile(r"\b(odds\s*ratio|risk\s*ratio|relative\s*risk|hazard\s*ratio|rate\s*ratio|incidence\s*rate\s*ratio|geometric\s*mean\s*ratio)\b", re.I)
 _DIFF_PARAM_RE = re.compile(r"\b(mean\s*difference|difference\s*of\s*means|risk\s*difference|proportion\s*difference|rate\s*difference)\b", re.I)
 _ADJUSTED_RE = re.compile(
-    r"\b(adjust|stratif|cmh|mantel|cochran|cluster|ancova|anova|mmrm|mixed|gee|logistic|regression|cox|proportional|kaplan|log[- ]?rank|bonferroni|holm|hochberg|dunnett|tukey|benjamini|fdr|gatekeep|hierarch|step[- ]?down|multiplicity|interim|alpha\s*spend|o'brien|lan[- ]?demets|covariate|bayes|marginal|gee|wilcoxon|mann[- ]?whitney|kruskal|friedman|mcnemar|crossover|paired|exact\s+unconditional|firth|permutation|bootstrap)\b",
+    r"\b(adjust\w*|stratif\w*|cmh|mantel|cochran|cluster\w*|ancova|anova|mmrm|mixed|gee|logistic|regress\w*|cox|proportional|kaplan|log[- ]?rank|bonferroni|holm|hochberg|dunnett|tukey|benjamini|fdr|gatekeep\w*|hierarch\w*|step[- ]?down|multiplicity|interim|alpha\s*spend\w*|o'?brien|lan[- ]?demets|covariate\w*|bayes\w*|marginal|wilcoxon|mann[- ]?whitney|kruskal|friedman|mcnemar|cross[- ]?over|paired|exact\s+unconditional|firth|permut\w*|bootstrap\w*|non[- ]?inferior\w*|equivalen\w*|van\s+elteren|jonckheere|spearman|kendall)\b",
     re.I,
 )
 _UNADJ_BINARY_RE = re.compile(r"^\s*(fisher'?s?\s*exact|chi[- ]?squared?|pearson'?s?\s*chi[- ]?squared?|wald|z[- ]?test|two[- ]?proportion)\b", re.I)
