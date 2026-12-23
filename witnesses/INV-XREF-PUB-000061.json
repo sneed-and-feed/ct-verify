@@ -1,0 +1,50 @@
+{
+  "witness_id": "INV-XREF-PUB-000061",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "sample_size_2x_mismatch",
+  "severity_tier": "XREF_MISMATCH",
+  "severity_score": 94.0,
+  "nct_id": "NCT00006392",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "SWOG Cancer Research Network",
+  "phase": "PHASE3",
+  "enrollment_count": 35533,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2012-11-06",
+  "preconditions_verified": [
+    "actual_enrollment_ge_50",
+    "all_abstract_Ns_differ_ge_1.8x"
+  ],
+  "json_paths": [
+    "protocolSection.designModule.enrollmentInfo",
+    "protocolSection.referencesModule.references"
+  ],
+  "observed_values": {
+    "pmid": "19066370",
+    "title": "Effect of selenium and vitamin E on risk of prostate cancer and other cancers: the Selenium and Vitamin E Cancer Prevention Trial (SELECT).",
+    "ctgov_enrollment": 35533,
+    "abstract_ns_extracted": [
+      416,
+      432,
+      437,
+      473
+    ],
+    "closest_n": 473,
+    "is_control": false
+  },
+  "predicate_violated": "CT.gov ACTUAL EnrollmentCount approx PubMed abstract N",
+  "explanation": "NCT00006392 lists ACTUAL EnrollmentCount=35533, whereas linked RESULT PMID 19066370 mentions N=[416, 432, 437, 473] (>= 75.1x divergence).",
+  "magnitude": {
+    "ratio": 75.12,
+    "abs_diff": 35060,
+    "in_control_slice": false
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "19066370",
+    "21990298"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

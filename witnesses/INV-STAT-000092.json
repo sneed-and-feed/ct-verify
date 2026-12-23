@@ -1,0 +1,39 @@
+{
+  "witness_id": "INV-STAT-000092",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "estimate_outside_ci",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 97.0,
+  "nct_id": "NCT01857362",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Swedish Orphan Biovitrum",
+  "phase": "PHASE1",
+  "enrollment_count": 12,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2014-10-27",
+  "preconditions_verified": [
+    "two_sided_ci",
+    "non_censored",
+    "exact_rounding_intervals"
+  ],
+  "json_paths": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[0].analyses[0]"
+  ],
+  "observed_values": {
+    "measure_title": "The Area Under the Serum Concentration vs. Time Profile During 72 Hours After Dose (AUC72h).",
+    "paramType": "Ratio of geomectric means",
+    "paramValue": "1,016",
+    "ciLowerLimit": "0.988",
+    "ciUpperLimit": "1.045"
+  },
+  "predicate_violated": "ciLowerLimit <= paramValue <= ciUpperLimit",
+  "explanation": "Outcome 'The Area Under the Serum Concentration vs. Time Profile During 72 Hours After Dose (AUC72h).' point estimate Ratio of geomectric means=1,016 falls outside its CI [0.988, 1.045].",
+  "magnitude": {
+    "abs_diff": 1014.4545
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

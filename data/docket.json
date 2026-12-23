@@ -1,0 +1,2147 @@
+[
+  {
+    "docket_id": "DK-01",
+    "entry_type": "cluster",
+    "invariant_id": "INV-AE",
+    "sub_rule": "ae_at_risk_far_exceeds_enrollment",
+    "priority_score": 92.57,
+    "nct_ids": [
+      "NCT00205803",
+      "NCT00365300",
+      "NCT00366340",
+      "NCT00366548",
+      "NCT00366678",
+      "NCT00366899",
+      "NCT00368966",
+      "NCT00384059",
+      "NCT00452790",
+      "NCT00464945"
+    ],
+    "linked_pmids": [],
+    "headline": "[lead_sponsor] Wyeth is now a wholly owned subsidiary of Pfi: 19/89 fail ae_at_risk_far_exceeds_enrollment",
+    "witness": {
+      "witness_id": "INV-AE-000409",
+      "invariant_id": "INV-AE",
+      "sub_rule": "ae_at_risk_far_exceeds_enrollment",
+      "severity_tier": "SOFT_ANOMALY",
+      "severity_score": 92.0,
+      "nct_id": "NCT00500357",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Wyeth is now a wholly owned subsidiary of Pfizer",
+      "phase": "PHASE3",
+      "enrollment_count": 105,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2011-02-17",
+      "preconditions_verified": [
+        "actual_enrollment",
+        "non_crossover_non_sequential",
+        "excluded_summary_and_non_person_units",
+        "ratio_gt_2.5x"
+      ],
+      "json_paths": [
+        "protocolSection.designModule.enrollmentInfo",
+        "resultsSection.adverseEventsModule.eventGroups"
+      ],
+      "observed_values": {
+        "actual_enrollment": 105,
+        "sum_ae_numAtRisk": 1559,
+        "ratio": 14.85,
+        "n_event_groups": 7
+      },
+      "predicate_violated": "sum(AE.numAtRisk) <= 2.5 * EnrollmentCount (non-crossover)",
+      "explanation": "Sum of AE numAtRisk across non-summary groups is 1559 vs ACTUAL EnrollmentCount=105 (14.85x \u2014 check duplicate arm/pooled/exposure-unit bug).",
+      "magnitude": {
+        "abs_diff": 1454,
+        "ratio": 14.85
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-SP-0040",
+      "invariant_id": "INV-AE",
+      "sub_rule": "ae_at_risk_far_exceeds_enrollment",
+      "group_key": "Wyeth is now a wholly owned subsidiary of Pfizer",
+      "group_type": "lead_sponsor",
+      "affected_nct_count": 19,
+      "total_tested_for_group": 89,
+      "failure_rate": 0.2135,
+      "sample_nct_ids": [
+        "NCT00205803",
+        "NCT00365300",
+        "NCT00366340",
+        "NCT00366548",
+        "NCT00366678",
+        "NCT00366899",
+        "NCT00368966",
+        "NCT00384059",
+        "NCT00452790",
+        "NCT00464945",
+        "NCT00474539",
+        "NCT00475033",
+        "NCT00500357",
+        "NCT00546572",
+        "NCT00574795"
+      ],
+      "total_enrollment": 7797,
+      "representative_witness_id": "INV-AE-000409",
+      "notes": "19/89 trials failed INV-AE:ae_at_risk_far_exceeds_enrollment"
+    },
+    "red_team_questions": [
+      "Check AE timeFrame, populationDescription, and notes for exposure-time/multiple-enrollment/non-TEAE explanations.",
+      "For Frechet violations, confirm exact JSON integers on live API and check whether NLM displays a warning on the web record.",
+      "Check arXiv/PubMed/FAERS/FDA literature to see if this trial's AE totals contaminated any meta-analysis or safety review."
+    ]
+  },
+  {
+    "docket_id": "DK-02",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-XREF-PUB",
+    "sub_rule": "retracted_result_publication",
+    "priority_score": 87.3,
+    "nct_ids": [
+      "NCT00149227"
+    ],
+    "linked_pmids": [
+      "19723695"
+    ],
+    "headline": "NCT00149227 (retracted_result_publication): ClinicalTrials.gov NCT00149227 cites PMID 19723695 as type=RESULT, which is flagged RETRACTED or Expression of Conc",
+    "witness": {
+      "witness_id": "INV-XREF-PUB-000126",
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "retracted_result_publication",
+      "severity_tier": "XREF_MISMATCH",
+      "severity_score": 98.0,
+      "nct_id": "NCT00149227",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Kyoto Prefectural University of Medicine",
+      "phase": "PHASE4",
+      "enrollment_count": 3031,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2012-12-12",
+      "preconditions_verified": [
+        "pubmed_retraction_pt_or_title",
+        "ctgov_type_RESULT"
+      ],
+      "json_paths": [
+        "protocolSection.referencesModule.references"
+      ],
+      "observed_values": {
+        "pmid": "19723695",
+        "title": "Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study.",
+        "journal": "European heart journal",
+        "pubdate": "2009 Oct",
+        "is_control": false,
+        "doi": "10.1093/eurheartj/ehp363"
+      },
+      "predicate_violated": "RESULT publication should not be retracted/EOC unflagged",
+      "explanation": "ClinicalTrials.gov NCT00149227 cites PMID 19723695 as type=RESULT, which is flagged RETRACTED or Expression of Concern on PubMed ('Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KY').",
+      "magnitude": {
+        "retracted": true,
+        "in_control_slice": false
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "19723695"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Read the full PubMed abstract (and Europe PMC OA full text if available) to rule out interim-cut, subgroup-N, or secondary-endpoint confusion.",
+      "Verify retraction/erratum notice text directly and check whether ClinicalTrials.gov has any unlinked warning or post-retraction update.",
+      "Check arXiv/PubMed citations of the retracted/contradictory NCT-PMID pair for downstream contamination."
+    ]
+  },
+  {
+    "docket_id": "DK-03",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-FLOW",
+    "sub_rule": "started_exceeds_actual_enrollment",
+    "priority_score": 86.83,
+    "nct_ids": [
+      "NCT00490919"
+    ],
+    "linked_pmids": [
+      "21945130"
+    ],
+    "headline": "NCT00490919 (started_exceeds_actual_enrollment): Sum of Period 0 STARTED across 3 arms is 1024, exceeding ACTUAL EnrollmentCount=539 by +485 (90.0%).",
+    "witness": {
+      "witness_id": "INV-FLOW-000224",
+      "invariant_id": "INV-FLOW",
+      "sub_rule": "started_exceeds_actual_enrollment",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 100.0,
+      "nct_id": "NCT00490919",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Purdue Pharma LP",
+      "phase": "PHASE3",
+      "enrollment_count": 539,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2010-09-09",
+      "preconditions_verified": [
+        "actual_enrollment",
+        "non_crossover",
+        "non_sequential",
+        "excluded_total_groups"
+      ],
+      "json_paths": [
+        "protocolSection.designModule.enrollmentInfo",
+        "resultsSection.participantFlowModule.periods[0].milestones"
+      ],
+      "observed_values": {
+        "actual_enrollment": 539,
+        "sum_period0_started": 1024,
+        "per_group_started": {
+          "FG000": 1024,
+          "FG001": 0,
+          "FG002": 0
+        }
+      },
+      "predicate_violated": "sum(Period[0].STARTED) <= EnrollmentInfo.count (ACTUAL)",
+      "explanation": "Sum of Period 0 STARTED across 3 arms is 1024, exceeding ACTUAL EnrollmentCount=539 by +485 (90.0%).",
+      "magnitude": {
+        "abs_diff": 485,
+        "rel_diff": 0.8998144712430427
+      },
+      "smtlib2_ref": "witnesses/INV-FLOW-000224.smt2",
+      "unsat_core": [
+        "obs_enrollment_actual",
+        "obs_started_p0_FG002",
+        "obs_started_p0_FG000",
+        "obs_started_p0_FG001",
+        "bnd_sum_started_le_enrollment"
+      ],
+      "linked_pmids_result": [
+        "21945130"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Confirm via live API v2 JSON whether crossover, re-randomization, or rollover arms explain the count imbalance.",
+      "Check preAssignmentDetails, recruitmentDetails, and period descriptions for screening failures or off-protocol additions.",
+      "Search PubMed/Europe PMC/web for the NCT ID to check if published CONSORT flow matches or copied the bad number."
+    ]
+  },
+  {
+    "docket_id": "DK-04",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "negative_ratio_estimate",
+    "priority_score": 85.8,
+    "nct_ids": [
+      "NCT00335452"
+    ],
+    "linked_pmids": [
+      "20818903",
+      "20818910",
+      "20817281",
+      "20817280"
+    ],
+    "headline": "NCT00335452 (negative_ratio_estimate): Outcome 'First Occurrence of CV Death / MI / Stroke - Interaction Clopidogrel Treatment Regimen and ASA Dose Level'",
+    "witness": {
+      "witness_id": "INV-STAT-000014",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "negative_ratio_estimate",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 94.0,
+      "nct_id": "NCT00335452",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Sanofi",
+      "phase": "PHASE3",
+      "enrollment_count": 25086,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2010-10-07",
+      "preconditions_verified": [
+        "ratio_paramType"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[3].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "First Occurrence of CV Death / MI / Stroke - Interaction Clopidogrel Treatment Regimen and ASA Dose Level",
+        "paramType": "Relative Risk Reduction (%)",
+        "paramValue": "-6.5"
+      },
+      "predicate_violated": "ratio_estimate >= 0",
+      "explanation": "Outcome 'First Occurrence of CV Death / MI / Stroke - Interaction Clopidogrel Treatment Regimen and ASA Dose Level' reports negative Relative Risk Reduction (%)=-6.5.",
+      "magnitude": {
+        "paramValue": -6.5
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "20818903",
+        "20818910",
+        "20817281",
+        "20817280"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-05",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-XREF-PUB",
+    "sub_rule": "sample_size_2x_mismatch",
+    "priority_score": 85.8,
+    "nct_ids": [
+      "NCT00047385"
+    ],
+    "linked_pmids": [
+      "21714641",
+      "21248232",
+      "21119104",
+      "19711141",
+      "18024436"
+    ],
+    "headline": "NCT00047385 (sample_size_2x_mismatch): NCT00047385 lists ACTUAL EnrollmentCount=53454, whereas linked RESULT PMID 21119104 mentions N=[53] (>= 1008.6x div",
+    "witness": {
+      "witness_id": "INV-XREF-PUB-000055",
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "sample_size_2x_mismatch",
+      "severity_tier": "XREF_MISMATCH",
+      "severity_score": 94.0,
+      "nct_id": "NCT00047385",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "National Cancer Institute (NCI)",
+      "phase": "PHASE3",
+      "enrollment_count": 53454,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2012-07-06",
+      "preconditions_verified": [
+        "actual_enrollment_ge_50",
+        "all_abstract_Ns_differ_ge_1.8x"
+      ],
+      "json_paths": [
+        "protocolSection.designModule.enrollmentInfo",
+        "protocolSection.referencesModule.references"
+      ],
+      "observed_values": {
+        "pmid": "21119104",
+        "title": "Baseline characteristics of participants in the randomized national lung screening trial.",
+        "ctgov_enrollment": 53454,
+        "abstract_ns_extracted": [
+          53
+        ],
+        "closest_n": 53,
+        "is_control": false
+      },
+      "predicate_violated": "CT.gov ACTUAL EnrollmentCount approx PubMed abstract N",
+      "explanation": "NCT00047385 lists ACTUAL EnrollmentCount=53454, whereas linked RESULT PMID 21119104 mentions N=[53] (>= 1008.6x divergence).",
+      "magnitude": {
+        "ratio": 1008.57,
+        "abs_diff": 53401,
+        "in_control_slice": false
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "21714641",
+        "21248232",
+        "21119104",
+        "19711141",
+        "18024436"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Read the full PubMed abstract (and Europe PMC OA full text if available) to rule out interim-cut, subgroup-N, or secondary-endpoint confusion.",
+      "Verify retraction/erratum notice text directly and check whether ClinicalTrials.gov has any unlinked warning or post-retraction update.",
+      "Check arXiv/PubMed citations of the retracted/contradictory NCT-PMID pair for downstream contamination."
+    ]
+  },
+  {
+    "docket_id": "DK-06",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "pvalue_out_of_domain",
+    "priority_score": 84.55,
+    "nct_ids": [
+      "NCT01620528"
+    ],
+    "linked_pmids": [
+      "28525302"
+    ],
+    "headline": "NCT01620528 (pvalue_out_of_domain): Outcome 'Percent Change From Baseline to Month 2 in Mean Pain Score for DYS' reports impossible pValue='-30.79' out",
+    "witness": {
+      "witness_id": "INV-STAT-000073",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "pvalue_out_of_domain",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 96.0,
+      "nct_id": "NCT01620528",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "AbbVie (prior sponsor, Abbott)",
+      "phase": "PHASE3",
+      "enrollment_count": 872,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2018-09-18",
+      "preconditions_verified": [
+        "unconstrained_parse"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[30].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Percent Change From Baseline to Month 2 in Mean Pain Score for DYS",
+        "pValue": "-30.79"
+      },
+      "predicate_violated": "0 <= pValue <= 1",
+      "explanation": "Outcome 'Percent Change From Baseline to Month 2 in Mean Pain Score for DYS' reports impossible pValue='-30.79' outside [0, 1].",
+      "magnitude": {
+        "observed_p": -30.79
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "28525302"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-07",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "pvalue_out_of_domain",
+    "priority_score": 84.0,
+    "nct_ids": [
+      "NCT00286442"
+    ],
+    "linked_pmids": [
+      "19125992",
+      "19793357"
+    ],
+    "headline": "NCT00286442 (pvalue_out_of_domain): Outcome 'Change From Baseline in Fasting Proinsulin (Week 26).' reports impossible pValue='1.6' outside [0, 1].",
+    "witness": {
+      "witness_id": "INV-STAT-000012",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "pvalue_out_of_domain",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 96.0,
+      "nct_id": "NCT00286442",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Takeda",
+      "phase": "PHASE3",
+      "enrollment_count": 527,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2011-08-25",
+      "preconditions_verified": [
+        "unconstrained_parse"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[21].analyses[1]"
+      ],
+      "observed_values": {
+        "measure_title": "Change From Baseline in Fasting Proinsulin (Week 26).",
+        "pValue": "1.6"
+      },
+      "predicate_violated": "0 <= pValue <= 1",
+      "explanation": "Outcome 'Change From Baseline in Fasting Proinsulin (Week 26).' reports impossible pValue='1.6' outside [0, 1].",
+      "magnitude": {
+        "observed_p": 1.6
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "19125992",
+        "19793357"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-08",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-BASE",
+    "sub_rule": "sex_eligibility_contradiction",
+    "priority_score": 82.6,
+    "nct_ids": [
+      "NCT04424316"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT04424316 (sex_eligibility_contradiction): Trial restricted eligibility.sex='FEMALE', yet baseline arm BG002 reports 1865 male participants.",
+    "witness": {
+      "witness_id": "INV-BASE-001027",
+      "invariant_id": "INV-BASE",
+      "sub_rule": "sex_eligibility_contradiction",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 98.0,
+      "nct_id": "NCT04424316",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Pfizer",
+      "phase": "PHASE3",
+      "enrollment_count": 14727,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2025-02-11",
+      "preconditions_verified": [
+        "eligibility_sex_FEMALE",
+        "count_of_participants"
+      ],
+      "json_paths": [
+        "protocolSection.eligibilityModule.sex",
+        "resultsSection.baselineCharacteristicsModule.measures[1]"
+      ],
+      "observed_values": {
+        "eligibility_sex": "FEMALE",
+        "group_id": "BG002",
+        "group_title": "Infant Participants: RSVpreF",
+        "cats": {
+          "female": 1794,
+          "male": 1865
+        }
+      },
+      "predicate_violated": "eligibility.sex == 'FEMALE' => baseline.male == 0",
+      "explanation": "Trial restricted eligibility.sex='FEMALE', yet baseline arm BG002 reports 1865 male participants.",
+      "magnitude": {
+        "abs_diff": 1865,
+        "rel_diff": 0.5097021044001093
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check measure description/populationDescription for subgroup denominators or rounding/truncation rules.",
+      "For sex/age eligibility contradictions, check if protocol amendment widened eligibility or record had a dropdown coding typo.",
+      "Verify whether linked RESULT paper reports the same impossible baseline percentage/age/sex."
+    ]
+  },
+  {
+    "docket_id": "DK-09",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "binary_2x2_pvalue_mismatch",
+    "priority_score": 82.06,
+    "nct_ids": [
+      "NCT03182686"
+    ],
+    "linked_pmids": [
+      "29910837"
+    ],
+    "headline": "NCT03182686 (binary_2x2_pvalue_mismatch): 2x2 table [[102, 42], [15, 9]] yields p in [0.4111, 0.5604] (Fisher=0.4734), contradicting reported pValue='<0.0001",
+    "witness": {
+      "witness_id": "INV-STAT-000182",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "binary_2x2_pvalue_mismatch",
+      "severity_tier": "STAT_CONTRADICTION",
+      "severity_score": 95.0,
+      "nct_id": "NCT03182686",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Ampio Pharmaceuticals. Inc.",
+      "phase": "PHASE3",
+      "enrollment_count": 168,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2022-08-08",
+      "preconditions_verified": [
+        "unadjusted_binary_method",
+        "2_arms",
+        "exact_integer_counts",
+        "no_adjusted_keywords"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[0].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Number of Participants Classified as Responders",
+        "method": "Fisher Exact",
+        "table_2x2": [
+          [
+            102,
+            42
+          ],
+          [
+            15,
+            9
+          ]
+        ],
+        "reported_p": "<0.0001",
+        "recomputed_fisher_p": 0.473381,
+        "recomputed_range": [
+          0.411066,
+          0.560389
+        ]
+      },
+      "predicate_violated": "pValue_reported consistent with Fisher/Chi2(2x2)",
+      "explanation": "2x2 table [[102, 42], [15, 9]] yields p in [0.4111, 0.5604] (Fisher=0.4734), contradicting reported pValue='<0.0001' (method='Fisher Exact').",
+      "magnitude": {
+        "decision_flip": true,
+        "recomputed_fisher_p": 0.47338068494434116,
+        "reported_p_mid": 5e-05
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "29910837"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-10",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "ci_excludes_null_but_nonsig_p",
+    "priority_score": 81.49,
+    "nct_ids": [
+      "NCT01818258"
+    ],
+    "linked_pmids": [
+      "33464021"
+    ],
+    "headline": "NCT01818258 (ci_excludes_null_but_nonsig_p): 95% CI [-0.4, 0.5] strictly excludes null=1, yet reported pValue=0.89 (>0.08).",
+    "witness": {
+      "witness_id": "INV-STAT-000090",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_excludes_null_but_nonsig_p",
+      "severity_tier": "STAT_CONTRADICTION",
+      "severity_score": 96.0,
+      "nct_id": "NCT01818258",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "International Maternal Pediatric Adolescent AIDS Clinical Trials Group",
+      "phase": "PHASE4",
+      "enrollment_count": 52,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2021-08-12",
+      "preconditions_verified": [
+        "two_sided_95_ci",
+        "superiority_only",
+        "no_multiplicity_or_adjusted_keywords"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[7].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Plasma Clearance of Lamivudine",
+        "paramType": "Geometric Mean Ratio",
+        "paramValue": "0.0",
+        "ci": [
+          "-0.4",
+          "0.5"
+        ],
+        "pValue": "0.89",
+        "method": "t-test, 2 sided"
+      },
+      "predicate_violated": "null(1) not in 95% CI => pValue <= 0.05",
+      "explanation": "95% CI [-0.4, 0.5] strictly excludes null=1, yet reported pValue=0.89 (>0.08).",
+      "magnitude": {
+        "reported_p": 0.89,
+        "null": 1.0
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "33464021"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-11",
+    "entry_type": "cluster",
+    "invariant_id": "INV-DUP",
+    "sub_rule": "ae_table_exact_clone",
+    "priority_score": 81.02,
+    "nct_ids": [
+      "NCT00567398",
+      "NCT00567489",
+      "NCT01219959"
+    ],
+    "linked_pmids": [],
+    "headline": "[fingerprint] e8ea3fbabbc17e500c8449a7: 3/? fail ae_table_exact_clone",
+    "witness": {
+      "witness_id": "INV-DUP-000003",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "severity_tier": "CLUSTER_SIGNAL",
+      "severity_score": 94.0,
+      "nct_id": "NCT00567398",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Vantive Health LLC",
+      "phase": "PHASE3",
+      "enrollment_count": 43,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2019-06-03",
+      "preconditions_verified": [
+        "distinct_canonical_nct_ids",
+        "non_trivial_numeric_rows_ge_threshold"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule"
+      ],
+      "observed_values": {
+        "fingerprint_sha256_24": "e8ea3fbabbc17e500c8449a7",
+        "n_cloned_trials": 3,
+        "n_numeric_rows": 515,
+        "sponsors": [
+          "Vantive Health LLC"
+        ],
+        "nct_ids": [
+          "NCT00567398",
+          "NCT00567489",
+          "NCT01219959"
+        ]
+      },
+      "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+      "explanation": "3 distinct canonical NCT records (NCT00567398, NCT00567489, NCT01219959) share an identical 515-row numeric AE fingerprint (sponsors: Vantive Health LLC).",
+      "magnitude": {
+        "n_cloned_trials": 3,
+        "n_numeric_rows": 515,
+        "total_enrollment": 251
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [
+        "NCT00567489",
+        "NCT01219959"
+      ],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-INV-DUP-000003",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "group_key": "e8ea3fbabbc17e500c8449a7",
+      "group_type": "fingerprint",
+      "affected_nct_count": 3,
+      "total_tested_for_group": null,
+      "failure_rate": null,
+      "sample_nct_ids": [
+        "NCT00567398",
+        "NCT00567489",
+        "NCT01219959"
+      ],
+      "total_enrollment": 251,
+      "representative_witness_id": "INV-DUP-000003",
+      "notes": "sponsors=['Vantive Health LLC'] rows=515"
+    },
+    "red_team_questions": [
+      "Verify whether the duplicate NCT IDs are unmerged duplicate registrations (same protocol/alias candidates) vs distinct trials with copy-pasted tables!",
+      "Check if both NCT IDs were double-counted in any systematic review, meta-analysis, or ML clinical-trial benchmark on arXiv."
+    ]
+  },
+  {
+    "docket_id": "DK-12",
+    "entry_type": "cluster",
+    "invariant_id": "INV-DUP",
+    "sub_rule": "outcome_table_exact_clone",
+    "priority_score": 80.64,
+    "nct_ids": [
+      "NCT00255151",
+      "NCT00255164"
+    ],
+    "linked_pmids": [
+      "19681809"
+    ],
+    "headline": "[fingerprint] c7834e8b9aebbaa12791f901: 2/? fail outcome_table_exact_clone",
+    "witness": {
+      "witness_id": "INV-DUP-000016",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "outcome_table_exact_clone",
+      "severity_tier": "CLUSTER_SIGNAL",
+      "severity_score": 85.0,
+      "nct_id": "NCT00255151",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Takeda",
+      "phase": "PHASE3",
+      "enrollment_count": 451,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2009-08-28",
+      "preconditions_verified": [
+        "distinct_canonical_nct_ids",
+        "non_trivial_numeric_rows_ge_threshold"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule"
+      ],
+      "observed_values": {
+        "fingerprint_sha256_24": "c7834e8b9aebbaa12791f901",
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 30,
+        "sponsors": [
+          "Takeda"
+        ],
+        "nct_ids": [
+          "NCT00255151",
+          "NCT00255164"
+        ]
+      },
+      "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+      "explanation": "2 distinct canonical NCT records (NCT00255151, NCT00255164) share an identical 30-row numeric outcome fingerprint (sponsors: Takeda).",
+      "magnitude": {
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 30,
+        "total_enrollment": 902
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "19681809"
+      ],
+      "related_nct_ids": [
+        "NCT00255164"
+      ],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-INV-DUP-000016",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "outcome_table_exact_clone",
+      "group_key": "c7834e8b9aebbaa12791f901",
+      "group_type": "fingerprint",
+      "affected_nct_count": 2,
+      "total_tested_for_group": null,
+      "failure_rate": null,
+      "sample_nct_ids": [
+        "NCT00255151",
+        "NCT00255164"
+      ],
+      "total_enrollment": 902,
+      "representative_witness_id": "INV-DUP-000016",
+      "notes": "sponsors=['Takeda'] rows=30"
+    },
+    "red_team_questions": [
+      "Verify whether the duplicate NCT IDs are unmerged duplicate registrations (same protocol/alias candidates) vs distinct trials with copy-pasted tables!",
+      "Check if both NCT IDs were double-counted in any systematic review, meta-analysis, or ML clinical-trial benchmark on arXiv."
+    ]
+  },
+  {
+    "docket_id": "DK-13",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-XREF-PUB",
+    "sub_rule": "primary_p_vs_abstract_sig",
+    "priority_score": 80.2,
+    "nct_ids": [
+      "NCT02185417"
+    ],
+    "linked_pmids": [
+      "36516076",
+      "37656456"
+    ],
+    "headline": "NCT02185417 (primary_p_vs_abstract_sig): NCT02185417 single primary outcome reports p=0.45, yet linked RESULT PMID 36516076 cites ['<0.001'] (verify primary",
+    "witness": {
+      "witness_id": "INV-XREF-PUB-000076",
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "primary_p_vs_abstract_sig",
+      "severity_tier": "XREF_MISMATCH",
+      "severity_score": 86.0,
+      "nct_id": "NCT02185417",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "VA Office of Research and Development",
+      "phase": "PHASE3",
+      "enrollment_count": 20723,
+      "overall_status": null,
+      "results_first_post_date": "2024-05-22",
+      "preconditions_verified": [],
+      "json_paths": [],
+      "observed_values": {},
+      "predicate_violated": "registry primary p-value directionally consistent with published abstract",
+      "explanation": "NCT02185417 single primary outcome reports p=0.45, yet linked RESULT PMID 36516076 cites ['<0.001'] (verify primary vs secondary in Wave 2!).",
+      "magnitude": {},
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "36516076",
+        "37656456"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Read the full PubMed abstract (and Europe PMC OA full text if available) to rule out interim-cut, subgroup-N, or secondary-endpoint confusion.",
+      "Verify retraction/erratum notice text directly and check whether ClinicalTrials.gov has any unlinked warning or post-retraction update.",
+      "Check arXiv/PubMed citations of the retracted/contradictory NCT-PMID pair for downstream contamination."
+    ]
+  },
+  {
+    "docket_id": "DK-14",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-AE",
+    "sub_rule": "frechet_upper_bound_violated",
+    "priority_score": 80.1,
+    "nct_ids": [
+      "NCT00444600"
+    ],
+    "linked_pmids": [
+      "20427088",
+      "22999634",
+      "26802783",
+      "25439614"
+    ],
+    "headline": "NCT00444600 (frechet_upper_bound_violated): Frechet upper-bound violation in arm EG001: seriousNumAffected=46 exceeds the sum of all listed seriousEvent terms ",
+    "witness": {
+      "witness_id": "INV-AE-000338",
+      "invariant_id": "INV-AE",
+      "sub_rule": "frechet_upper_bound_violated",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 90.0,
+      "nct_id": "NCT00444600",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Jaeb Center for Health Research",
+      "phase": "PHASE3",
+      "enrollment_count": 691,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2011-07-12",
+      "preconditions_verified": [
+        "seriousEvents_complete_reporting"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule.seriousEvents",
+        "resultsSection.adverseEventsModule.eventGroups"
+      ],
+      "observed_values": {
+        "group_id": "EG001",
+        "sum_term_affected": 45,
+        "seriousNumAffected": 46
+      },
+      "predicate_violated": "seriousNumAffected <= sum_term(numAffected)",
+      "explanation": "Frechet upper-bound violation in arm EG001: seriousNumAffected=46 exceeds the sum of all listed seriousEvent terms (45).",
+      "magnitude": {
+        "abs_diff": 1,
+        "rel_diff": 0.021739130434782608
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "20427088",
+        "22999634",
+        "26802783",
+        "25439614"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check AE timeFrame, populationDescription, and notes for exposure-time/multiple-enrollment/non-TEAE explanations.",
+      "For Frechet violations, confirm exact JSON integers on live API and check whether NLM displays a warning on the web record.",
+      "Check arXiv/PubMed/FAERS/FDA literature to see if this trial's AE totals contaminated any meta-analysis or safety review."
+    ]
+  },
+  {
+    "docket_id": "DK-15",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "binary_2x2_pvalue_mismatch",
+    "priority_score": 79.95,
+    "nct_ids": [
+      "NCT03652688"
+    ],
+    "linked_pmids": [
+      "31495379"
+    ],
+    "headline": "NCT03652688 (binary_2x2_pvalue_mismatch): 2x2 table [[151, 239], [189, 240]] yields p in [0.1215, 0.1396] (Fisher=0.136), contradicting reported pValue='.035",
+    "witness": {
+      "witness_id": "INV-STAT-000222",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "binary_2x2_pvalue_mismatch",
+      "severity_tier": "STAT_CONTRADICTION",
+      "severity_score": 95.0,
+      "nct_id": "NCT03652688",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Pacific Institute for Research and Evaluation",
+      "phase": "NA",
+      "enrollment_count": 959,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2025-01-14",
+      "preconditions_verified": [
+        "unadjusted_binary_method",
+        "2_arms",
+        "exact_integer_counts",
+        "no_adjusted_keywords"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[3].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Legally Intoxicated",
+        "method": "Chi-squared, Corrected",
+        "table_2x2": [
+          [
+            151,
+            239
+          ],
+          [
+            189,
+            240
+          ]
+        ],
+        "reported_p": ".035",
+        "recomputed_fisher_p": 0.135971,
+        "recomputed_range": [
+          0.121534,
+          0.139576
+        ]
+      },
+      "predicate_violated": "pValue_reported consistent with Fisher/Chi2(2x2)",
+      "explanation": "2x2 table [[151, 239], [189, 240]] yields p in [0.1215, 0.1396] (Fisher=0.136), contradicting reported pValue='.035' (method='Chi-squared, Corrected').",
+      "magnitude": {
+        "decision_flip": true,
+        "recomputed_fisher_p": 0.13597108443559736,
+        "reported_p_mid": 0.035
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "31495379"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-16",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-SCHEMA",
+    "sub_rule": "study_post_before_submit",
+    "priority_score": 79.61,
+    "nct_ids": [
+      "NCT00074490"
+    ],
+    "linked_pmids": [
+      "23426943"
+    ],
+    "headline": "NCT00074490 (study_post_before_submit): NLM pipeline anomaly: StudyFirstPostDate (2003-12-15) < StudyFirstSubmitDate (2006-06-19) by 917d.",
+    "witness": {
+      "witness_id": "INV-SCHEMA-000028",
+      "invariant_id": "INV-SCHEMA",
+      "sub_rule": "study_post_before_submit",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 90.0,
+      "nct_id": "NCT00074490",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "National Cancer Institute (NCI)",
+      "phase": "PHASE2",
+      "enrollment_count": 442,
+      "overall_status": "TERMINATED",
+      "results_first_post_date": "2018-12-31",
+      "preconditions_verified": [
+        "disjoint_date_intervals"
+      ],
+      "json_paths": [
+        "protocolSection.statusModule.studyFirstSubmitDate",
+        "protocolSection.statusModule.studyFirstPostDateStruct"
+      ],
+      "observed_values": {
+        "studyFirstSubmitDate": "2006-06-19",
+        "studyFirstPostDate": "2003-12-15"
+      },
+      "predicate_violated": "StudyFirstSubmitDate <= StudyFirstPostDate",
+      "explanation": "NLM pipeline anomaly: StudyFirstPostDate (2003-12-15) < StudyFirstSubmitDate (2006-06-19) by 917d.",
+      "magnitude": {
+        "min_gap_days": 917
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "23426943"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Determine if this is a systematic NLM migration/ETL bug (cluster across upload years/dates) vs isolated sponsor typo.",
+      "Search ClinicalTrials.gov release notes / web / arXiv to verify whether this pipeline bug is already documented."
+    ]
+  },
+  {
+    "docket_id": "DK-17",
+    "entry_type": "cluster",
+    "invariant_id": "INV-DUP",
+    "sub_rule": "ae_table_exact_clone",
+    "priority_score": 79.38,
+    "nct_ids": [
+      "NCT00255151",
+      "NCT00255164"
+    ],
+    "linked_pmids": [
+      "19681809"
+    ],
+    "headline": "[fingerprint] 53672a73be43ecab6582a2c7: 2/? fail ae_table_exact_clone",
+    "witness": {
+      "witness_id": "INV-DUP-000001",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "severity_tier": "CLUSTER_SIGNAL",
+      "severity_score": 83.2,
+      "nct_id": "NCT00255151",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Takeda",
+      "phase": "PHASE3",
+      "enrollment_count": 451,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2009-08-28",
+      "preconditions_verified": [
+        "distinct_canonical_nct_ids",
+        "non_trivial_numeric_rows_ge_threshold"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule"
+      ],
+      "observed_values": {
+        "fingerprint_sha256_24": "53672a73be43ecab6582a2c7",
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 21,
+        "sponsors": [
+          "Takeda"
+        ],
+        "nct_ids": [
+          "NCT00255151",
+          "NCT00255164"
+        ]
+      },
+      "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+      "explanation": "2 distinct canonical NCT records (NCT00255151, NCT00255164) share an identical 21-row numeric AE fingerprint (sponsors: Takeda).",
+      "magnitude": {
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 21,
+        "total_enrollment": 902
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "19681809"
+      ],
+      "related_nct_ids": [
+        "NCT00255164"
+      ],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-INV-DUP-000001",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "group_key": "53672a73be43ecab6582a2c7",
+      "group_type": "fingerprint",
+      "affected_nct_count": 2,
+      "total_tested_for_group": null,
+      "failure_rate": null,
+      "sample_nct_ids": [
+        "NCT00255151",
+        "NCT00255164"
+      ],
+      "total_enrollment": 902,
+      "representative_witness_id": "INV-DUP-000001",
+      "notes": "sponsors=['Takeda'] rows=21"
+    },
+    "red_team_questions": [
+      "Verify whether the duplicate NCT IDs are unmerged duplicate registrations (same protocol/alias candidates) vs distinct trials with copy-pasted tables!",
+      "Check if both NCT IDs were double-counted in any systematic review, meta-analysis, or ML clinical-trial benchmark on arXiv."
+    ]
+  },
+  {
+    "docket_id": "DK-18",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "ci_excludes_null_but_nonsig_p",
+    "priority_score": 78.86,
+    "nct_ids": [
+      "NCT03351075"
+    ],
+    "linked_pmids": [
+      "36637138",
+      "36594663",
+      "37171771"
+    ],
+    "headline": "NCT03351075 (ci_excludes_null_but_nonsig_p): 95% CI [0.633, 1.449] strictly excludes null=0, yet reported pValue=0.8375 (>0.08).",
+    "witness": {
+      "witness_id": "INV-STAT-000189",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_excludes_null_but_nonsig_p",
+      "severity_tier": "STAT_CONTRADICTION",
+      "severity_score": 96.0,
+      "nct_id": "NCT03351075",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Universitaire Ziekenhuizen KU Leuven",
+      "phase": "NA",
+      "enrollment_count": 184,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2024-11-21",
+      "preconditions_verified": [
+        "two_sided_95_ci",
+        "superiority_only",
+        "no_multiplicity_or_adjusted_keywords"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[11].analyses[2]"
+      ],
+      "observed_values": {
+        "measure_title": "Self-reported Emotional Functioning: Depression",
+        "paramType": "Mean Difference (Net)",
+        "paramValue": "0.958",
+        "ci": [
+          "0.633",
+          "1.449"
+        ],
+        "pValue": "0.8375",
+        "method": "Multivariate linear model"
+      },
+      "predicate_violated": "null(0) not in 95% CI => pValue <= 0.05",
+      "explanation": "95% CI [0.633, 1.449] strictly excludes null=0, yet reported pValue=0.8375 (>0.08).",
+      "magnitude": {
+        "reported_p": 0.8375,
+        "null": 0.0
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "36637138",
+        "36594663",
+        "37171771"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-19",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-AE",
+    "sub_rule": "frechet_upper_bound_violated",
+    "priority_score": 78.74,
+    "nct_ids": [
+      "NCT00326196"
+    ],
+    "linked_pmids": [
+      "23428214"
+    ],
+    "headline": "NCT00326196 (frechet_upper_bound_violated): Frechet upper-bound violation in arm EG000: seriousNumAffected=23 exceeds the sum of all listed seriousEvent terms ",
+    "witness": {
+      "witness_id": "INV-AE-000232",
+      "invariant_id": "INV-AE",
+      "sub_rule": "frechet_upper_bound_violated",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 90.0,
+      "nct_id": "NCT00326196",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "US Department of Veterans Affairs",
+      "phase": "PHASE4",
+      "enrollment_count": 198,
+      "overall_status": "TERMINATED",
+      "results_first_post_date": "2014-02-06",
+      "preconditions_verified": [
+        "seriousEvents_complete_reporting"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule.seriousEvents",
+        "resultsSection.adverseEventsModule.eventGroups"
+      ],
+      "observed_values": {
+        "group_id": "EG000",
+        "sum_term_affected": 21,
+        "seriousNumAffected": 23
+      },
+      "predicate_violated": "seriousNumAffected <= sum_term(numAffected)",
+      "explanation": "Frechet upper-bound violation in arm EG000: seriousNumAffected=23 exceeds the sum of all listed seriousEvent terms (21).",
+      "magnitude": {
+        "abs_diff": 2,
+        "rel_diff": 0.08695652173913043
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "23428214"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check AE timeFrame, populationDescription, and notes for exposure-time/multiple-enrollment/non-TEAE explanations.",
+      "For Frechet violations, confirm exact JSON integers on live API and check whether NLM displays a warning on the web record.",
+      "Check arXiv/PubMed/FAERS/FDA literature to see if this trial's AE totals contaminated any meta-analysis or safety review."
+    ]
+  },
+  {
+    "docket_id": "DK-20",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "estimate_outside_ci",
+    "priority_score": 78.51,
+    "nct_ids": [
+      "NCT02831998"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT02831998 (estimate_outside_ci): Outcome 'Bacterial Reduction' point estimate Median Difference (Final Values)=-0,052 falls outside its CI [-0.188, ",
+    "witness": {
+      "witness_id": "INV-STAT-000169",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "estimate_outside_ci",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 97.0,
+      "nct_id": "NCT02831998",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Zurex Pharma, Inc.",
+      "phase": "PHASE3",
+      "enrollment_count": 440,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2021-07-19",
+      "preconditions_verified": [
+        "two_sided_ci",
+        "non_censored",
+        "exact_rounding_intervals"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[0].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Bacterial Reduction",
+        "paramType": "Median Difference (Final Values)",
+        "paramValue": "-0,052",
+        "ciLowerLimit": "-0.188",
+        "ciUpperLimit": "0.083"
+      },
+      "predicate_violated": "ciLowerLimit <= paramValue <= ciUpperLimit",
+      "explanation": "Outcome 'Bacterial Reduction' point estimate Median Difference (Final Values)=-0,052 falls outside its CI [-0.188, 0.083].",
+      "magnitude": {
+        "abs_diff": 51.3115
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-21",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-FLOW",
+    "sub_rule": "dropwithdraw_exceeds_not_completed",
+    "priority_score": 77.35,
+    "nct_ids": [
+      "NCT04347239"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT04347239 (dropwithdraw_exceeds_not_completed): Period 0 arm FG002: single withdrawal reason 'Pt randomized to study but withdrew consent before treatment with inv",
+    "witness": {
+      "witness_id": "INV-FLOW-001596",
+      "invariant_id": "INV-FLOW",
+      "sub_rule": "dropwithdraw_exceeds_not_completed",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 95.2,
+      "nct_id": "NCT04347239",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "CytoDyn, Inc.",
+      "phase": "PHASE2",
+      "enrollment_count": 484,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2025-08-27",
+      "preconditions_verified": [
+        "single_reason_exceeds_total_non_completers"
+      ],
+      "json_paths": [
+        "resultsSection.participantFlowModule.periods[0].dropWithdraws"
+      ],
+      "observed_values": {
+        "period_index": 0,
+        "group_id": "FG002",
+        "not_completed": 0,
+        "max_single_reason_type": "Pt randomized to study but withdrew consent before treatment with investigational product",
+        "max_single_reason_count": 4,
+        "sum_reasons": 4
+      },
+      "predicate_violated": "max(dropWithdraw.numSubjects) <= NOT_COMPLETED",
+      "explanation": "Period 0 arm FG002: single withdrawal reason 'Pt randomized to study but withdrew consent before treatment with investigational product' has 4 subjects > NOT_COMPLETED=0.",
+      "magnitude": {
+        "abs_diff": 4,
+        "rel_diff": 4.0
+      },
+      "smtlib2_ref": "witnesses/INV-FLOW-001596.smt2",
+      "unsat_core": [
+        "obs_nc_p0_FG002",
+        "obs_max_reason_p0_FG002",
+        "bnd_drop_le_nc_p0_FG002"
+      ],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Confirm via live API v2 JSON whether crossover, re-randomization, or rollover arms explain the count imbalance.",
+      "Check preAssignmentDetails, recruitmentDetails, and period descriptions for screening failures or off-protocol additions.",
+      "Search PubMed/Europe PMC/web for the NCT ID to check if published CONSORT flow matches or copied the bad number."
+    ]
+  },
+  {
+    "docket_id": "DK-22",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-AE",
+    "sub_rule": "event_group_affected_exceeds_at_risk",
+    "priority_score": 77.03,
+    "nct_ids": [
+      "NCT00329160"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT00329160 (event_group_affected_exceeds_at_risk): AE summary arm EG000: otherNumAffected=588 > otherNumAtRisk=214.",
+    "witness": {
+      "witness_id": "INV-AE-000233",
+      "invariant_id": "INV-AE",
+      "sub_rule": "event_group_affected_exceeds_at_risk",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 96.0,
+      "nct_id": "NCT00329160",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "AstraZeneca",
+      "phase": "PHASE4",
+      "enrollment_count": 214,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2011-07-15",
+      "preconditions_verified": [
+        "event_group_summary_int"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule.eventGroups"
+      ],
+      "observed_values": {
+        "group_id": "EG000",
+        "field": "otherNumAffected",
+        "numAffected": 588,
+        "numAtRisk": 214
+      },
+      "predicate_violated": "otherNumAffected <= otherNumAtRisk",
+      "explanation": "AE summary arm EG000: otherNumAffected=588 > otherNumAtRisk=214.",
+      "magnitude": {
+        "abs_diff": 374
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check AE timeFrame, populationDescription, and notes for exposure-time/multiple-enrollment/non-TEAE explanations.",
+      "For Frechet violations, confirm exact JSON integers on live API and check whether NLM displays a warning on the web record.",
+      "Check arXiv/PubMed/FAERS/FDA literature to see if this trial's AE totals contaminated any meta-analysis or safety review."
+    ]
+  },
+  {
+    "docket_id": "DK-23",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-SCHEMA",
+    "sub_rule": "results_post_before_submit",
+    "priority_score": 76.73,
+    "nct_ids": [
+      "NCT00521339"
+    ],
+    "linked_pmids": [
+      "23986162"
+    ],
+    "headline": "NCT00521339 (results_post_before_submit): NLM pipeline anomaly: ResultsFirstPostDate (2010-05-27) < ResultsFirstSubmitDate (2014-10-14) by 1601d.",
+    "witness": {
+      "witness_id": "INV-SCHEMA-000055",
+      "invariant_id": "INV-SCHEMA",
+      "sub_rule": "results_post_before_submit",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 90.0,
+      "nct_id": "NCT00521339",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Amgen",
+      "phase": "PHASE2",
+      "enrollment_count": 31,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2010-05-27",
+      "preconditions_verified": [
+        "disjoint_date_intervals"
+      ],
+      "json_paths": [
+        "protocolSection.statusModule.resultsFirstSubmitDate",
+        "protocolSection.statusModule.resultsFirstPostDateStruct"
+      ],
+      "observed_values": {
+        "resultsFirstSubmitDate": "2014-10-14",
+        "resultsFirstPostDate": "2010-05-27"
+      },
+      "predicate_violated": "ResultsFirstSubmitDate <= ResultsFirstPostDate",
+      "explanation": "NLM pipeline anomaly: ResultsFirstPostDate (2010-05-27) < ResultsFirstSubmitDate (2014-10-14) by 1601d.",
+      "magnitude": {
+        "min_gap_days": 1601
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "23986162"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Determine if this is a systematic NLM migration/ETL bug (cluster across upload years/dates) vs isolated sponsor typo.",
+      "Search ClinicalTrials.gov release notes / web / arXiv to verify whether this pipeline bug is already documented."
+    ]
+  },
+  {
+    "docket_id": "DK-24",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-AE",
+    "sub_rule": "event_group_affected_exceeds_at_risk",
+    "priority_score": 76.39,
+    "nct_ids": [
+      "NCT00264004"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT00264004 (event_group_affected_exceeds_at_risk): AE summary arm EG000: otherNumAffected=31 > otherNumAtRisk=28.",
+    "witness": {
+      "witness_id": "INV-AE-000177",
+      "invariant_id": "INV-AE",
+      "sub_rule": "event_group_affected_exceeds_at_risk",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 96.0,
+      "nct_id": "NCT00264004",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "AstraZeneca",
+      "phase": "PHASE2",
+      "enrollment_count": 119,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2012-08-29",
+      "preconditions_verified": [
+        "event_group_summary_int"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule.eventGroups"
+      ],
+      "observed_values": {
+        "group_id": "EG000",
+        "field": "otherNumAffected",
+        "numAffected": 31,
+        "numAtRisk": 28
+      },
+      "predicate_violated": "otherNumAffected <= otherNumAtRisk",
+      "explanation": "AE summary arm EG000: otherNumAffected=31 > otherNumAtRisk=28.",
+      "magnitude": {
+        "abs_diff": 3
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check AE timeFrame, populationDescription, and notes for exposure-time/multiple-enrollment/non-TEAE explanations.",
+      "For Frechet violations, confirm exact JSON integers on live API and check whether NLM displays a warning on the web record.",
+      "Check arXiv/PubMed/FAERS/FDA literature to see if this trial's AE totals contaminated any meta-analysis or safety review."
+    ]
+  },
+  {
+    "docket_id": "DK-25",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "ci_inverted_bounds",
+    "priority_score": 75.94,
+    "nct_ids": [
+      "NCT00690326"
+    ],
+    "linked_pmids": [
+      "17249253",
+      "16103523",
+      "10705560",
+      "37301218",
+      "34879977"
+    ],
+    "headline": "NCT00690326 (ci_inverted_bounds): Outcome 'Glycosylated Haemoglobin(HbA1c)' has inverted CI [0.3049, -0.3881].",
+    "witness": {
+      "witness_id": "INV-STAT-000024",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_inverted_bounds",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 93.0,
+      "nct_id": "NCT00690326",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Thiruvananthapuram Medical College",
+      "phase": "NA",
+      "enrollment_count": 86,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2026-04-15",
+      "preconditions_verified": [
+        "exact_rounding_intervals"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[2].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "Glycosylated Haemoglobin(HbA1c)",
+        "paramType": "Mean Difference (Final Values)",
+        "ciLowerLimit": "0.3049",
+        "ciUpperLimit": "-0.3881"
+      },
+      "predicate_violated": "ciLowerLimit <= ciUpperLimit",
+      "explanation": "Outcome 'Glycosylated Haemoglobin(HbA1c)' has inverted CI [0.3049, -0.3881].",
+      "magnitude": {
+        "gap": 0.6929
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "17249253",
+        "16103523",
+        "10705560",
+        "37301218",
+        "34879977",
+        "7823386",
+        "7006392",
+        "15249533",
+        "10857933",
+        "10535433",
+        "11985936",
+        "10912903",
+        "11689544",
+        "10993420",
+        "37051845",
+        "31334143",
+        "29120335",
+        "16925881"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-26",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-TEMP",
+    "sub_rule": "recruiting_with_posted_results",
+    "priority_score": 75.85,
+    "nct_ids": [
+      "NCT03096418"
+    ],
+    "linked_pmids": [
+      "34516829"
+    ],
+    "headline": "NCT03096418 (recruiting_with_posted_results): Study reports overallStatus=RECRUITING yet already has posted results (resultsFirstPostDate=2023-10-13).",
+    "witness": {
+      "witness_id": "INV-TEMP-000216",
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "recruiting_with_posted_results",
+      "severity_tier": "SOFT_ANOMALY",
+      "severity_score": 88.0,
+      "nct_id": "NCT03096418",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "University of Wisconsin, Madison",
+      "phase": "PHASE4",
+      "enrollment_count": 50,
+      "overall_status": "RECRUITING",
+      "results_first_post_date": "2023-10-13",
+      "preconditions_verified": [
+        "status_results_state_machine"
+      ],
+      "json_paths": [
+        "protocolSection.statusModule.overallStatus",
+        "hasResults"
+      ],
+      "observed_values": {
+        "overallStatus": "RECRUITING",
+        "hasResults": true,
+        "resultsFirstPostDate": "2023-10-13",
+        "completionDate": {
+          "date": "2027-06",
+          "type": "ESTIMATED"
+        }
+      },
+      "predicate_violated": "overallStatus not in {RECRUITING, NOT_YET_RECRUITING} when hasResults=true",
+      "explanation": "Study reports overallStatus=RECRUITING yet already has posted results (resultsFirstPostDate=2023-10-13).",
+      "magnitude": {
+        "hasResults": true
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "34516829"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Inspect live record Study History (web UI if available) for administrative re-openings or backdated registry migrations.",
+      "Check whether 'WITHDRAWN' with enrollment > 0 reflects target/estimated enrollment left over after withdrawal."
+    ]
+  },
+  {
+    "docket_id": "DK-27",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-BASE",
+    "sub_rule": "percentage_out_of_domain",
+    "priority_score": 74.53,
+    "nct_ids": [
+      "NCT00749203"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT00749203 (percentage_out_of_domain): Baseline 'Percentage Unemployed' reports impossible percentage 123.7% in arm BG002 (N=41).",
+    "witness": {
+      "witness_id": "INV-BASE-000247",
+      "invariant_id": "INV-BASE",
+      "sub_rule": "percentage_out_of_domain",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 95.0,
+      "nct_id": "NCT00749203",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Dennis Charney",
+      "phase": "PHASE2",
+      "enrollment_count": 41,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2018-02-14",
+      "preconditions_verified": [
+        "denom_participants_5_to_99",
+        "decimals_ge_1",
+        "strict_plus_truncation_slack"
+      ],
+      "json_paths": [
+        "resultsSection.baselineCharacteristicsModule.measures[4].classes[0]"
+      ],
+      "observed_values": {
+        "measure": "Percentage Unemployed",
+        "category": null,
+        "group_id": "BG002",
+        "pct": "123.7",
+        "denom_N": 41
+      },
+      "predicate_violated": "0 <= percentage <= 100",
+      "explanation": "Baseline 'Percentage Unemployed' reports impossible percentage 123.7% in arm BG002 (N=41).",
+      "magnitude": {
+        "denom_N": 41,
+        "decimals": 1
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check measure description/populationDescription for subgroup denominators or rounding/truncation rules.",
+      "For sex/age eligibility contradictions, check if protocol amendment widened eligibility or record had a dropdown coding typo.",
+      "Verify whether linked RESULT paper reports the same impossible baseline percentage/age/sex."
+    ]
+  },
+  {
+    "docket_id": "DK-28",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-STAT",
+    "sub_rule": "estimate_outside_ci",
+    "priority_score": 70.6,
+    "nct_ids": [
+      "NCT01857362"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT01857362 (estimate_outside_ci): Outcome 'The Area Under the Serum Concentration vs. Time Profile During 72 Hours After Dose (AUC72h).' point estima",
+    "witness": {
+      "witness_id": "INV-STAT-000092",
+      "invariant_id": "INV-STAT",
+      "sub_rule": "estimate_outside_ci",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 97.0,
+      "nct_id": "NCT01857362",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Swedish Orphan Biovitrum",
+      "phase": "PHASE1",
+      "enrollment_count": 12,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2014-10-27",
+      "preconditions_verified": [
+        "two_sided_ci",
+        "non_censored",
+        "exact_rounding_intervals"
+      ],
+      "json_paths": [
+        "resultsSection.outcomeMeasuresModule.outcomeMeasures[0].analyses[0]"
+      ],
+      "observed_values": {
+        "measure_title": "The Area Under the Serum Concentration vs. Time Profile During 72 Hours After Dose (AUC72h).",
+        "paramType": "Ratio of geomectric means",
+        "paramValue": "1,016",
+        "ciLowerLimit": "0.988",
+        "ciUpperLimit": "1.045"
+      },
+      "predicate_violated": "ciLowerLimit <= paramValue <= ciUpperLimit",
+      "explanation": "Outcome 'The Area Under the Serum Concentration vs. Time Profile During 72 Hours After Dose (AUC72h).' point estimate Ratio of geomectric means=1,016 falls outside its CI [0.988, 1.045].",
+      "magnitude": {
+        "abs_diff": 1014.4545
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check statisticalComment, pValueComment, estimateComment for multiplicity adjustment, one-sided alpha, non-inferiority margin, or log-scale CI.",
+      "Recompute from raw table in the linked PubMed/PMC paper (not just abstract) \u2014 did the registry or the paper introduce the error?",
+      "For SE-as-SD candidates, confirm unit/dispersion label in published Table 1/Table 2."
+    ]
+  },
+  {
+    "docket_id": "DK-29",
+    "entry_type": "cluster",
+    "invariant_id": "INV-DUP",
+    "sub_rule": "ae_table_exact_clone",
+    "priority_score": 70.38,
+    "nct_ids": [
+      "NCT03074643",
+      "NCT03819478"
+    ],
+    "linked_pmids": [],
+    "headline": "[fingerprint] af4577b25a4edb46f151832a: 2/? fail ae_table_exact_clone",
+    "witness": {
+      "witness_id": "INV-DUP-000002",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "severity_tier": "CLUSTER_SIGNAL",
+      "severity_score": 86.0,
+      "nct_id": "NCT03074643",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Wake Forest University Health Sciences",
+      "phase": "NA",
+      "enrollment_count": 187,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2023-05-22",
+      "preconditions_verified": [
+        "distinct_canonical_nct_ids",
+        "non_trivial_numeric_rows_ge_threshold"
+      ],
+      "json_paths": [
+        "resultsSection.adverseEventsModule"
+      ],
+      "observed_values": {
+        "fingerprint_sha256_24": "af4577b25a4edb46f151832a",
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 35,
+        "sponsors": [
+          "Wake Forest University Health Sciences"
+        ],
+        "nct_ids": [
+          "NCT03074643",
+          "NCT03819478"
+        ]
+      },
+      "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+      "explanation": "2 distinct canonical NCT records (NCT03074643, NCT03819478) share an identical 35-row numeric AE fingerprint (sponsors: Wake Forest University Health Sciences).",
+      "magnitude": {
+        "n_cloned_trials": 2,
+        "n_numeric_rows": 35,
+        "total_enrollment": 374
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [
+        "NCT03819478"
+      ],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-INV-DUP-000002",
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "group_key": "af4577b25a4edb46f151832a",
+      "group_type": "fingerprint",
+      "affected_nct_count": 2,
+      "total_tested_for_group": null,
+      "failure_rate": null,
+      "sample_nct_ids": [
+        "NCT03074643",
+        "NCT03819478"
+      ],
+      "total_enrollment": 374,
+      "representative_witness_id": "INV-DUP-000002",
+      "notes": "sponsors=['Wake Forest University Health Sciences'] rows=35"
+    },
+    "red_team_questions": [
+      "Verify whether the duplicate NCT IDs are unmerged duplicate registrations (same protocol/alias candidates) vs distinct trials with copy-pasted tables!",
+      "Check if both NCT IDs were double-counted in any systematic review, meta-analysis, or ML clinical-trial benchmark on arXiv."
+    ]
+  },
+  {
+    "docket_id": "DK-30",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-TEMP",
+    "sub_rule": "results_submitted_before_start",
+    "priority_score": 70.08,
+    "nct_ids": [
+      "NCT04701814"
+    ],
+    "linked_pmids": [
+      "20108851"
+    ],
+    "headline": "NCT04701814 (results_submitted_before_start): Results submitted (2021-01-08) strictly BEFORE StartDate (2021-05-05) by >= 117 days.",
+    "witness": {
+      "witness_id": "INV-TEMP-000225",
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "results_submitted_before_start",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 85.9,
+      "nct_id": "NCT04701814",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Pharos University in Alexandria",
+      "phase": "NA",
+      "enrollment_count": 38,
+      "overall_status": "COMPLETED",
+      "results_first_post_date": "2021-04-14",
+      "preconditions_verified": [
+        "disjoint_date_intervals"
+      ],
+      "json_paths": [
+        "protocolSection.statusModule.startDateStruct",
+        "protocolSection.statusModule.resultsFirstSubmitDate"
+      ],
+      "observed_values": {
+        "startDate": {
+          "date": "2021-05-05",
+          "type": "ACTUAL"
+        },
+        "resultsFirstSubmitDate": "2021-01-08"
+      },
+      "predicate_violated": "StartDate <= ResultsFirstSubmitDate (interval)",
+      "explanation": "Results submitted (2021-01-08) strictly BEFORE StartDate (2021-05-05) by >= 117 days.",
+      "magnitude": {
+        "min_gap_days": 117
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [
+        "20108851"
+      ],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Inspect live record Study History (web UI if available) for administrative re-openings or backdated registry migrations.",
+      "Check whether 'WITHDRAWN' with enrollment > 0 reflects target/estimated enrollment left over after withdrawal."
+    ]
+  },
+  {
+    "docket_id": "DK-31",
+    "entry_type": "single_witness",
+    "invariant_id": "INV-BASE",
+    "sub_rule": "grim_percentage_infeasible",
+    "priority_score": 69.13,
+    "nct_ids": [
+      "NCT03092791"
+    ],
+    "linked_pmids": [],
+    "headline": "NCT03092791 (grim_percentage_infeasible): Baseline 'Baseline Seropositivity' () reports 90.0% for N=27 in arm BG002; no integer k yields this value even with",
+    "witness": {
+      "witness_id": "INV-BASE-000805",
+      "invariant_id": "INV-BASE",
+      "sub_rule": "grim_percentage_infeasible",
+      "severity_tier": "HARD_UNSAT",
+      "severity_score": 84.0,
+      "nct_id": "NCT03092791",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Takeda",
+      "phase": "PHASE1,PHASE2",
+      "enrollment_count": 340,
+      "overall_status": "TERMINATED",
+      "results_first_post_date": "2020-01-31",
+      "preconditions_verified": [
+        "denom_participants_5_to_99",
+        "decimals_ge_1",
+        "strict_plus_truncation_slack"
+      ],
+      "json_paths": [
+        "resultsSection.baselineCharacteristicsModule.measures[9].classes[0]"
+      ],
+      "observed_values": {
+        "measure": "Baseline Seropositivity",
+        "category": null,
+        "group_id": "BG002",
+        "pct": "90.0",
+        "denom_N": 27
+      },
+      "predicate_violated": "exists k in [0, N]: 100*k/N in Interval(pct)",
+      "explanation": "Baseline 'Baseline Seropositivity' () reports 90.0% for N=27 in arm BG002; no integer k yields this value even with truncation tolerance.",
+      "magnitude": {
+        "denom_N": 27,
+        "decimals": 1
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": null,
+    "red_team_questions": [
+      "Check measure description/populationDescription for subgroup denominators or rounding/truncation rules.",
+      "For sex/age eligibility contradictions, check if protocol amendment widened eligibility or record had a dropdown coding typo.",
+      "Verify whether linked RESULT paper reports the same impossible baseline percentage/age/sex."
+    ]
+  },
+  {
+    "docket_id": "DK-32",
+    "entry_type": "cluster",
+    "invariant_id": "INV-TEMP",
+    "sub_rule": "withdrawn_with_nonzero_enrollment",
+    "priority_score": 63.95,
+    "nct_ids": [
+      "NCT00148980",
+      "NCT00148993",
+      "NCT00149019",
+      "NCT00149032",
+      "NCT00159016",
+      "NCT00159055",
+      "NCT00162500",
+      "NCT00162526",
+      "NCT00226512",
+      "NCT00247026"
+    ],
+    "linked_pmids": [],
+    "headline": "[lead_sponsor] Hadassah Medical Organization: 16/11 fail withdrawn_with_nonzero_enrollment",
+    "witness": {
+      "witness_id": "INV-TEMP-000010",
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "withdrawn_with_nonzero_enrollment",
+      "severity_tier": "SOFT_ANOMALY",
+      "severity_score": 55.0,
+      "nct_id": "NCT00148980",
+      "data_timestamp": "2026-12-22T10:00:05",
+      "lead_sponsor": "Hadassah Medical Organization",
+      "phase": "PHASE2",
+      "enrollment_count": 24,
+      "overall_status": "WITHDRAWN",
+      "results_first_post_date": null,
+      "preconditions_verified": [
+        "status_definition"
+      ],
+      "json_paths": [
+        "protocolSection.statusModule.overallStatus",
+        "protocolSection.designModule.enrollmentInfo"
+      ],
+      "observed_values": {
+        "overallStatus": "WITHDRAWN",
+        "enrollmentInfo": {
+          "count": 24,
+          "type": "ESTIMATED"
+        }
+      },
+      "predicate_violated": "overallStatus == 'WITHDRAWN' => enrollmentInfo.count == 0",
+      "explanation": "Study is WITHDRAWN (defined as 0 enrolled) yet lists enrollmentInfo={'count': 24, 'type': 'ESTIMATED'}.",
+      "magnitude": {
+        "enrollment": 24,
+        "type": "ESTIMATED"
+      },
+      "smtlib2_ref": null,
+      "unsat_core": [],
+      "linked_pmids_result": [],
+      "related_nct_ids": [],
+      "triage_status": "UNTRIAGED"
+    },
+    "cluster": {
+      "cluster_id": "CLU-SP-0515",
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "withdrawn_with_nonzero_enrollment",
+      "group_key": "Hadassah Medical Organization",
+      "group_type": "lead_sponsor",
+      "affected_nct_count": 16,
+      "total_tested_for_group": 11,
+      "failure_rate": 1.4545,
+      "sample_nct_ids": [
+        "NCT00148980",
+        "NCT00148993",
+        "NCT00149019",
+        "NCT00149032",
+        "NCT00159016",
+        "NCT00159055",
+        "NCT00162500",
+        "NCT00162526",
+        "NCT00226512",
+        "NCT00247026",
+        "NCT00255359",
+        "NCT00310882",
+        "NCT00364897",
+        "NCT00420069",
+        "NCT00648869"
+      ],
+      "total_enrollment": 1096,
+      "representative_witness_id": "INV-TEMP-000010",
+      "notes": "16/11 trials failed INV-TEMP:withdrawn_with_nonzero_enrollment"
+    },
+    "red_team_questions": [
+      "Inspect live record Study History (web UI if available) for administrative re-openings or backdated registry migrations.",
+      "Check whether 'WITHDRAWN' with enrollment > 0 reflects target/estimated enrollment left over after withdrawal."
+    ]
+  }
+]

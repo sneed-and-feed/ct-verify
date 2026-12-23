@@ -1,0 +1,47 @@
+{
+  "witness_id": "INV-DUP-000002",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "severity_tier": "CLUSTER_SIGNAL",
+  "severity_score": 86.0,
+  "nct_id": "NCT03074643",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Wake Forest University Health Sciences",
+  "phase": "NA",
+  "enrollment_count": 187,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2023-05-22",
+  "preconditions_verified": [
+    "distinct_canonical_nct_ids",
+    "non_trivial_numeric_rows_ge_threshold"
+  ],
+  "json_paths": [
+    "resultsSection.adverseEventsModule"
+  ],
+  "observed_values": {
+    "fingerprint_sha256_24": "af4577b25a4edb46f151832a",
+    "n_cloned_trials": 2,
+    "n_numeric_rows": 35,
+    "sponsors": [
+      "Wake Forest University Health Sciences"
+    ],
+    "nct_ids": [
+      "NCT03074643",
+      "NCT03819478"
+    ]
+  },
+  "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+  "explanation": "2 distinct canonical NCT records (NCT03074643, NCT03819478) share an identical 35-row numeric AE fingerprint (sponsors: Wake Forest University Health Sciences).",
+  "magnitude": {
+    "n_cloned_trials": 2,
+    "n_numeric_rows": 35,
+    "total_enrollment": 374
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [],
+  "related_nct_ids": [
+    "NCT03819478"
+  ],
+  "triage_status": "UNTRIAGED"
+}

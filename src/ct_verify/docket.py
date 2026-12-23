@@ -64,29 +64,54 @@ def build_docket(
     *,
     target_size: int = 32,
 ) -> list[DocketEntry]:
-    """Build a balanced, stratified docket of top single witnesses + systematic clusters."""
+    """Build a balanced, high-signal stratified docket spanning every contradiction class."""
     w_by_id = {w.witness_id: w for w in witnesses}
-    # Priority quotas per invariant family
-    quotas = {
-        "INV-FLOW": 6,
-        "INV-AE": 5,
-        "INV-STAT": 6,
-        "INV-BASE": 4,
-        "INV-DUP": 4,
-        "INV-XREF-PUB": 7,
-        "INV-TEMP": 3,
-        "INV-SCHEMA": 3,
-    }
-    # Note: reserve top cluster entries first (up to 6) across sponsor/fingerprint clusters
     selected: list[DocketEntry] = []
     used_ncts: set[str] = set()
     used_clusters: set[str] = set()
-    fam_counts: dict[str, int] = defaultdict(int)
+    sub_counts: dict[str, int] = defaultdict(int)
 
-    # 1. Top systematic clusters (fingerprint clones + high-count sponsor ETL clusters)
-    top_fp = [c for c in clusters if c.group_type == "fingerprint"]
-    top_sp = [c for c in clusters if c.group_type == "lead_sponsor" and c.affected_nct_count >= 5]
-    for c in (top_fp[:4] + top_sp[:4]):
+    # Per sub-rule caps so one noisy rule cannot drown the swarm docket
+    sub_cap = {
+        "deaths_exceed_serious_affected": 0,
+        "sample_size_2x_mismatch": 2,
+        "sex_eligibility_contradiction": 2,
+        "negative_ratio_estimate": 2,
+        "pvalue_out_of_domain": 2,
+        "started_exceeds_actual_enrollment": 3,
+        "binary_2x2_pvalue_mismatch": 2,
+        "ci_excludes_null_but_nonsig_p": 2,
+        "ci_inverted_bounds": 1,
+        "estimate_outside_ci": 2,
+        "grim_percentage_infeasible": 2,
+        "percentage_out_of_domain": 1,
+        "event_group_affected_exceeds_at_risk": 2,
+        "frechet_upper_bound_violated": 2,
+        "ae_table_exact_clone": 3,
+        "outcome_table_exact_clone": 1,
+        "retracted_result_publication": 3,
+        "primary_p_vs_abstract_sig": 2,
+        "recruiting_with_posted_results": 1,
+        "results_submitted_before_start": 1,
+        "results_post_before_submit": 1,
+        "study_post_before_submit": 1,
+        "withdrawn_with_nonzero_enrollment": 1,
+    }
+
+    # 1. Top non-death systematic clusters (top 3 exact AE/outcome clones + top 2 non-death sponsor ETL clusters)
+    top_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "ae_table_exact_clone"][:3]
+    top_om_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "outcome_table_exact_clone"][:1]
+    top_sp = sorted(
+        [
+            c for c in clusters
+            if c.group_type == "lead_sponsor"
+            and c.sub_rule not in ("deaths_exceed_serious_affected", "cross_period_resurrection")
+            and c.affected_nct_count >= 15
+        ],
+        key=lambda c: ((c.failure_rate or 0.0) * 100.0 + c.affected_nct_count * 0.5),
+        reverse=True,
+    )[:2]
+    for c in (top_fp + top_om_fp + top_sp):
         rep = w_by_id.get(c.representative_witness_id)
         if not rep or c.cluster_id in used_clusters:
             continue
@@ -99,49 +124,79 @@ def build_docket(
             priority_score=score,
             nct_ids=c.sample_nct_ids[:10],
             linked_pmids=rep.linked_pmids_result[:5],
-            headline=f"[{c.group_type}] {c.group_key[:45]}: {c.affected_nct_count} NCTs fail {c.sub_rule}",
+            headline=f"[{c.group_type}] {c.group_key[:45]}: {c.affected_nct_count}/{c.total_tested_for_group or '?'} fail {c.sub_rule}",
             witness=rep,
             cluster=c,
             red_team_questions=_RED_TEAM_QS.get(c.invariant_id, []),
         ))
         used_clusters.add(c.cluster_id)
         used_ncts.update(c.sample_nct_ids[:10])
-        fam_counts[c.invariant_id] += 1
+        sub_counts[c.sub_rule] += 1
 
-    # 2. Stratified top single witnesses per family
-    by_fam: dict[str, list[Witness]] = defaultdict(list)
+    # 2. Seed at least 1 top witness from every high-signal formal sub_rule
+    must_seed_order = [
+        "retracted_result_publication",
+        "event_group_affected_exceeds_at_risk",
+        "frechet_upper_bound_violated",
+        "binary_2x2_pvalue_mismatch",
+        "ci_inverted_bounds",
+        "estimate_outside_ci",
+        "ci_excludes_null_but_nonsig_p",
+        "pvalue_out_of_domain",
+        "negative_ratio_estimate",
+        "percentage_out_of_domain",
+        "grim_percentage_infeasible",
+        "sex_eligibility_contradiction",
+        "started_exceeds_actual_enrollment",
+        "dropwithdraw_exceeds_not_completed",
+        "primary_p_vs_abstract_sig",
+        "recruiting_with_posted_results",
+        "results_submitted_before_start",
+        "results_post_before_submit",
+        "study_post_before_submit",
+        "withdrawn_with_nonzero_enrollment",
+        "sample_size_2x_mismatch",
+    ]
+    by_sub: dict[str, list[Witness]] = defaultdict(list)
     for w in witnesses:
-        by_fam[w.invariant_id].append(w)
-    for fam in by_fam:
-        by_fam[fam].sort(key=lambda w: _priority_score(w), reverse=True)
+        by_sub[w.sub_rule].append(w)
+    for sub in by_sub:
+        by_sub[sub].sort(key=lambda w: _priority_score(w), reverse=True)
 
-    for fam, quota in quotas.items():
-        for w in by_fam.get(fam, []):
-            if fam_counts[fam] >= quota or len(selected) >= target_size:
+    # Round-robin 1 pass then 2nd pass respecting sub_cap
+    for _pass in range(2):
+        for sub in must_seed_order:
+            if len(selected) >= target_size:
                 break
-            if w.nct_id in used_ncts:
+            cap = sub_cap.get(sub, 1)
+            if sub_counts[sub] >= cap:
                 continue
-            selected.append(DocketEntry(
-                docket_id=f"DK-{len(selected)+1:02d}",
-                entry_type="single_witness",
-                invariant_id=w.invariant_id,
-                sub_rule=w.sub_rule,
-                priority_score=_priority_score(w),
-                nct_ids=[w.nct_id, *w.related_nct_ids[:5]],
-                linked_pmids=w.linked_pmids_result[:5],
-                headline=f"{w.nct_id} ({w.sub_rule}): {w.explanation[:110]}",
-                witness=w,
-                red_team_questions=_RED_TEAM_QS.get(w.invariant_id, []),
-            ))
-            used_ncts.add(w.nct_id)
-            fam_counts[fam] += 1
+            for w in by_sub.get(sub, []):
+                if w.nct_id in used_ncts:
+                    continue
+                selected.append(DocketEntry(
+                    docket_id=f"DK-{len(selected)+1:02d}",
+                    entry_type="single_witness",
+                    invariant_id=w.invariant_id,
+                    sub_rule=w.sub_rule,
+                    priority_score=_priority_score(w),
+                    nct_ids=[w.nct_id, *w.related_nct_ids[:5]],
+                    linked_pmids=w.linked_pmids_result[:5],
+                    headline=f"{w.nct_id} ({w.sub_rule}): {w.explanation[:115]}",
+                    witness=w,
+                    red_team_questions=_RED_TEAM_QS.get(w.invariant_id, []),
+                ))
+                used_ncts.add(w.nct_id)
+                sub_counts[sub] += 1
+                break
 
-    # 3. Backfill to target_size with highest overall remaining witnesses
-    all_sorted = sorted(witnesses, key=lambda w: _priority_score(w), reverse=True)
-    for w in all_sorted:
+    # 3. Backfill any remaining slots cleanly while obeying sub_cap
+    for w in sorted(witnesses, key=lambda x: _priority_score(x), reverse=True):
         if len(selected) >= target_size:
             break
         if w.nct_id in used_ncts:
+            continue
+        if sub_counts[w.sub_rule] >= sub_cap.get(w.sub_rule, 1):
             continue
         selected.append(DocketEntry(
             docket_id=f"DK-{len(selected)+1:02d}",
@@ -151,11 +206,12 @@ def build_docket(
             priority_score=_priority_score(w),
             nct_ids=[w.nct_id, *w.related_nct_ids[:5]],
             linked_pmids=w.linked_pmids_result[:5],
-            headline=f"{w.nct_id} ({w.sub_rule}): {w.explanation[:110]}",
+            headline=f"{w.nct_id} ({w.sub_rule}): {w.explanation[:115]}",
             witness=w,
             red_team_questions=_RED_TEAM_QS.get(w.invariant_id, []),
         ))
         used_ncts.add(w.nct_id)
+        sub_counts[w.sub_rule] += 1
 
     selected.sort(key=lambda d: d.priority_score, reverse=True)
     for i, entry in enumerate(selected, 1):

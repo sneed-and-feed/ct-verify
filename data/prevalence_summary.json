@@ -1,0 +1,552 @@
+{
+  "data_timestamp": "2026-12-22T10:00:05",
+  "total_proto_studies": 617293,
+  "total_results_studies": 81585,
+  "total_aliases": 3384,
+  "total_witnesses": 14990,
+  "unique_failing_ncts": 8514,
+  "total_title_dup_groups_617k": 106,
+  "denominators": {
+    "INV-TEMP": 617293,
+    "INV-SCHEMA": 617293,
+    "INV-FLOW": 81585,
+    "INV-BASE": 81585,
+    "INV-AE": 81382,
+    "INV-STAT": 81585,
+    "INV-DUP": 81585,
+    "INV-XREF-PUB": 799
+  },
+  "xref_stats": {
+    "n_pmids_checked": 1214,
+    "n_candidate_ncts": 499,
+    "n_control_ncts": 300,
+    "retracted_hits": 1,
+    "sample_size_2x_hits": 151,
+    "sample_size_2x_control_hits": 28,
+    "primary_p_flip_hits": 5,
+    "primary_p_flip_control_hits": 1
+  },
+  "by_sub_rule": [
+    {
+      "invariant_id": "INV-AE",
+      "sub_rule": "ae_at_risk_far_exceeds_enrollment",
+      "witness_count": 584,
+      "unique_ncts": 584,
+      "denominator": 81382,
+      "rate": 0.007176
+    },
+    {
+      "invariant_id": "INV-AE",
+      "sub_rule": "deaths_exceed_serious_affected",
+      "witness_count": 10365,
+      "unique_ncts": 5331,
+      "denominator": 81382,
+      "rate": 0.065506
+    },
+    {
+      "invariant_id": "INV-AE",
+      "sub_rule": "event_group_affected_exceeds_at_risk",
+      "witness_count": 6,
+      "unique_ncts": 3,
+      "denominator": 81382,
+      "rate": 3.7e-05
+    },
+    {
+      "invariant_id": "INV-AE",
+      "sub_rule": "frechet_upper_bound_violated",
+      "witness_count": 28,
+      "unique_ncts": 26,
+      "denominator": 81382,
+      "rate": 0.000319
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "age_above_eligibility_max",
+      "witness_count": 512,
+      "unique_ncts": 267,
+      "denominator": 81585,
+      "rate": 0.003273
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "age_below_eligibility_min",
+      "witness_count": 197,
+      "unique_ncts": 98,
+      "denominator": 81585,
+      "rate": 0.001201
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "grim_percentage_infeasible",
+      "witness_count": 19,
+      "unique_ncts": 9,
+      "denominator": 81585,
+      "rate": 0.00011
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "percentage_out_of_domain",
+      "witness_count": 1,
+      "unique_ncts": 1,
+      "denominator": 81585,
+      "rate": 1.2e-05
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "sex_eligibility_contradiction",
+      "witness_count": 456,
+      "unique_ncts": 181,
+      "denominator": 81585,
+      "rate": 0.002219
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "sex_partition_sum_below_denom",
+      "witness_count": 3,
+      "unique_ncts": 3,
+      "denominator": 81585,
+      "rate": 3.7e-05
+    },
+    {
+      "invariant_id": "INV-BASE",
+      "sub_rule": "sex_partition_sum_exceeds_denom",
+      "witness_count": 21,
+      "unique_ncts": 21,
+      "denominator": 81585,
+      "rate": 0.000257
+    },
+    {
+      "invariant_id": "INV-DUP",
+      "sub_rule": "ae_table_exact_clone",
+      "witness_count": 15,
+      "unique_ncts": 15,
+      "denominator": 81585,
+      "rate": 0.000184
+    },
+    {
+      "invariant_id": "INV-DUP",
+      "sub_rule": "outcome_table_exact_clone",
+      "witness_count": 56,
+      "unique_ncts": 56,
+      "denominator": 81585,
+      "rate": 0.000686
+    },
+    {
+      "invariant_id": "INV-FLOW",
+      "sub_rule": "cross_period_resurrection",
+      "witness_count": 900,
+      "unique_ncts": 658,
+      "denominator": 81585,
+      "rate": 0.008065
+    },
+    {
+      "invariant_id": "INV-FLOW",
+      "sub_rule": "dropwithdraw_exceeds_not_completed",
+      "witness_count": 5,
+      "unique_ncts": 3,
+      "denominator": 81585,
+      "rate": 3.7e-05
+    },
+    {
+      "invariant_id": "INV-FLOW",
+      "sub_rule": "started_exceeds_actual_enrollment",
+      "witness_count": 956,
+      "unique_ncts": 956,
+      "denominator": 81585,
+      "rate": 0.011718
+    },
+    {
+      "invariant_id": "INV-SCHEMA",
+      "sub_rule": "implausible_enrollment_gt_10m",
+      "witness_count": 63,
+      "unique_ncts": 63,
+      "denominator": 617293,
+      "rate": 0.000102
+    },
+    {
+      "invariant_id": "INV-SCHEMA",
+      "sub_rule": "results_post_before_submit",
+      "witness_count": 17,
+      "unique_ncts": 17,
+      "denominator": 617293,
+      "rate": 2.8e-05
+    },
+    {
+      "invariant_id": "INV-SCHEMA",
+      "sub_rule": "study_post_before_submit",
+      "witness_count": 50,
+      "unique_ncts": 50,
+      "denominator": 617293,
+      "rate": 8.1e-05
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "binary_2x2_pvalue_mismatch",
+      "witness_count": 49,
+      "unique_ncts": 33,
+      "denominator": 81585,
+      "rate": 0.000404
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_excludes_null_but_nonsig_p",
+      "witness_count": 47,
+      "unique_ncts": 30,
+      "denominator": 81585,
+      "rate": 0.000368
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_inverted_bounds",
+      "witness_count": 1,
+      "unique_ncts": 1,
+      "denominator": 81585,
+      "rate": 1.2e-05
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "ci_spans_null_but_sig_p",
+      "witness_count": 9,
+      "unique_ncts": 4,
+      "denominator": 81585,
+      "rate": 4.9e-05
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "estimate_outside_ci",
+      "witness_count": 2,
+      "unique_ncts": 2,
+      "denominator": 81585,
+      "rate": 2.5e-05
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "negative_ratio_estimate",
+      "witness_count": 159,
+      "unique_ncts": 84,
+      "denominator": 81585,
+      "rate": 0.00103
+    },
+    {
+      "invariant_id": "INV-STAT",
+      "sub_rule": "pvalue_out_of_domain",
+      "witness_count": 76,
+      "unique_ncts": 54,
+      "denominator": 81585,
+      "rate": 0.000662
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "date_before_1950",
+      "witness_count": 9,
+      "unique_ncts": 5,
+      "denominator": 617293,
+      "rate": 8e-06
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "primary_completion_after_completion",
+      "witness_count": 9,
+      "unique_ncts": 9,
+      "denominator": 617293,
+      "rate": 1.5e-05
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "recruiting_with_posted_results",
+      "witness_count": 10,
+      "unique_ncts": 10,
+      "denominator": 617293,
+      "rate": 1.6e-05
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "results_submitted_before_start",
+      "witness_count": 4,
+      "unique_ncts": 4,
+      "denominator": 617293,
+      "rate": 6e-06
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "start_after_primary_completion",
+      "witness_count": 1,
+      "unique_ncts": 1,
+      "denominator": 617293,
+      "rate": 2e-06
+    },
+    {
+      "invariant_id": "INV-TEMP",
+      "sub_rule": "withdrawn_with_nonzero_enrollment",
+      "witness_count": 203,
+      "unique_ncts": 203,
+      "denominator": 617293,
+      "rate": 0.000329
+    },
+    {
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "primary_p_vs_abstract_sig",
+      "witness_count": 5,
+      "unique_ncts": 5,
+      "denominator": 799,
+      "rate": 0.006258
+    },
+    {
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "retracted_result_publication",
+      "witness_count": 1,
+      "unique_ncts": 1,
+      "denominator": 799,
+      "rate": 0.001252
+    },
+    {
+      "invariant_id": "INV-XREF-PUB",
+      "sub_rule": "sample_size_2x_mismatch",
+      "witness_count": 151,
+      "unique_ncts": 134,
+      "denominator": 799,
+      "rate": 0.16771
+    }
+  ],
+  "results_studies_by_year": {
+    "2008": 41,
+    "2009": 1099,
+    "2010": 1618,
+    "2011": 2203,
+    "2012": 2803,
+    "2013": 3091,
+    "2014": 4827,
+    "2015": 3803,
+    "2016": 4185,
+    "2017": 5828,
+    "2018": 4660,
+    "2019": 6521,
+    "2020": 6043,
+    "2021": 5818,
+    "2022": 4023,
+    "2023": 5063,
+    "2024": 6829,
+    "2025": 7292,
+    "2026": 5838
+  },
+  "yearly_failures": {
+    "2008": {
+      "total_results_studies": 41,
+      "failing_by_invariant": {}
+    },
+    "2009": {
+      "total_results_studies": 1099,
+      "failing_by_invariant": {
+        "INV-AE": 8,
+        "INV-BASE": 6,
+        "INV-DUP": 3,
+        "INV-FLOW": 30,
+        "INV-SCHEMA": 2
+      }
+    },
+    "2010": {
+      "total_results_studies": 1618,
+      "failing_by_invariant": {
+        "INV-AE": 9,
+        "INV-BASE": 11,
+        "INV-DUP": 1,
+        "INV-FLOW": 57,
+        "INV-SCHEMA": 2,
+        "INV-STAT": 3,
+        "INV-XREF-PUB": 5
+      }
+    },
+    "2011": {
+      "total_results_studies": 2203,
+      "failing_by_invariant": {
+        "INV-AE": 28,
+        "INV-BASE": 7,
+        "INV-DUP": 3,
+        "INV-FLOW": 65,
+        "INV-SCHEMA": 5,
+        "INV-STAT": 3,
+        "INV-XREF-PUB": 10
+      }
+    },
+    "2012": {
+      "total_results_studies": 2803,
+      "failing_by_invariant": {
+        "INV-AE": 37,
+        "INV-BASE": 14,
+        "INV-DUP": 1,
+        "INV-FLOW": 80,
+        "INV-SCHEMA": 3,
+        "INV-STAT": 5,
+        "INV-XREF-PUB": 7
+      }
+    },
+    "2013": {
+      "total_results_studies": 3091,
+      "failing_by_invariant": {
+        "INV-AE": 36,
+        "INV-BASE": 18,
+        "INV-DUP": 3,
+        "INV-FLOW": 89,
+        "INV-STAT": 4,
+        "INV-XREF-PUB": 6
+      }
+    },
+    "2014": {
+      "total_results_studies": 4827,
+      "failing_by_invariant": {
+        "INV-AE": 51,
+        "INV-BASE": 36,
+        "INV-DUP": 5,
+        "INV-FLOW": 110,
+        "INV-SCHEMA": 1,
+        "INV-STAT": 6,
+        "INV-XREF-PUB": 10
+      }
+    },
+    "2015": {
+      "total_results_studies": 3803,
+      "failing_by_invariant": {
+        "INV-AE": 47,
+        "INV-BASE": 26,
+        "INV-DUP": 8,
+        "INV-FLOW": 89,
+        "INV-SCHEMA": 3,
+        "INV-STAT": 4,
+        "INV-XREF-PUB": 5
+      }
+    },
+    "2016": {
+      "total_results_studies": 4185,
+      "failing_by_invariant": {
+        "INV-AE": 59,
+        "INV-BASE": 25,
+        "INV-DUP": 4,
+        "INV-FLOW": 88,
+        "INV-STAT": 2,
+        "INV-XREF-PUB": 5
+      }
+    },
+    "2017": {
+      "total_results_studies": 5828,
+      "failing_by_invariant": {
+        "INV-AE": 217,
+        "INV-BASE": 48,
+        "INV-DUP": 5,
+        "INV-FLOW": 145,
+        "INV-SCHEMA": 3,
+        "INV-STAT": 13,
+        "INV-XREF-PUB": 12
+      }
+    },
+    "2018": {
+      "total_results_studies": 4660,
+      "failing_by_invariant": {
+        "INV-AE": 285,
+        "INV-BASE": 30,
+        "INV-DUP": 6,
+        "INV-FLOW": 87,
+        "INV-SCHEMA": 2,
+        "INV-STAT": 12,
+        "INV-XREF-PUB": 8
+      }
+    },
+    "2019": {
+      "total_results_studies": 6521,
+      "failing_by_invariant": {
+        "INV-AE": 525,
+        "INV-BASE": 40,
+        "INV-DUP": 6,
+        "INV-FLOW": 88,
+        "INV-SCHEMA": 3,
+        "INV-STAT": 29,
+        "INV-XREF-PUB": 10
+      }
+    },
+    "2020": {
+      "total_results_studies": 6043,
+      "failing_by_invariant": {
+        "INV-AE": 554,
+        "INV-BASE": 43,
+        "INV-DUP": 3,
+        "INV-FLOW": 80,
+        "INV-SCHEMA": 1,
+        "INV-STAT": 24,
+        "INV-XREF-PUB": 7
+      }
+    },
+    "2021": {
+      "total_results_studies": 5818,
+      "failing_by_invariant": {
+        "INV-AE": 592,
+        "INV-BASE": 52,
+        "INV-DUP": 2,
+        "INV-FLOW": 95,
+        "INV-SCHEMA": 1,
+        "INV-STAT": 10,
+        "INV-TEMP": 1,
+        "INV-XREF-PUB": 7
+      }
+    },
+    "2022": {
+      "total_results_studies": 4023,
+      "failing_by_invariant": {
+        "INV-AE": 474,
+        "INV-BASE": 28,
+        "INV-DUP": 4,
+        "INV-FLOW": 53,
+        "INV-STAT": 10,
+        "INV-TEMP": 1,
+        "INV-XREF-PUB": 7
+      }
+    },
+    "2023": {
+      "total_results_studies": 5063,
+      "failing_by_invariant": {
+        "INV-AE": 590,
+        "INV-BASE": 34,
+        "INV-DUP": 3,
+        "INV-FLOW": 87,
+        "INV-STAT": 15,
+        "INV-TEMP": 2,
+        "INV-XREF-PUB": 2
+      }
+    },
+    "2024": {
+      "total_results_studies": 6829,
+      "failing_by_invariant": {
+        "INV-AE": 846,
+        "INV-BASE": 41,
+        "INV-DUP": 3,
+        "INV-FLOW": 111,
+        "INV-STAT": 15,
+        "INV-TEMP": 1,
+        "INV-XREF-PUB": 11
+      }
+    },
+    "2025": {
+      "total_results_studies": 7292,
+      "failing_by_invariant": {
+        "INV-AE": 876,
+        "INV-BASE": 67,
+        "INV-DUP": 1,
+        "INV-FLOW": 133,
+        "INV-SCHEMA": 1,
+        "INV-STAT": 28,
+        "INV-TEMP": 4,
+        "INV-XREF-PUB": 14
+      }
+    },
+    "2026": {
+      "total_results_studies": 5838,
+      "failing_by_invariant": {
+        "INV-AE": 686,
+        "INV-BASE": 39,
+        "INV-DUP": 2,
+        "INV-FLOW": 110,
+        "INV-STAT": 20,
+        "INV-TEMP": 5,
+        "INV-XREF-PUB": 12
+      }
+    }
+  }
+}

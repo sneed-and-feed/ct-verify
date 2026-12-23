@@ -1,0 +1,42 @@
+{
+  "witness_id": "INV-XREF-PUB-000126",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "retracted_result_publication",
+  "severity_tier": "XREF_MISMATCH",
+  "severity_score": 98.0,
+  "nct_id": "NCT00149227",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Kyoto Prefectural University of Medicine",
+  "phase": "PHASE4",
+  "enrollment_count": 3031,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2012-12-12",
+  "preconditions_verified": [
+    "pubmed_retraction_pt_or_title",
+    "ctgov_type_RESULT"
+  ],
+  "json_paths": [
+    "protocolSection.referencesModule.references"
+  ],
+  "observed_values": {
+    "pmid": "19723695",
+    "title": "Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study.",
+    "journal": "European heart journal",
+    "pubdate": "2009 Oct",
+    "is_control": false,
+    "doi": "10.1093/eurheartj/ehp363"
+  },
+  "predicate_violated": "RESULT publication should not be retracted/EOC unflagged",
+  "explanation": "ClinicalTrials.gov NCT00149227 cites PMID 19723695 as type=RESULT, which is flagged RETRACTED or Expression of Concern on PubMed ('Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KY').",
+  "magnitude": {
+    "retracted": true,
+    "in_control_slice": false
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "19723695"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

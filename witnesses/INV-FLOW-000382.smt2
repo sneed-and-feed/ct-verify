@@ -1,0 +1,11 @@
+; ct-verify formal proof-carrying counterexample for NCT00816062
+; unsat_core: bnd_sum_started_le_enrollment, obs_enrollment_actual, obs_started_p0_FG000
+(set-option :produce-unsat-cores true)
+(set-logic QF_LIA)
+(declare-const s_p0_FG000 Int)
+(declare-const enrollment_actual Int)
+(assert (! (<= (+ s_p0_FG000) enrollment_actual) :named bnd_sum_started_le_enrollment))
+(assert (! (= enrollment_actual 94) :named obs_enrollment_actual))
+(assert (! (= s_p0_FG000 260) :named obs_started_p0_FG000))
+(check-sat)
+(get-unsat-core)

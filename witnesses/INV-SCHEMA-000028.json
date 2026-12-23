@@ -1,0 +1,37 @@
+{
+  "witness_id": "INV-SCHEMA-000028",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "study_post_before_submit",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 90.0,
+  "nct_id": "NCT00074490",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "National Cancer Institute (NCI)",
+  "phase": "PHASE2",
+  "enrollment_count": 442,
+  "overall_status": "TERMINATED",
+  "results_first_post_date": "2018-12-31",
+  "preconditions_verified": [
+    "disjoint_date_intervals"
+  ],
+  "json_paths": [
+    "protocolSection.statusModule.studyFirstSubmitDate",
+    "protocolSection.statusModule.studyFirstPostDateStruct"
+  ],
+  "observed_values": {
+    "studyFirstSubmitDate": "2006-06-19",
+    "studyFirstPostDate": "2003-12-15"
+  },
+  "predicate_violated": "StudyFirstSubmitDate <= StudyFirstPostDate",
+  "explanation": "NLM pipeline anomaly: StudyFirstPostDate (2003-12-15) < StudyFirstSubmitDate (2006-06-19) by 917d.",
+  "magnitude": {
+    "min_gap_days": 917
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "23426943"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

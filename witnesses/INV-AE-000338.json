@@ -1,0 +1,42 @@
+{
+  "witness_id": "INV-AE-000338",
+  "invariant_id": "INV-AE",
+  "sub_rule": "frechet_upper_bound_violated",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 90.0,
+  "nct_id": "NCT00444600",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Jaeb Center for Health Research",
+  "phase": "PHASE3",
+  "enrollment_count": 691,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2011-07-12",
+  "preconditions_verified": [
+    "seriousEvents_complete_reporting"
+  ],
+  "json_paths": [
+    "resultsSection.adverseEventsModule.seriousEvents",
+    "resultsSection.adverseEventsModule.eventGroups"
+  ],
+  "observed_values": {
+    "group_id": "EG001",
+    "sum_term_affected": 45,
+    "seriousNumAffected": 46
+  },
+  "predicate_violated": "seriousNumAffected <= sum_term(numAffected)",
+  "explanation": "Frechet upper-bound violation in arm EG001: seriousNumAffected=46 exceeds the sum of all listed seriousEvent terms (45).",
+  "magnitude": {
+    "abs_diff": 1,
+    "rel_diff": 0.021739130434782608
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "20427088",
+    "22999634",
+    "26802783",
+    "25439614"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

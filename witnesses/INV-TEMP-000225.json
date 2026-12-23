@@ -1,0 +1,40 @@
+{
+  "witness_id": "INV-TEMP-000225",
+  "invariant_id": "INV-TEMP",
+  "sub_rule": "results_submitted_before_start",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 85.9,
+  "nct_id": "NCT04701814",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Pharos University in Alexandria",
+  "phase": "NA",
+  "enrollment_count": 38,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2021-04-14",
+  "preconditions_verified": [
+    "disjoint_date_intervals"
+  ],
+  "json_paths": [
+    "protocolSection.statusModule.startDateStruct",
+    "protocolSection.statusModule.resultsFirstSubmitDate"
+  ],
+  "observed_values": {
+    "startDate": {
+      "date": "2021-05-05",
+      "type": "ACTUAL"
+    },
+    "resultsFirstSubmitDate": "2021-01-08"
+  },
+  "predicate_violated": "StartDate <= ResultsFirstSubmitDate (interval)",
+  "explanation": "Results submitted (2021-01-08) strictly BEFORE StartDate (2021-05-05) by >= 117 days.",
+  "magnitude": {
+    "min_gap_days": 117
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "20108851"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

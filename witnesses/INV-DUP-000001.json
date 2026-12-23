@@ -1,0 +1,49 @@
+{
+  "witness_id": "INV-DUP-000001",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "severity_tier": "CLUSTER_SIGNAL",
+  "severity_score": 83.2,
+  "nct_id": "NCT00255151",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Takeda",
+  "phase": "PHASE3",
+  "enrollment_count": 451,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2009-08-28",
+  "preconditions_verified": [
+    "distinct_canonical_nct_ids",
+    "non_trivial_numeric_rows_ge_threshold"
+  ],
+  "json_paths": [
+    "resultsSection.adverseEventsModule"
+  ],
+  "observed_values": {
+    "fingerprint_sha256_24": "53672a73be43ecab6582a2c7",
+    "n_cloned_trials": 2,
+    "n_numeric_rows": 21,
+    "sponsors": [
+      "Takeda"
+    ],
+    "nct_ids": [
+      "NCT00255151",
+      "NCT00255164"
+    ]
+  },
+  "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+  "explanation": "2 distinct canonical NCT records (NCT00255151, NCT00255164) share an identical 21-row numeric AE fingerprint (sponsors: Takeda).",
+  "magnitude": {
+    "n_cloned_trials": 2,
+    "n_numeric_rows": 21,
+    "total_enrollment": 902
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "19681809"
+  ],
+  "related_nct_ids": [
+    "NCT00255164"
+  ],
+  "triage_status": "UNTRIAGED"
+}

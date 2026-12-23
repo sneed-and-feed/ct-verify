@@ -1,0 +1,57 @@
+{
+  "witness_id": "INV-STAT-000222",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "binary_2x2_pvalue_mismatch",
+  "severity_tier": "STAT_CONTRADICTION",
+  "severity_score": 95.0,
+  "nct_id": "NCT03652688",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Pacific Institute for Research and Evaluation",
+  "phase": "NA",
+  "enrollment_count": 959,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2025-01-14",
+  "preconditions_verified": [
+    "unadjusted_binary_method",
+    "2_arms",
+    "exact_integer_counts",
+    "no_adjusted_keywords"
+  ],
+  "json_paths": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[3].analyses[0]"
+  ],
+  "observed_values": {
+    "measure_title": "Legally Intoxicated",
+    "method": "Chi-squared, Corrected",
+    "table_2x2": [
+      [
+        151,
+        239
+      ],
+      [
+        189,
+        240
+      ]
+    ],
+    "reported_p": ".035",
+    "recomputed_fisher_p": 0.135971,
+    "recomputed_range": [
+      0.121534,
+      0.139576
+    ]
+  },
+  "predicate_violated": "pValue_reported consistent with Fisher/Chi2(2x2)",
+  "explanation": "2x2 table [[151, 239], [189, 240]] yields p in [0.1215, 0.1396] (Fisher=0.136), contradicting reported pValue='.035' (method='Chi-squared, Corrected').",
+  "magnitude": {
+    "decision_flip": true,
+    "recomputed_fisher_p": 0.13597108443559736,
+    "reported_p_mid": 0.035
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "31495379"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

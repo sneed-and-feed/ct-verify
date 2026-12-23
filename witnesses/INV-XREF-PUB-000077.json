@@ -1,0 +1,47 @@
+{
+  "witness_id": "INV-XREF-PUB-000077",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "sample_size_2x_mismatch",
+  "severity_tier": "XREF_MISMATCH",
+  "severity_score": 94.0,
+  "nct_id": "NCT02185417",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "VA Office of Research and Development",
+  "phase": "PHASE3",
+  "enrollment_count": 20723,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2024-05-22",
+  "preconditions_verified": [
+    "actual_enrollment_ge_50",
+    "all_abstract_Ns_differ_ge_1.8x"
+  ],
+  "json_paths": [
+    "protocolSection.designModule.enrollmentInfo",
+    "protocolSection.referencesModule.references"
+  ],
+  "observed_values": {
+    "pmid": "37656456",
+    "title": "A Centralized EHR-Based Model for the Recruitment of Rural and Lower Socioeconomic Participants in Pragmatic Trials: A Secondary Analysis of the Diuretic Comparison Project.",
+    "ctgov_enrollment": 20723,
+    "abstract_ns_extracted": [
+      13
+    ],
+    "closest_n": 13,
+    "is_control": false
+  },
+  "predicate_violated": "CT.gov ACTUAL EnrollmentCount approx PubMed abstract N",
+  "explanation": "NCT02185417 lists ACTUAL EnrollmentCount=20723, whereas linked RESULT PMID 37656456 mentions N=[13] (>= 1594.1x divergence).",
+  "magnitude": {
+    "ratio": 1594.08,
+    "abs_diff": 20710,
+    "in_control_slice": false
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "36516076",
+    "37656456"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

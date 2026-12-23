@@ -1,0 +1,49 @@
+{
+  "witness_id": "INV-DUP-000003",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "severity_tier": "CLUSTER_SIGNAL",
+  "severity_score": 94.0,
+  "nct_id": "NCT00567398",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Vantive Health LLC",
+  "phase": "PHASE3",
+  "enrollment_count": 43,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2019-06-03",
+  "preconditions_verified": [
+    "distinct_canonical_nct_ids",
+    "non_trivial_numeric_rows_ge_threshold"
+  ],
+  "json_paths": [
+    "resultsSection.adverseEventsModule"
+  ],
+  "observed_values": {
+    "fingerprint_sha256_24": "e8ea3fbabbc17e500c8449a7",
+    "n_cloned_trials": 3,
+    "n_numeric_rows": 515,
+    "sponsors": [
+      "Vantive Health LLC"
+    ],
+    "nct_ids": [
+      "NCT00567398",
+      "NCT00567489",
+      "NCT01219959"
+    ]
+  },
+  "predicate_violated": "distinct NCT IDs should not share identical non-trivial numeric tables",
+  "explanation": "3 distinct canonical NCT records (NCT00567398, NCT00567489, NCT01219959) share an identical 515-row numeric AE fingerprint (sponsors: Vantive Health LLC).",
+  "magnitude": {
+    "n_cloned_trials": 3,
+    "n_numeric_rows": 515,
+    "total_enrollment": 251
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [],
+  "related_nct_ids": [
+    "NCT00567489",
+    "NCT01219959"
+  ],
+  "triage_status": "UNTRIAGED"
+}
