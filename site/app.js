@@ -7,7 +7,7 @@ const state = {
   invariant: "ALL",
   query: "",
   showHeuristics: true,
-  openIds: new Set(["DK-02", "DK-15"]),
+  openIds: new Set(),
   liveCache: new Map(),
 };
 
