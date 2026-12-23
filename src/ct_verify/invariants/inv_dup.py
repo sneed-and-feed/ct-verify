@@ -141,6 +141,7 @@ def build_sponsor_and_year_clusters(
     witnesses: list[Witness],
     sponsor_totals: dict[str, int],
     year_totals: dict[str, int],
+    proto_sponsor_totals: dict[str, int] | None = None,
 ) -> list[SponsorCluster]:
     """Aggregate repeated invariant failures by (lead_sponsor, sub_rule) and (results_year, sub_rule)."""
     by_sponsor: dict[tuple[str, str, str], list[Witness]] = defaultdict(list)
@@ -159,8 +160,11 @@ def build_sponsor_and_year_clusters(
         uniq_ncts = sorted({w.nct_id for w in ws})
         if len(uniq_ncts) < 3:
             continue
-        tot = sponsor_totals.get(sp)
-        rate = (len(uniq_ncts) / tot) if tot else None
+        if inv in ("INV-TEMP", "INV-SCHEMA") and proto_sponsor_totals is not None:
+            tot = proto_sponsor_totals.get(sp)
+        else:
+            tot = sponsor_totals.get(sp)
+        rate = (len(uniq_ncts) / tot) if (tot and tot >= len(uniq_ncts)) else None
         cid += 1
         ws_sorted = sorted(ws, key=lambda x: x.severity_score, reverse=True)
         clusters.append(SponsorCluster(

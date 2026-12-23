@@ -26,9 +26,11 @@ uv run python -m ct_verify.run_wave1
 
 # Independently replay Z3 SMT-LIB2 proofs & live API v2 checks
 uv run python scripts/verify_witness.py --docket data/docket.json --live
+# Validate adjudicated verdicts against schemas/verdict.schema.json
+uv run python scripts/validate_verdicts.py --require-complete --require-verified
 ```
 
-## Wave Structure
-1. **Wave 1 (Deterministic Code)**: Full corpus harvest, Z3/Fraction/SciPy invariant suite, PubMed batch cross-audit, stratified top-32 Investigation Docket (`data/docket.md`).
-2. **Wave 2 (Adversarial `/swarm`)**: Parallel Forensic Investigators + Red-Team Skeptics + Literature Contamination Auditors (arXiv/PubMed/web), graded against `swarm/KILL_RUBRIC.md`.
-3. **Wave 3 (Deliverables)**: Red-team-verified `REPORT.md`, standalone `witnesses/*.smt2` + `*.json`, and Cloudflare Workers/Pages-ready static explorer in `site/`.
+## Audit Pipeline
+1. **Wave 1 (Deterministic Formal Engine)**: Full 617K + 81.5K corpus harvest, Z3/Fraction/SciPy invariant suite, PubMed batch cross-audit, and stratified 32-entry Investigation Docket (`data/docket.md`).
+2. **Wave 2 (Adversarial Forensics & Independent Verification)**: Case-level live API v2 replay, red-team falsification, and arXiv/PubMed/Europe PMC contamination tracing graded under `docs/ADJUDICATION_RUBRIC.md` into machine-validated JSON records in `verdicts/`.
+3. **Wave 3 (Publishable Artifacts)**: Verified `REPORT.md`, standalone `witnesses/*.smt2` + `*.json`, and Cloudflare Workers/Pages static explorer in `site/`.

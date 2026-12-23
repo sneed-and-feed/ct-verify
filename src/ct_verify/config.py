@@ -11,7 +11,9 @@ RAW_EDGE_DIR = RAW_DIR / "edge"
 DB_DIR = DATA_DIR / "db"
 DUCKDB_PATH = DB_DIR / "ct_verify.duckdb"
 WITNESS_DIR = ROOT_DIR / "witnesses"
-SWARM_DIR = ROOT_DIR / "swarm"
+VERDICTS_DIR = ROOT_DIR / "verdicts"
+SCHEMAS_DIR = ROOT_DIR / "schemas"
+DOCS_DIR = ROOT_DIR / "docs"
 
 # Official skill wrapper scripts (enforced polite rate limits)
 SKILLS_ROOT = Path("/opt/antigravity/plugins/scientific-literature/skills")

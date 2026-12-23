@@ -21,7 +21,9 @@ from ct_verify.config import (
     DUCKDB_PATH,
     RAW_PROTO_DIR,
     RAW_RESULTS_DIR,
-    SWARM_DIR,
+    DOCS_DIR,
+    SCHEMAS_DIR,
+    VERDICTS_DIR,
     WITNESS_DIR,
 )
 from ct_verify.docket import build_docket, write_docket_outputs
@@ -284,12 +286,15 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 2400, workers
             smt_blobs[new_id] = smt_raw[old_id]
         all_witnesses.append(Witness(**d))
 
+    proto_sponsor_totals: Counter[str] = Counter(row[1] for row in proto_rows if row[1])
     print(f"[wave1:results] DONE: {len(seen_res):,} unique results studies, internal witnesses={len(all_witnesses):,}, smt={len(smt_blobs):,}", flush=True)
 
     # 3. Cross-trial clones + sponsor/year clusters
     dup_ws, dup_clusters = detect_clones(ae_fps, om_fps, alias_to_canon, ts, canon_id)
     all_witnesses.extend(dup_ws)
-    all_clusters = dup_clusters + build_sponsor_and_year_clusters(all_witnesses, dict(res_sponsor_totals), dict(res_year_totals))
+    all_clusters = dup_clusters + build_sponsor_and_year_clusters(
+        all_witnesses, dict(res_sponsor_totals), dict(res_year_totals), dict(proto_sponsor_totals)
+    )
 
     WITNESS_DIR.mkdir(parents=True, exist_ok=True)
     DB_DIR.mkdir(parents=True, exist_ok=True)
@@ -328,7 +333,9 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 2400, workers
             control_sample_size=300, max_total_pmids=max_total_pmids,
         )
         all_witnesses.extend(xref_ws)
-        all_clusters = dup_clusters + build_sponsor_and_year_clusters(all_witnesses, dict(res_sponsor_totals), dict(res_year_totals))
+        all_clusters = dup_clusters + build_sponsor_and_year_clusters(
+            all_witnesses, dict(res_sponsor_totals), dict(res_year_totals), dict(proto_sponsor_totals)
+        )
 
     # 5. Prevalence summary with exact denominators & yearly breakdown
     denom_by_inv = {
@@ -446,7 +453,10 @@ def run_wave1(*, skip_pubmed: bool = False, max_total_pmids: int = 2400, workers
         if not p.exists():
             p.write_text(smt_blobs[wid], encoding="utf-8")
 
-    write_docket_outputs(docket, prevalence, manifest, DATA_DIR, SWARM_DIR)
+    write_docket_outputs(
+        docket, prevalence, manifest, DATA_DIR,
+        schemas_dir=SCHEMAS_DIR, docs_dir=DOCS_DIR, verdicts_dir=VERDICTS_DIR,
+    )
     print(f"[wave1] COMPLETE! Docket={len(docket)} entries -> data/docket.md | DuckDB -> {DUCKDB_PATH}", flush=True)
 
 

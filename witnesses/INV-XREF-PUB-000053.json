@@ -1,0 +1,45 @@
+{
+  "witness_id": "INV-XREF-PUB-000053",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "primary_p_vs_abstract_sig",
+  "severity_tier": "XREF_MISMATCH",
+  "severity_score": 86.0,
+  "nct_id": "NCT02185417",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "VA Office of Research and Development",
+  "phase": "PHASE3",
+  "enrollment_count": 20723,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2024-05-22",
+  "preconditions_verified": [
+    "single_primary_p_ge_0.25",
+    "abstract_has_p_lt_0.01"
+  ],
+  "json_paths": [
+    "resultsSection.outcomeMeasuresModule",
+    "protocolSection.referencesModule.references"
+  ],
+  "observed_values": {
+    "pmid": "36516076",
+    "title": "Chlorthalidone vs. Hydrochlorothiazide for Hypertension-Cardiovascular Events.",
+    "ctgov_primary_p": 0.45,
+    "abstract_sig_ps": [
+      "<0.001"
+    ],
+    "is_control": false
+  },
+  "predicate_violated": "registry primary p-value directionally consistent with published abstract",
+  "explanation": "NCT02185417 single primary outcome reports p=0.45, yet linked RESULT PMID 36516076 cites ['<0.001'] (verify primary vs secondary in Wave 2!).",
+  "magnitude": {
+    "ctgov_p": 0.45,
+    "in_control_slice": false
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "36516076",
+    "37656456"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

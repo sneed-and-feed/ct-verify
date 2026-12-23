@@ -1,11 +1,21 @@
-; ct-verify formal proof-carrying counterexample for NCT03092752
-; unsat_core: obs_enrollment_actual, obs_started_p0_FG000, bnd_sum_started_le_enrollment
+; ct-verify formal proof-carrying counterexample for NCT03506438
+; unsat_core: obs_started_p0_FG005, obs_enrollment_actual, obs_started_p0_FG003, bnd_sum_started_le_enrollment, obs_started_p0_FG000, obs_started_p0_FG004, obs_started_p0_FG002, obs_started_p0_FG001
 (set-option :produce-unsat-cores true)
 (set-logic QF_LIA)
 (declare-const s_p0_FG000 Int)
+(declare-const s_p0_FG001 Int)
+(declare-const s_p0_FG002 Int)
+(declare-const s_p0_FG003 Int)
+(declare-const s_p0_FG004 Int)
+(declare-const s_p0_FG005 Int)
 (declare-const enrollment_actual Int)
-(assert (! (<= (+ s_p0_FG000) enrollment_actual) :named bnd_sum_started_le_enrollment))
-(assert (! (= enrollment_actual 162116) :named obs_enrollment_actual))
-(assert (! (= s_p0_FG000 523585) :named obs_started_p0_FG000))
+(assert (! (<= (+ s_p0_FG000 s_p0_FG001 s_p0_FG002 s_p0_FG003 s_p0_FG004 s_p0_FG005) enrollment_actual) :named bnd_sum_started_le_enrollment))
+(assert (! (= enrollment_actual 111) :named obs_enrollment_actual))
+(assert (! (= s_p0_FG000 55) :named obs_started_p0_FG000))
+(assert (! (= s_p0_FG001 56) :named obs_started_p0_FG001))
+(assert (! (= s_p0_FG002 55) :named obs_started_p0_FG002))
+(assert (! (= s_p0_FG003 56) :named obs_started_p0_FG003))
+(assert (! (= s_p0_FG004 19) :named obs_started_p0_FG004))
+(assert (! (= s_p0_FG005 18) :named obs_started_p0_FG005))
 (check-sat)
 (get-unsat-core)

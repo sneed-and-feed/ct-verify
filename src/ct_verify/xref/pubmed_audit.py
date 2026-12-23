@@ -25,7 +25,10 @@ from ct_verify.config import DATA_DIR, EUROPEPMC_SCRIPT, PUBMED_SCRIPT
 from ct_verify.logic.intervals import parse_numeric_interval
 from ct_verify.schemas import Witness
 
-_N_RE = re.compile(r"\b(?:n\s*=\s*|enrolled\s+|randomized\s+|recruited\s+|total\s+of\s+|among\s+)([\d,]{2,7})\s*(?:patients|participants|subjects|adults|children|women|men|individuals)?\b", re.I)
+_N_RE = re.compile(
+    r"(?:\bn\s*=\s*([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)|\b(?:enrolled|randomized|randomised|recruited|total\s+of|among|included)\s+([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)\s+(?:patients|participants|subjects|adults|children|women|men|individuals|infants|cases|volunteers)\b)",
+    re.I,
+)
 _P_RE = re.compile(r"\bp\s*([=<>≤≥])\s*(0?\.\d+|1\.0+|[<>]\s*0?\.\d+)\b", re.I)
 _RETRACT_RE = re.compile(r"\b(retracted|retraction\s+of|expression\s+of\s+concern|withdrawn\s+by\s+publisher)\b", re.I)
 _ERRATUM_RE = re.compile(r"\b(erratum|corrigendum|correction\s+to|published\s+correction)\b", re.I)
@@ -171,10 +174,10 @@ def run_pubmed_cross_audit(
         is_ret = pmid in retracted_pmids or bool(_RETRACT_RE.search(title))
         is_err = bool(_ERRATUM_RE.search(title))
 
-        # Extract candidate N values from abstract (take largest plausible enrolled N if unambiguous)
+        # Extract candidate N values from abstract (handles '53,454' and '53 454')
         abs_ns = []
         for m in _N_RE.finditer(abstract):
-            raw_n = m.group(1).replace(",", "")
+            raw_n = re.sub(r"[,\s\u2009\u00a0]+", "", (m.group(1) or m.group(2) or ""))
             if raw_n.isdigit():
                 val = int(raw_n)
                 if 10 <= val <= 5_000_000:

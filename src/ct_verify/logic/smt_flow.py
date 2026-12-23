@@ -15,7 +15,7 @@ import z3
 from ct_verify.logic.intervals import parse_int_strict
 
 CROSSOVER_RE = re.compile(
-    r"\b(cross[- ]?over|re[- ]?randomi[sz]|open[- ]?label extension|roll[- ]?over|ole\b|extension period|switch|period\s*2\b|washout|titration|maintenance|follow[- ]?up|cohort\s*2|part\s*[b2]|phase\s*2)\b",
+    r"\b(cross[- ]?over|re[- ]?randomi[sz]|open[- ]?label extension|roll[- ]?over|ole\b|extension period|switch|period\s*2\b|washout|titration|maintenance|follow[- ]?up|cohort\s*2|part\s*[b2]|phase\s*2|run[- ]?in|lead[- ]?in|screening\s+(?:period|phase|group|arm)|pre[- ]?randomi[sz]\w*|open[- ]?label\s+lead)\b",
     re.I,
 )
 TOTAL_GROUP_RE = re.compile(r"^\s*(total|overall|all\s+participants|all\s+patients|all\s+subjects)\s*$", re.I)

@@ -1,0 +1,36 @@
+{
+  "witness_id": "INV-STAT-000053",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "pvalue_out_of_domain",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 96.0,
+  "nct_id": "NCT01620528",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "AbbVie (prior sponsor, Abbott)",
+  "phase": "PHASE3",
+  "enrollment_count": 872,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2018-09-18",
+  "preconditions_verified": [
+    "unconstrained_parse"
+  ],
+  "json_paths": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[30].analyses[0]"
+  ],
+  "observed_values": {
+    "measure_title": "Percent Change From Baseline to Month 2 in Mean Pain Score for DYS",
+    "pValue": "-30.79"
+  },
+  "predicate_violated": "0 <= pValue <= 1",
+  "explanation": "Outcome 'Percent Change From Baseline to Month 2 in Mean Pain Score for DYS' reports impossible pValue='-30.79' outside [0, 1].",
+  "magnitude": {
+    "observed_p": -30.79
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [
+    "28525302"
+  ],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

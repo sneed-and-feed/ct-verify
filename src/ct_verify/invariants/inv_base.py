@@ -74,11 +74,16 @@ def _check_sex_partition(study: dict[str, Any], data_timestamp: str, meta: dict[
 
         # Sum check (ignore studies with "multiple" / "non-binary" overlap notes)
         group_titles = {g.get("id"): g.get("title", "") for g in groups}
+        dyad_re = re.compile(r"\b(infant|infants|neonate|neonates|newborn|baby|babies|offspring|child|children|fetus|dyad|partner|spouse|caregiver|parent|father|husband|family|household|mother[- ]?infant|maternal[- ]?infant)\b", re.I)
+        study_title = ((study.get("protocolSection") or {}).get("identificationModule") or {}).get("briefTitle") or ""
+        pop_desc = (bc.get("populationDescription") or "") + " " + (m.get("populationDescription") or "")
         for gid, cat_vals in by_group.items():
-            # Eligibility-vs-observed sex check
+            # Eligibility-vs-observed sex check (exclude maternal-infant / partner / dyad arms)
+            g_blob = f"{group_titles.get(gid, '')} {pop_desc} {study_title}"
+            is_dyad = bool(dyad_re.search(g_blob))
             female_n = sum(v for k, v in cat_vals.items() if k in ("female", "women", "girls"))
             male_n = sum(v for k, v in cat_vals.items() if k in ("male", "men", "boys"))
-            if elig_sex == "MALE" and female_n > 0:
+            if not is_dyad and elig_sex == "MALE" and female_n > 0:
                 wid = next_id_fn("INV-BASE")
                 out.append(Witness(
                     witness_id=wid,
@@ -87,7 +92,7 @@ def _check_sex_partition(study: dict[str, Any], data_timestamp: str, meta: dict[
                     severity_tier="HARD_UNSAT",
                     severity_score=round(min(98.0, 75.0 + min(23.0, female_n / 2.0)), 2),
                     data_timestamp=data_timestamp,
-                    preconditions_verified=["eligibility_sex_MALE", "count_of_participants"],
+                    preconditions_verified=["eligibility_sex_MALE", "count_of_participants", "non_dyad_arm"],
                     json_paths=[
                         "protocolSection.eligibilityModule.sex",
                         f"resultsSection.baselineCharacteristicsModule.measures[{m_idx}]",
@@ -98,7 +103,7 @@ def _check_sex_partition(study: dict[str, Any], data_timestamp: str, meta: dict[
                     magnitude={"abs_diff": female_n, "rel_diff": female_n / max(denoms.get(gid) or 1, 1)},
                     **meta,
                 ))
-            elif elig_sex == "FEMALE" and male_n > 0:
+            elif not is_dyad and elig_sex == "FEMALE" and male_n > 0:
                 wid = next_id_fn("INV-BASE")
                 out.append(Witness(
                     witness_id=wid,
@@ -107,7 +112,7 @@ def _check_sex_partition(study: dict[str, Any], data_timestamp: str, meta: dict[
                     severity_tier="HARD_UNSAT",
                     severity_score=round(min(98.0, 75.0 + min(23.0, male_n / 2.0)), 2),
                     data_timestamp=data_timestamp,
-                    preconditions_verified=["eligibility_sex_FEMALE", "count_of_participants"],
+                    preconditions_verified=["eligibility_sex_FEMALE", "count_of_participants", "non_dyad_arm"],
                     json_paths=[
                         "protocolSection.eligibilityModule.sex",
                         f"resultsSection.baselineCharacteristicsModule.measures[{m_idx}]",

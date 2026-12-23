@@ -1,5 +1,5 @@
 ; ct-verify formal proof-carrying counterexample for NCT00040664
-; unsat_core: obs_enrollment_actual, obs_started_p0_FG003, obs_started_p0_FG001, bnd_sum_started_le_enrollment, obs_started_p0_FG000, obs_started_p0_FG002
+; unsat_core: obs_enrollment_actual, obs_started_p0_FG003, bnd_sum_started_le_enrollment, obs_started_p0_FG001, obs_started_p0_FG000, obs_started_p0_FG002
 (set-option :produce-unsat-cores true)
 (set-logic QF_LIA)
 (declare-const s_p0_FG000 Int)

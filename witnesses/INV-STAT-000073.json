@@ -1,35 +1,41 @@
 {
   "witness_id": "INV-STAT-000073",
   "invariant_id": "INV-STAT",
-  "sub_rule": "pvalue_out_of_domain",
+  "sub_rule": "negative_ratio_estimate",
   "severity_tier": "HARD_UNSAT",
-  "severity_score": 96.0,
-  "nct_id": "NCT01620528",
+  "severity_score": 94.0,
+  "nct_id": "NCT01958671",
   "data_timestamp": "2026-12-22T10:00:05",
-  "lead_sponsor": "AbbVie (prior sponsor, Abbott)",
+  "lead_sponsor": "Merck Sharp & Dohme LLC",
   "phase": "PHASE3",
-  "enrollment_count": 872,
+  "enrollment_count": 461,
   "overall_status": "COMPLETED",
-  "results_first_post_date": "2018-09-18",
+  "results_first_post_date": "2017-09-29",
   "preconditions_verified": [
-    "unconstrained_parse"
+    "pure_ratio_paramType",
+    "excluded_reduction_and_log_scale"
   ],
   "json_paths": [
-    "resultsSection.outcomeMeasuresModule.outcomeMeasures[30].analyses[0]"
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[11].analyses[0]"
   ],
   "observed_values": {
-    "measure_title": "Percent Change From Baseline to Month 2 in Mean Pain Score for DYS",
-    "pValue": "-30.79"
+    "measure_title": "Change From Baseline in DBP at Week 26",
+    "paramType": "Odds Ratio (OR)",
+    "paramValue": "-1.80",
+    "ci": [
+      "-3.51",
+      "-0.09"
+    ]
   },
-  "predicate_violated": "0 <= pValue <= 1",
-  "explanation": "Outcome 'Percent Change From Baseline to Month 2 in Mean Pain Score for DYS' reports impossible pValue='-30.79' outside [0, 1].",
+  "predicate_violated": "ratio_estimate >= 0",
+  "explanation": "Outcome 'Change From Baseline in DBP at Week 26' reports negative Odds Ratio (OR)=-1.80 (likely mislabeled difference or sign/dropdown corruption).",
   "magnitude": {
-    "observed_p": -30.79
+    "paramValue": -1.8
   },
   "smtlib2_ref": null,
   "unsat_core": [],
   "linked_pmids_result": [
-    "28525302"
+    "28116776"
   ],
   "related_nct_ids": [],
   "triage_status": "UNTRIAGED"

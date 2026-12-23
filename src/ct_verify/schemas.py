@@ -89,3 +89,53 @@ class DocketEntry(BaseModel):
     witness: Witness
     cluster: SponsorCluster | None = None
     red_team_questions: list[str] = Field(default_factory=list)
+
+
+class LiteratureSource(BaseModel):
+    """Verified external literature reference (PubMed, Europe PMC, arXiv, or web)."""
+
+    source_type: Literal["pubmed", "europepmc", "arxiv", "clinicaltrials", "fda", "journal_web", "other"]
+    identifier: str = Field(min_length=2, description="PMID, PMCID, arXiv ID, NCT ID, or DOI")
+    url: str = Field(pattern=r"^https?://")
+    title: str = Field(min_length=3)
+    relevance: str = Field(min_length=5)
+
+
+class ContaminationHit(BaseModel):
+    """Downstream paper, review, guideline, or ML benchmark citing a corrupted/contradictory NCT record."""
+
+    citing_source: LiteratureSource
+    contaminated_claim: str = Field(min_length=10)
+    impact_severity: Literal["high", "medium", "low"]
+
+
+class Verdict(BaseModel):
+    """Strict machine-validated Wave 2 forensic & red-team verdict schema."""
+
+    docket_id: str = Field(pattern=r"^DK-\d{2}$")
+    invariant_id: InvariantId
+    sub_rule: str
+    nct_ids: list[str] = Field(min_length=1)
+    verdict: Literal[
+        "CONFIRMED_CORRUPTION",
+        "LITERATURE_CONTAMINATION",
+        "CONFIRMED_CONTRADICTION",
+        "DOWNGRADED_PROTOCOL_EXPLAINED",
+        "KNOWN_ERRATA",
+        "KILLED_ARTIFACT",
+    ]
+    confidence: Literal["high", "medium", "low"]
+    investigator_worker: str = Field(min_length=2)
+    red_team_worker: str = Field(min_length=2)
+    verifier_worker: str | None = None
+    verifier_status: Literal["PENDING", "APPROVED", "DISPUTED", "REVISED"] = "PENDING"
+    live_api_checked_utc: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T")
+    live_api_urls: list[str] = Field(min_length=1)
+    verbatim_evidence: list[str] = Field(min_length=1)
+    smt_replayed: Literal["unsat_verified", "not_applicable", "failed"] = "not_applicable"
+    red_team_falsification_attempts: list[str] = Field(min_length=1)
+    contamination_hits: list[ContaminationHit] = Field(default_factory=list)
+    literature_sources: list[LiteratureSource] = Field(default_factory=list)
+    regression_test_needed: str | None = None
+    summary: str = Field(min_length=20)
+

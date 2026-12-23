@@ -1,0 +1,40 @@
+{
+  "witness_id": "INV-BASE-000771",
+  "invariant_id": "INV-BASE",
+  "sub_rule": "grim_percentage_infeasible",
+  "severity_tier": "HARD_UNSAT",
+  "severity_score": 84.0,
+  "nct_id": "NCT03092791",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "Takeda",
+  "phase": "PHASE1,PHASE2",
+  "enrollment_count": 340,
+  "overall_status": "TERMINATED",
+  "results_first_post_date": "2020-01-31",
+  "preconditions_verified": [
+    "denom_participants_5_to_99",
+    "decimals_ge_1",
+    "strict_plus_truncation_slack"
+  ],
+  "json_paths": [
+    "resultsSection.baselineCharacteristicsModule.measures[9].classes[0]"
+  ],
+  "observed_values": {
+    "measure": "Baseline Seropositivity",
+    "category": null,
+    "group_id": "BG002",
+    "pct": "90.0",
+    "denom_N": 27
+  },
+  "predicate_violated": "exists k in [0, N]: 100*k/N in Interval(pct)",
+  "explanation": "Baseline 'Baseline Seropositivity' () reports 90.0% for N=27 in arm BG002; no integer k yields this value even with truncation tolerance.",
+  "magnitude": {
+    "denom_N": 27,
+    "decimals": 1
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

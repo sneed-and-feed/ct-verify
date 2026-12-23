@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from ct_verify.schemas import DocketEntry, SponsorCluster, Witness
+from ct_verify.schemas import DocketEntry, SponsorCluster, Verdict, Witness
 
 _RED_TEAM_QS = {
     "INV-FLOW": [
@@ -83,12 +83,13 @@ def build_docket(
         "ci_excludes_null_but_nonsig_p": 2,
         "ci_inverted_bounds": 1,
         "estimate_outside_ci": 2,
+        "locale_decimal_comma_in_numeric": 2,
         "grim_percentage_infeasible": 2,
         "percentage_out_of_domain": 1,
         "event_group_affected_exceeds_at_risk": 2,
         "frechet_upper_bound_violated": 2,
         "ae_table_exact_clone": 3,
-        "outcome_table_exact_clone": 1,
+        "outcome_table_exact_clone": 2,
         "retracted_result_publication": 3,
         "primary_p_vs_abstract_sig": 2,
         "recruiting_with_posted_results": 1,
@@ -98,9 +99,9 @@ def build_docket(
         "withdrawn_with_nonzero_enrollment": 1,
     }
 
-    # 1. Top non-death systematic clusters (top 3 exact AE/outcome clones + top 2 non-death sponsor ETL clusters)
-    top_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "ae_table_exact_clone"][:3]
-    top_om_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "outcome_table_exact_clone"][:1]
+    # 1. Top non-death systematic clusters (deduplicated across NCT overlap so e.g. NCT00255151 isn't listed twice)
+    top_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "ae_table_exact_clone"][:6]
+    top_om_fp = [c for c in clusters if c.group_type == "fingerprint" and c.sub_rule == "outcome_table_exact_clone"][:4]
     top_sp = sorted(
         [
             c for c in clusters
@@ -110,10 +111,18 @@ def build_docket(
         ],
         key=lambda c: ((c.failure_rate or 0.0) * 100.0 + c.affected_nct_count * 0.5),
         reverse=True,
-    )[:2]
+    )[:4]
+    cluster_added = 0
     for c in (top_fp + top_om_fp + top_sp):
+        if cluster_added >= 6:
+            break
         rep = w_by_id.get(c.representative_witness_id)
         if not rep or c.cluster_id in used_clusters:
+            continue
+        if sub_counts[c.sub_rule] >= sub_cap.get(c.sub_rule, 2):
+            continue
+        # Skip if representative NCT or majority of sample NCTs already covered by another cluster
+        if rep.nct_id in used_ncts or any(nid in used_ncts for nid in c.sample_nct_ids[:3]):
             continue
         score = _priority_score(rep, cluster_boost=min(20.0, math.log2(max(c.affected_nct_count, 2)) * 4.5))
         selected.append(DocketEntry(
@@ -132,6 +141,7 @@ def build_docket(
         used_clusters.add(c.cluster_id)
         used_ncts.update(c.sample_nct_ids[:10])
         sub_counts[c.sub_rule] += 1
+        cluster_added += 1
 
     # 2. Seed at least 1 top witness from every high-signal formal sub_rule
     must_seed_order = [
@@ -141,6 +151,7 @@ def build_docket(
         "binary_2x2_pvalue_mismatch",
         "ci_inverted_bounds",
         "estimate_outside_ci",
+        "locale_decimal_comma_in_numeric",
         "ci_excludes_null_but_nonsig_p",
         "pvalue_out_of_domain",
         "negative_ratio_estimate",
@@ -224,16 +235,26 @@ def write_docket_outputs(
     prevalence: dict[str, Any],
     manifest: dict[str, Any],
     out_dir: Path,
-    swarm_dir: Path,
+    *,
+    schemas_dir: Path | None = None,
+    docs_dir: Path | None = None,
+    verdicts_dir: Path | None = None,
 ) -> None:
-    """Write data/docket.json, data/docket.md, and swarm/KILL_RUBRIC.md + swarm/SWARM_BRIEF.md."""
+    """Write data/docket.json, data/docket.md, schemas/verdict.schema.json, and docs/ADJUDICATION_RUBRIC.md."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    swarm_dir.mkdir(parents=True, exist_ok=True)
+    if verdicts_dir is not None:
+        verdicts_dir.mkdir(parents=True, exist_ok=True)
 
     (out_dir / "docket.json").write_text(
         json.dumps([e.model_dump() for e in docket], indent=2),
         encoding="utf-8",
     )
+    if schemas_dir is not None:
+        schemas_dir.mkdir(parents=True, exist_ok=True)
+        (schemas_dir / "verdict.schema.json").write_text(
+            json.dumps(Verdict.model_json_schema(), indent=2),
+            encoding="utf-8",
+        )
 
     ts = manifest.get("data_timestamp_pre", "unknown")
     md_lines = [
@@ -274,40 +295,30 @@ def write_docket_outputs(
 
     (out_dir / "docket.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
-    rubric = """# Wave 2 Kill Rubric — ct-verify Forensic Swarm
+    if docs_dir is not None:
+        docs_dir.mkdir(parents=True, exist_ok=True)
+        rubric = """# Forensic Adjudication Rubric — ct-verify
 
-Every docket entry (`DK-01` .. `DK-XX`) MUST be independently verified by BOTH a **Forensic Investigator** and an **Adversarial Red-Team Skeptic** before receiving a final grade.
+Every docketed anomaly (`DK-01` .. `DK-32`) MUST survive independent **forensic investigation**, **adversarial red-teaming**, and **independent verification** before publication in `REPORT.md`.
 
-## Allowed Final Verdicts
-1. `CONFIRMED_CORRUPTION` — Database/ETL/pipeline bug, clone, or impossible record verified via live `clinicaltrials.gov/api/v2/studies/{nctId}` replay (and Z3 `.smt2` replay where present).
-2. `LITERATURE_CONTAMINATION` — Confirmed corrupted/contradictory NCT value cited downstream in ≥1 peer-reviewed paper, systematic review, meta-analysis, FDA document, or arXiv preprint / ML benchmark!
-3. `CONFIRMED_CONTRADICTION` — Verified irreconcilable contradiction between ClinicalTrials.gov and linked PubMed/PMC `RESULT` publication (checked against full abstract and OA full text when available).
-4. `DOWNGRADED_PROTOCOL_EXPLAINED` — Technically violated automated invariant, but explained by crossover/rollover, mITT vs ITT, non-TEAE deaths, multiplicity adjustment, interim cut, or explanatory comment.
-5. `KNOWN_ERRATA` — Already explicitly acknowledged in erratum, correction notice, NLM note, or prior published audit.
-6. `KILLED_ARTIFACT` — Caused by a bug or blind spot in our Wave 1 parser, rounding logic, or schema assumption. (MUST record exact regression test to add to `tests/`!)
+## Final Verdict Taxonomy (enforced by `scripts/validate_verdicts.py` & `schemas/verdict.schema.json`)
 
-## Evidence Requirements
-- Exact live API URL / JSON path / verbatim value.
-- Exact PMID / arXiv ID / DOI / URL for every literature claim (never cite unverified IDs).
-- Output JSON saved to `swarm/verdicts/<docket_id>.json` containing `docket_id`, `verdict`, `confidence`, `evidence`, `red_team_attempt`, `contamination_hits`, `sources`.
+1. `CONFIRMED_CORRUPTION` — Database/ETL/pipeline bug, impossible number, or cross-trial clone confirmed via live `https://clinicaltrials.gov/api/v2/studies/{nctId}` replay (and Z3 `.smt2` replay where applicable).
+2. `LITERATURE_CONTAMINATION` — Confirmed corrupted, contradictory, or retracted NCT record cited downstream in ≥1 peer-reviewed paper, systematic review, meta-analysis, regulatory document, or arXiv preprint / ML benchmark. **Requires ≥1 populated `contamination_hits` entry with verified identifier and URL.**
+3. `CONFIRMED_CONTRADICTION` — Verified irreconcilable contradiction between ClinicalTrials.gov and a linked PubMed/PMC `RESULT` publication (checked against full abstract and Europe PMC OA full text where available).
+4. `DOWNGRADED_PROTOCOL_EXPLAINED` — Technically triggered an automated invariant, but explained by protocol design (crossover/rollover/run-in, mITT vs ITT, maternal-infant dyad, non-TEAE deaths, multiplicity adjustment, interim cut, or verbatim `comment`/`description` note).
+5. `KNOWN_ERRATA` — Already explicitly acknowledged in an erratum, correction notice, NLM release note, or prior published audit.
+6. `KILLED_ARTIFACT` — Caused by a bug, parser assumption, or blind spot in our Wave 1 engine. **Requires non-empty `regression_test_needed` specifying the exact test to add to `tests/`.**
+
+## Machine Validation Gate
+Every verdict saved in `verdicts/<DK-ID>.json` MUST pass:
+```bash
+uv run python scripts/validate_verdicts.py --require-complete --require-verified
+```
+
+## Epistemic Standards
+- Never fabricate PMIDs, PMCIDs, DOIs, arXiv IDs, quotes, or URLs.
+- Query external databases strictly through the polite rate-limited wrappers (`clinical_trials_api.py`, `pubmed_api.py`, `europepmc_api.py`, `search_arxiv.py`).
+- Always retrieve full live ClinicalTrials.gov JSON including `DescriptionModule`, `preAssignmentDetails`, `populationDescription`, `pValueComment`, `statisticalComment`, and `estimateComment`.
 """
-    (swarm_dir / "KILL_RUBRIC.md").write_text(rubric, encoding="utf-8")
-
-    # Split docket into batches for swarm workers
-    brief = f"""# Wave 2 Swarm Brief — ct-verify Adversarial Forensics
-
-You are running Wave 2 of **ct-verify** (`/home/antigravity/ct-verify`), snapshot `dataTimestamp={ts}`.
-Read `data/docket.md`, `data/docket.json`, and `swarm/KILL_RUBRIC.md` first.
-
-## Team Roles (Recommended 12–16 workers)
-- **Investigators (`inv-1` .. `inv-6`)**: Each claims a slice of 4–6 docket entries from `data/docket.json`. Use the official skill wrappers (`clinical_trials_api.py`, `pubmed_api.py`, `europepmc_api.py`, `search_arxiv.py`) + `scripts/verify_witness.py` to pull full live JSON (including `DescriptionModule` & comments omitted in Wave 1!), linked abstracts, and OA full texts. Write raw investigation notes to the board.
-- **Adversarial Red-Team Skeptics (`red-1` .. `red-4`)**: Try ruthlessly to **destroy** every investigator finding (look for crossover/sequential arms, ITT vs mITT vs PP, multiplicity adjustments, rounding, unit mismatches, exposure-time denominators, NLM display conventions, or Wave 1 parser bugs!). Post any newly discovered schema quirk to the shared board immediately so other workers check it too!
-- **Literature Contamination Auditors (`lit-1` .. `lit-2`)**: For every surviving `CONFIRMED_CORRUPTION`, `CONFIRMED_CONTRADICTION`, or clone cluster, search **arXiv, PubMed, Europe PMC, and the web** for the NCT ID(s) and PMID(s) to find: (a) prior errata/audits (novelty check), and (b) downstream meta-analyses, clinical guidelines, or ML benchmark papers (e.g. trial-matching / CliniFact datasets) that ingested the corrupted record!
-- **Synthesizer (`synth-1`)**: After all verdicts land in `swarm/verdicts/*.json`, cross-check completeness, re-verify any Z3 `.smt2` files, update `REPORT.md`, and flag any `KILLED_ARTIFACT` cases for `tests/` regression fixes.
-
-## Hard Rules
-- Never fabricate PMIDs, arXiv IDs, or quotes.
-- Never overwrite raw `data/raw/` files; write temp files into unique `tmp_<worker>/` subdirectories.
-- Every verdict MUST include exact verbatim values, URLs, and a documented red-team falsification attempt.
-"""
-    (swarm_dir / "SWARM_BRIEF.md").write_text(brief, encoding="utf-8")
+        (docs_dir / "ADJUDICATION_RUBRIC.md").write_text(rubric, encoding="utf-8")

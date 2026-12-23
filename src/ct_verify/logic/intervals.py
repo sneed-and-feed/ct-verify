@@ -59,6 +59,38 @@ def _count_decimals(num_str: str) -> int:
     return 0
 
 
+_LOCALE_COMMA_RE = re.compile(r"^\s*[+-−]?\d+,\d{1,3}\s*$")
+_STRICT_THOUSANDS_RE = re.compile(r"^\s*[+-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*$")
+
+
+def is_probable_locale_decimal_comma(raw: object, companion_values: list[object] | None = None) -> bool:
+    """Return True when raw uses a comma as a decimal mark (e.g. '-0,052' or '1,016' next to '0.988')."""
+    if raw is None or not isinstance(raw, str):
+        return False
+    s = raw.strip().replace("%", "").strip()
+    if "," not in s or "." in s:
+        return False
+    # Leading zero before comma (e.g. "0,052", "-0,052") is unambiguously a decimal comma
+    if re.match(r"^[+-−]?0,\d+$", s):
+        return True
+    # Single comma followed by 1-2 digits (e.g. "12,5", "1,25") is unambiguously a decimal comma
+    if re.match(r"^[+-−]?\d+,\d{1,2}$", s):
+        return True
+    # Single comma followed by 3 digits (e.g. "1,016"): check companion values (e.g. CI bounds using '.' in same order of magnitude)
+    if re.match(r"^[+-−]?\d{1,2},\d{3}$", s) and companion_values:
+        cand_dec = float(s.replace(",", ".").replace("−", "-"))
+        comp_nums = []
+        for cv in companion_values:
+            if isinstance(cv, str) and "." in cv:
+                try:
+                    comp_nums.append(float(cv.strip().replace("−", "-")))
+                except ValueError:
+                    pass
+        if len(comp_nums) >= 2 and min(comp_nums) <= cand_dec <= max(comp_nums):
+            return True
+    return False
+
+
 def parse_numeric_interval(raw: object, *, domain_lo: Fraction | None = None, domain_hi: Fraction | None = None) -> NumericInterval | None:
     """Parse a printed numeric or censored value into an exact rounding interval.
 
@@ -87,9 +119,15 @@ def parse_numeric_interval(raw: object, *, domain_lo: Fraction | None = None, do
     s = str(raw).strip()
     if not s:
         return None
-    # Remove thousands separators only when properly comma-grouped
-    cleaned = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", s)
-    cleaned = cleaned.replace("%", "").strip()
+    cleaned = s.replace("%", "").strip()
+    # Reject ambiguous or unambiguous European decimal commas instead of silently multiplying by 1000!
+    if "," in cleaned:
+        if re.match(r"^[+-−]?0,\d+$", cleaned) or re.match(r"^[+-−]?\d+,\d{1,2}$", cleaned):
+            return None
+        if _STRICT_THOUSANDS_RE.match(cleaned):
+            cleaned = cleaned.replace(",", "")
+        else:
+            return None
     m = _NUM_RE.match(cleaned)
     if not m:
         return None

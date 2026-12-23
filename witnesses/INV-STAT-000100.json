@@ -1,0 +1,45 @@
+{
+  "witness_id": "INV-STAT-000100",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "ci_excludes_null_but_nonsig_p",
+  "severity_tier": "STAT_CONTRADICTION",
+  "severity_score": 96.0,
+  "nct_id": "NCT02365649",
+  "data_timestamp": "2026-12-22T10:00:05",
+  "lead_sponsor": "AbbVie",
+  "phase": "PHASE2",
+  "enrollment_count": 220,
+  "overall_status": "COMPLETED",
+  "results_first_post_date": "2023-08-14",
+  "preconditions_verified": [
+    "two_sided_95_ci",
+    "superiority_only",
+    "positive_ratio_scale",
+    "no_adjusted_keywords"
+  ],
+  "json_paths": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[27].analyses[29]"
+  ],
+  "observed_values": {
+    "measure_title": "Percentage of Participants Who Maintain Clinical Remission Over Time Among Participants in Clinical Remission at Week 16 in Participants Receiving Upadacitinib in Induction",
+    "paramType": "Risk Difference (RD)",
+    "paramValue": "66.7",
+    "ci": [
+      "13.3",
+      "100.0"
+    ],
+    "pValue": "1.000",
+    "method": "Chi-squared"
+  },
+  "predicate_violated": "null(0) not in 95% CI => pValue <= 0.05",
+  "explanation": "95% CI [13.3, 100.0] strictly excludes null=0, yet reported pValue=1.000 (>0.08).",
+  "magnitude": {
+    "reported_p": 0.99975,
+    "null": 0.0
+  },
+  "smtlib2_ref": null,
+  "unsat_core": [],
+  "linked_pmids_result": [],
+  "related_nct_ids": [],
+  "triage_status": "UNTRIAGED"
+}

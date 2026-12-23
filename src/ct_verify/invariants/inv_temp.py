@@ -126,17 +126,15 @@ def check_inv_temp_and_schema(
                   f"Implausibly early {label}={iv.raw} (<1950).",
                   {"year": iv.hi.year}, ["epoch_sanity"])
 
-    # Status vs Enrollment / Results contradictions
+    # Status vs Enrollment / Results contradictions (ONLY ACTUAL enrollment > 0 on WITHDRAWN; leftover ESTIMATED is planned target!)
     enr_cnt = enr_info.get("count")
-    if overall_status == "WITHDRAWN" and isinstance(enr_cnt, int) and enr_cnt > 0:
-        tier = "HARD_UNSAT" if enr_info.get("type") == "ACTUAL" else "SOFT_ANOMALY"
-        _emit("INV-TEMP", "withdrawn_with_nonzero_enrollment", tier,
-              86.0 if tier == "HARD_UNSAT" else 55.0,
+    if overall_status == "WITHDRAWN" and enr_info.get("type") == "ACTUAL" and isinstance(enr_cnt, int) and enr_cnt > 0:
+        _emit("INV-TEMP", "withdrawn_with_nonzero_enrollment", "HARD_UNSAT", 86.0,
               ["protocolSection.statusModule.overallStatus", "protocolSection.designModule.enrollmentInfo"],
               {"overallStatus": overall_status, "enrollmentInfo": enr_info},
-              "overallStatus == 'WITHDRAWN' => enrollmentInfo.count == 0",
-              f"Study is WITHDRAWN (defined as 0 enrolled) yet lists enrollmentInfo={enr_info}.",
-              {"enrollment": enr_cnt, "type": enr_info.get("type")}, ["status_definition"])
+              "overallStatus == 'WITHDRAWN' => ACTUAL enrollmentInfo.count == 0",
+              f"Study is WITHDRAWN (defined as 0 enrolled) yet lists ACTUAL enrollmentInfo={enr_info}.",
+              {"enrollment": enr_cnt, "type": "ACTUAL"}, ["status_definition", "type_ACTUAL"])
 
     if overall_status in ("RECRUITING", "NOT_YET_RECRUITING") and has_results:
         _emit("INV-TEMP", "recruiting_with_posted_results", "SOFT_ANOMALY", 88.0,
