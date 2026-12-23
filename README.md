@@ -40,7 +40,7 @@ npx wrangler deploy
 - **Full Audit Report**: [`REPORT.md`](REPORT.md) — Executive summary, explicit **3-tier provenance breakdown** (`1,739` `Z3_SMT_UNSAT` / `1,517` deterministic exact/interval/SciPy / `11,216` `HEURISTIC_SCREEN` — never blended), all 32 verified case dossiers (`1` `LITERATURE_CONTAMINATION`, `19` `CONFIRMED_CORRUPTION`, `7` `DOWNGRADED_PROTOCOL_EXPLAINED`, `5` `KILLED_ARTIFACT`), and 9 Wave 1 regression fixes locked in [`tests/test_wave2_regressions.py`](tests/test_wave2_regressions.py).
 - **Verified Verdict Records**: [`verdicts/DK-01.json`](verdicts/DK-01.json)–[`verdicts/DK-32.json`](verdicts/DK-32.json) (`32/32 APPROVED`).
 - **Standalone Z3 Proofs**: `301` SMT-LIB2 files in [`witnesses/`](witnesses/) (including `DK-15` [`witnesses/INV-FLOW-001483.smt2`](witnesses/INV-FLOW-001483.smt2) and `DK-03` [`witnesses/INV-FLOW-000890.smt2`](witnesses/INV-FLOW-000890.smt2)).
-- **Cloudflare Workers Static Explorer**: Zero-backend interactive explorer in [`site/`](site/) configured via [`wrangler.jsonc`](wrangler.jsonc) with live in-browser ClinicalTrials.gov API v2 verification and embedded Z3 `.smt2` viewer.
+- **Live Interactive Explorer (Cloudflare Workers)**: https://ct-verify.sneed-and-feed.workers.dev — Zero-backend static explorer in [`site/`](site/) configured via [`wrangler.jsonc`](wrangler.jsonc) with live in-browser ClinicalTrials.gov API v2 verification and embedded Z3 `.smt2` viewer.
 
 ## Audit Pipeline
 1. **Wave 1 (Deterministic Formal Engine)**: Full 617,293 protocol + 81,585 results corpus harvest (`dataTimestamp: 2026-12-22T10:00:05`), Z3/Fraction/SciPy invariant suite, PubMed batch cross-audit, and stratified 32-entry Investigation Docket ([`data/docket.md`](data/docket.md)).
