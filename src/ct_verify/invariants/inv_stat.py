@@ -19,14 +19,19 @@ from typing import Any
 from scipy import stats
 
 from ct_verify.invariants.inv_flow import _study_meta
-from ct_verify.logic.intervals import is_probable_locale_decimal_comma, parse_int_strict, parse_numeric_interval
+from ct_verify.logic.intervals import (
+    is_probable_dropped_decimal_point,
+    is_probable_locale_decimal_comma,
+    parse_int_strict,
+    parse_numeric_interval,
+)
 from ct_verify.schemas import Witness
 
 _RATIO_PARAM_RE = re.compile(r"\b(odds\s*ratio|risk\s*ratio|relative\s*risk|hazard\s*ratio|rate\s*ratio|incidence\s*rate\s*ratio|geometric\s*mean\s*ratio)\b", re.I)
 _RATIO_EXCLUDE_RE = re.compile(r"\b(reduction|difference|change|log|ln\b|minus|percent|%|interaction)\b", re.I)
 _DIFF_PARAM_RE = re.compile(r"\b(mean\s*difference|difference\s*of\s*means|risk\s*difference|proportion\s*difference|rate\s*difference)\b", re.I)
 _ADJUSTED_RE = re.compile(
-    r"\b(adjust\w*|stratif\w*|cmh|mantel|cochran|cluster\w*|ancova|anova|mmrm|mixed|gee|logistic|regress\w*|cox|proportional|kaplan|log[- ]?rank|bonferroni|holm|hochberg|dunnett|tukey|benjamini|fdr|gatekeep\w*|hierarch\w*|step[- ]?down|multiplicity|interim|alpha\s*spend\w*|o'?brien|lan[- ]?demets|covariate\w*|bayes\w*|marginal|wilcoxon|mann[- ]?whitney|kruskal|friedman|mcnemar|cross[- ]?over|paired|exact\s+unconditional|firth|permut\w*|bootstrap\w*|non[- ]?inferior\w*|equivalen\w*|van\s+elteren|jonckheere|spearman|kendall|binomial|one[- ]?sample|single[- ]?arm|multivariat\w*|linear\s+model|longitudinal|historic\w*)\b",
+    r"\b(adjust\w*|stratif\w*|cmh|mantel|cochran|cluster\w*|ancova|anova|mmrm|mixed|gee|logistic|regress\w*|cox|proportional|kaplan|log[- ]?rank|bonferroni|holm|hochberg|dunnett|tukey|benjamini|fdr|gatekeep\w*|hierarch\w*|step[- ]?down|multiplicity|interim|alpha\s*spend\w*|o'?brien|lan[- ]?demets|covariate\w*|bayes\w*|marginal|wilcoxon|mann[- ]?whitney|kruskal|friedman|mcnemar|cross[- ]?over|paired|exact\s+unconditional|firth|permut\w*|bootstrap\w*|non[- ]?inferior\w*|equivalen\w*|van\s+elteren|jonckheere|spearman|kendall|binomial|one[- ]?sample|single[- ]?arm|multivariat\w*|linear\s+model|longitudinal|historic\w*|normal\s+approx\w*|proc\s+freq|wald|fisher'?s?\s+exact\s+test\s+if)\b",
     re.I,
 )
 _UNADJ_BINARY_RE = re.compile(r"^\s*(fisher'?s?\s*exact|chi[- ]?squared?|pearson'?s?\s*chi[- ]?squared?|wald|z[- ]?test|two[- ]?proportion)\b", re.I)
@@ -88,8 +93,9 @@ def check_inv_stat(study: dict[str, Any], data_timestamp: str, next_id_fn) -> li
 
             jp = [f"resultsSection.outcomeMeasuresModule.outcomeMeasures[{m_idx}].analyses[{a_idx}]"]
 
-            # 0. Explicit locale decimal-comma contamination check (e.g. paramValue="1,016" next to CI=[0.988, 1.045])
-            if is_probable_locale_decimal_comma(pv_raw, [ci_lo_raw, ci_hi_raw]):
+            # 0a. Explicit locale decimal-comma contamination check (do NOT early-continue so sibling field defects still trigger!)
+            has_comma_err = is_probable_locale_decimal_comma(pv_raw, [ci_lo_raw, ci_hi_raw])
+            if has_comma_err:
                 wid = next_id_fn("INV-STAT")
                 out.append(Witness(
                     witness_id=wid, invariant_id="INV-STAT", sub_rule="locale_decimal_comma_in_numeric",
@@ -102,6 +108,26 @@ def check_inv_stat(study: dict[str, Any], data_timestamp: str, next_id_fn) -> li
                     magnitude={"raw_value": pv_raw},
                     **meta,
                 ))
+
+            # 0b. Leading-zero dropped decimal point check (e.g. ciLowerLimit='-0141' alongside ciUpperLimit='-0.024')
+            dropped_fields = {
+                k: v for k, v in [("paramValue", pv_raw), ("ciLowerLimit", ci_lo_raw), ("ciUpperLimit", ci_hi_raw), ("pValue", p_raw)]
+                if is_probable_dropped_decimal_point(v)
+            }
+            if dropped_fields:
+                wid = next_id_fn("INV-STAT")
+                out.append(Witness(
+                    witness_id=wid, invariant_id="INV-STAT", sub_rule="dropped_decimal_point_in_numeric",
+                    severity_tier="HARD_UNSAT", severity_score=86.0, data_timestamp=data_timestamp,
+                    preconditions_verified=["leading_zero_integer_ge_3_digits"],
+                    json_paths=jp,
+                    observed_values={"measure_title": m.get("title"), "paramType": pt, "dropped_fields": dropped_fields, "ci": [ci_lo_raw, ci_hi_raw]},
+                    predicate_violated="decimal values must not drop decimal point after leading zero",
+                    explanation=f"Outcome '{m.get('title')}' has leading-zero dropped decimal point(s) {dropped_fields} (1000x magnitude corruption).",
+                    magnitude={"n_fields": len(dropped_fields)},
+                    **meta,
+                ))
+            if has_comma_err or dropped_fields:
                 continue
 
             p_iv = parse_numeric_interval(p_raw, domain_lo=Fraction(0), domain_hi=Fraction(1)) if p_raw is not None else None
@@ -128,7 +154,6 @@ def check_inv_stat(study: dict[str, Any], data_timestamp: str, next_id_fn) -> li
 
             # 1b. Non-positive ratio estimate (OR/RR/HR < 0; excludes Relative Risk Reduction / log / percentage change!)
             if is_ratio and est_iv is not None and est_iv.censored == "none" and est_iv.is_definitely_lt(0):
-                # Also exclude if measure title or unit explicitly signals percentage change or log scale
                 title_unit = f"{m.get('title') or ''} {m_unit} {an.get('estimateComment') or ''}"
                 if not re.search(r"\b(log|ln\b|log10|log2|percent(?:age)?\s+change|% change)\b", title_unit, re.I):
                     wid = next_id_fn("INV-STAT")
@@ -144,7 +169,7 @@ def check_inv_stat(study: dict[str, Any], data_timestamp: str, next_id_fn) -> li
                         **meta,
                     ))
 
-            # 1c. Inverted CI bounds (ciLower > ciUpper)
+            # 1c. Inverted CI bounds (ciLower > ciUpper) — mutually exclusive with 1d and 2 via if/else!
             if ci_lo_iv is not None and ci_hi_iv is not None and ci_lo_iv.censored == "none" and ci_hi_iv.censored == "none":
                 if ci_lo_iv.lo > ci_hi_iv.hi:
                     wid = next_id_fn("INV-STAT")
@@ -159,79 +184,83 @@ def check_inv_stat(study: dict[str, Any], data_timestamp: str, next_id_fn) -> li
                         magnitude={"gap": float(ci_lo_iv.lo - ci_hi_iv.hi)},
                         **meta,
                     ))
-                # 1d. Point estimate outside CI (only two-sided, non-censored!)
-                elif (
-                    est_iv is not None
-                    and est_iv.censored == "none"
-                    and (an.get("ciNumSides") or "TWO_SIDED") == "TWO_SIDED"
-                    and (est_iv.hi < ci_lo_iv.lo or est_iv.lo > ci_hi_iv.hi)
-                ):
-                    gap = float(max(ci_lo_iv.lo - est_iv.hi, est_iv.lo - ci_hi_iv.hi))
-                    wid = next_id_fn("INV-STAT")
-                    out.append(Witness(
-                        witness_id=wid, invariant_id="INV-STAT", sub_rule="estimate_outside_ci",
-                        severity_tier="HARD_UNSAT", severity_score=round(min(97.0, 84.0 + min(13.0, gap * 2.0)), 2),
-                        data_timestamp=data_timestamp,
-                        preconditions_verified=["two_sided_ci", "non_censored", "exact_rounding_intervals", "excluded_locale_comma"],
-                        json_paths=jp,
-                        observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ciLowerLimit": ci_lo_raw, "ciUpperLimit": ci_hi_raw},
-                        predicate_violated="ciLowerLimit <= paramValue <= ciUpperLimit",
-                        explanation=f"Outcome '{m.get('title')}' point estimate {pt}={pv_raw} falls outside its CI [{ci_lo_raw}, {ci_hi_raw}].",
-                        magnitude={"abs_diff": round(gap, 4)},
-                        **meta,
-                    ))
+                else:
+                    # 1d. Point estimate outside CI (only two-sided, non-censored!)
+                    if (
+                        est_iv is not None
+                        and est_iv.censored == "none"
+                        and (an.get("ciNumSides") or "TWO_SIDED") == "TWO_SIDED"
+                        and (est_iv.hi < ci_lo_iv.lo or est_iv.lo > ci_hi_iv.hi)
+                    ):
+                        gap = float(max(ci_lo_iv.lo - est_iv.hi, est_iv.lo - ci_hi_iv.hi))
+                        wid = next_id_fn("INV-STAT")
+                        out.append(Witness(
+                            witness_id=wid, invariant_id="INV-STAT", sub_rule="estimate_outside_ci",
+                            severity_tier="HARD_UNSAT", severity_score=round(min(97.0, 84.0 + min(13.0, gap * 2.0)), 2),
+                            data_timestamp=data_timestamp,
+                            preconditions_verified=["two_sided_ci", "non_censored", "exact_rounding_intervals", "excluded_locale_comma"],
+                            json_paths=jp,
+                            observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ciLowerLimit": ci_lo_raw, "ciUpperLimit": ci_hi_raw},
+                            predicate_violated="ciLowerLimit <= paramValue <= ciUpperLimit",
+                            explanation=f"Outcome '{m.get('title')}' point estimate {pt}={pv_raw} falls outside its CI [{ci_lo_raw}, {ci_hi_raw}].",
+                            magnitude={"abs_diff": round(gap, 4)},
+                            **meta,
+                        ))
 
-                # 2. CI vs p-value null-crossing contradiction (strictly guarded!)
-                ci_pct = parse_numeric_interval(an.get("ciPctValue"))
-                ni_type = (an.get("nonInferiorityType") or "").upper()
-                # For ratios, require CI lower bound >= 0 (if negative, it's a log-ratio / mislabeled difference, not raw ratio!)
-                valid_ratio_scale = is_ratio and ci_lo_iv.lo >= Fraction(0)
-                if (
-                    p_iv is not None
-                    and (valid_ratio_scale or is_diff)
-                    and ci_pct is not None and ci_pct.contains_value(95)
-                    and (an.get("ciNumSides") or "TWO_SIDED") == "TWO_SIDED"
-                    and ni_type in ("SUPERIORITY", "")
-                    and not an.get("testedNonInferiority")
-                    and not _is_multiplicity_or_adjusted(an)
-                ):
-                    null_val = Fraction(1) if valid_ratio_scale else Fraction(0)
-                    ci_excludes_null = ci_lo_iv.lo > null_val or ci_hi_iv.hi < null_val
-                    if valid_ratio_scale:
-                        ci_spans_null = ci_lo_iv.hi < Fraction(95, 100) and ci_hi_iv.lo > Fraction(105, 100)
-                    else:
-                        span = float(ci_hi_iv.lo - ci_lo_iv.hi)
-                        ci_spans_null = (ci_lo_iv.hi < null_val and ci_hi_iv.lo > null_val) and span > 0 and min(float(null_val - ci_lo_iv.hi), float(ci_hi_iv.lo - null_val)) > 0.05 * span
-                    if ci_excludes_null and p_iv.is_definitely_gt(Fraction(8, 100)):
-                        wid = next_id_fn("INV-STAT")
-                        out.append(Witness(
-                            witness_id=wid, invariant_id="INV-STAT", sub_rule="ci_excludes_null_but_nonsig_p",
-                            severity_tier="STAT_CONTRADICTION",
-                            severity_score=round(min(96.0, 76.0 + min(20.0, p_iv.midpoint_float() * 25.0)), 2),
-                            data_timestamp=data_timestamp,
-                            preconditions_verified=["two_sided_95_ci", "superiority_only", "positive_ratio_scale", "no_adjusted_keywords"],
-                            json_paths=jp,
-                            observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ci": [ci_lo_raw, ci_hi_raw], "pValue": p_raw, "method": an.get("statisticalMethod")},
-                            predicate_violated=f"null({null_val}) not in 95% CI => pValue <= 0.05",
-                            explanation=f"95% CI [{ci_lo_raw}, {ci_hi_raw}] strictly excludes null={null_val}, yet reported pValue={p_raw} (>0.08).",
-                            magnitude={"reported_p": p_iv.midpoint_float(), "null": float(null_val)},
-                            **meta,
-                        ))
-                    elif ci_spans_null and p_iv.is_definitely_lt(Fraction(2, 100)):
-                        wid = next_id_fn("INV-STAT")
-                        out.append(Witness(
-                            witness_id=wid, invariant_id="INV-STAT", sub_rule="ci_spans_null_but_sig_p",
-                            severity_tier="STAT_CONTRADICTION",
-                            severity_score=round(min(95.0, 78.0 + max(0.0, 17.0 - p_iv.midpoint_float() * 500.0)), 2),
-                            data_timestamp=data_timestamp,
-                            preconditions_verified=["two_sided_95_ci", "superiority_only", "positive_ratio_scale", "no_adjusted_keywords", "margin_gt_5pct"],
-                            json_paths=jp,
-                            observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ci": [ci_lo_raw, ci_hi_raw], "pValue": p_raw, "method": an.get("statisticalMethod")},
-                            predicate_violated=f"null({null_val}) in 95% CI => pValue >= 0.05",
-                            explanation=f"95% CI [{ci_lo_raw}, {ci_hi_raw}] comfortably spans null={null_val}, yet reported pValue={p_raw} (<0.02).",
-                            magnitude={"reported_p": p_iv.midpoint_float(), "null": float(null_val)},
-                            **meta,
-                        ))
+                    # 2. CI vs p-value null-crossing contradiction (strictly guarded!)
+                    ci_pct = parse_numeric_interval(an.get("ciPctValue"))
+                    ni_type = (an.get("nonInferiorityType") or "").upper()
+                    valid_ratio_scale = is_ratio and ci_lo_iv.lo >= Fraction(0)
+                    # Guard against clamped 0-variance boundary Wald CIs on Risk Difference (e.g. [13.3, 100.0])
+                    rd_boundary_clamped = is_diff and ("risk" in pt.lower() or "proportion" in pt.lower()) and (ci_hi_iv.contains_value(100) or ci_lo_iv.contains_value(-100))
+                    if (
+                        p_iv is not None
+                        and (valid_ratio_scale or is_diff)
+                        and not rd_boundary_clamped
+                        and ci_pct is not None and ci_pct.contains_value(95)
+                        and (an.get("ciNumSides") or "TWO_SIDED") == "TWO_SIDED"
+                        and ni_type in ("SUPERIORITY", "")
+                        and not an.get("testedNonInferiority")
+                        and not _is_multiplicity_or_adjusted(an)
+                    ):
+                        null_val = Fraction(1) if valid_ratio_scale else Fraction(0)
+                        scale_tag = "positive_ratio_scale" if valid_ratio_scale else "difference_scale"
+                        ci_excludes_null = ci_lo_iv.lo > null_val or ci_hi_iv.hi < null_val
+                        if valid_ratio_scale:
+                            ci_spans_null = ci_lo_iv.hi < Fraction(95, 100) and ci_hi_iv.lo > Fraction(105, 100)
+                        else:
+                            span = float(ci_hi_iv.lo - ci_lo_iv.hi)
+                            ci_spans_null = (ci_lo_iv.hi < null_val and ci_hi_iv.lo > null_val) and span > 0 and min(float(null_val - ci_lo_iv.hi), float(ci_hi_iv.lo - null_val)) > 0.05 * span
+                        if ci_excludes_null and p_iv.is_definitely_gt(Fraction(8, 100)):
+                            wid = next_id_fn("INV-STAT")
+                            out.append(Witness(
+                                witness_id=wid, invariant_id="INV-STAT", sub_rule="ci_excludes_null_but_nonsig_p",
+                                severity_tier="STAT_CONTRADICTION",
+                                severity_score=round(min(96.0, 76.0 + min(20.0, p_iv.midpoint_float() * 25.0)), 2),
+                                data_timestamp=data_timestamp,
+                                preconditions_verified=["two_sided_95_ci", "superiority_only", scale_tag, "no_adjusted_keywords"],
+                                json_paths=jp,
+                                observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ci": [ci_lo_raw, ci_hi_raw], "pValue": p_raw, "method": an.get("statisticalMethod")},
+                                predicate_violated=f"null({null_val}) not in 95% CI => pValue <= 0.05",
+                                explanation=f"95% CI [{ci_lo_raw}, {ci_hi_raw}] strictly excludes null={null_val}, yet reported pValue={p_raw} (>0.08).",
+                                magnitude={"reported_p": p_iv.midpoint_float(), "null": float(null_val)},
+                                **meta,
+                            ))
+                        elif ci_spans_null and p_iv.is_definitely_lt(Fraction(2, 100)):
+                            wid = next_id_fn("INV-STAT")
+                            out.append(Witness(
+                                witness_id=wid, invariant_id="INV-STAT", sub_rule="ci_spans_null_but_sig_p",
+                                severity_tier="STAT_CONTRADICTION",
+                                severity_score=round(min(95.0, 78.0 + max(0.0, 17.0 - p_iv.midpoint_float() * 500.0)), 2),
+                                data_timestamp=data_timestamp,
+                                preconditions_verified=["two_sided_95_ci", "superiority_only", scale_tag, "no_adjusted_keywords", "margin_gt_5pct"],
+                                json_paths=jp,
+                                observed_values={"measure_title": m.get("title"), "paramType": pt, "paramValue": pv_raw, "ci": [ci_lo_raw, ci_hi_raw], "pValue": p_raw, "method": an.get("statisticalMethod")},
+                                predicate_violated=f"null({null_val}) in 95% CI => pValue >= 0.05",
+                                explanation=f"95% CI [{ci_lo_raw}, {ci_hi_raw}] comfortably spans null={null_val}, yet reported pValue={p_raw} (<0.02).",
+                                magnitude={"reported_p": p_iv.midpoint_float(), "null": float(null_val)},
+                                **meta,
+                            ))
 
             # 3. Exact 2-arm unadjusted re-derivation (only when method explicitly unadjusted & 2 groupIds!)
             gids = an.get("groupIds") or []

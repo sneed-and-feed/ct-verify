@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>ct-verify — Formal Forensic Audit of ClinicalTrials.gov (N = 617,293)</title>
+  <meta name="description" content="Formal-verification-driven forensic audit of all 617,293 ClinicalTrials.gov API v2 studies and 81,585 posted results, cross-checked against PubMed, Europe PMC, and arXiv.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318181b'/%3E%3Cpath d='M9 17.5l4.5 4.5L23 11' fill='none' stroke='%23faf9f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#main-content" class="brand">
+        <span class="brand-mark">ct-verify</span>
+        <span class="brand-meta" id="masthead-snapshot">Snapshot 2026-12-22</span>
+      </a>
+      <div class="masthead-actions">
+        <nav class="nav" aria-label="Primary">
+          <ul class="nav-list" role="list">
+            <li><a href="#provenance">Provenance</a></li>
+            <li><a href="#dossiers">Dossiers</a></li>
+            <li><a href="#prevalence">Prevalence</a></li>
+            <li><a href="#methodology">Attribution</a></li>
+            <li>
+              <a href="https://github.com/sneed-and-feed/ct-verify" target="_blank" rel="noopener noreferrer" class="nav-external">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle">
+          <span class="theme-option-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">ClinicalTrials.gov API v2 · PubMed · Europe PMC · arXiv</p>
+        <h1 id="main-content" tabindex="-1">Formal Forensic Audit of the ClinicalTrials.gov Registry</h1>
+        <p class="lead" id="hero-lead">
+          Deterministic SMT, exact arithmetic, and statistical re-derivation scan of all
+          <strong id="stat-proto">617,293</strong> protocol records and
+          <strong id="stat-results">81,585</strong> posted results datasets, followed by
+          adversarial red-teaming and independent verification across a stratified 32-case docket.
+        </p>
+
+        <div class="verdict-strip" role="group" aria-label="Filter docket by Wave 2 adjudication category">
+          <button type="button" class="verdict-metric is-contamination" data-quick-verdict="LITERATURE_CONTAMINATION">
+            <span class="metric-value" id="count-contamination">1</span>
+            <span class="metric-label">Literature Contamination</span>
+            <span class="metric-note">Retracted trial cited in meta-analysis &amp; ML benchmarks</span>
+          </button>
+          <button type="button" class="verdict-metric is-corruption" data-quick-verdict="CONFIRMED_CORRUPTION">
+            <span class="metric-value" id="count-corruption">19</span>
+            <span class="metric-label">Confirmed Corruption</span>
+            <span class="metric-note">Live registry, pipeline, statistical &amp; AE errors</span>
+          </button>
+          <button type="button" class="verdict-metric is-downgraded" data-quick-verdict="DOWNGRADED_PROTOCOL_EXPLAINED">
+            <span class="metric-value" id="count-downgraded">7</span>
+            <span class="metric-label">Protocol Explained</span>
+            <span class="metric-note">Legitimate designs surviving red-team review</span>
+          </button>
+          <button type="button" class="verdict-metric is-killed" data-quick-verdict="KILLED_ARTIFACT">
+            <span class="metric-value" id="count-killed">5</span>
+            <span class="metric-label">Killed Artifacts</span>
+            <span class="metric-note">Wave 1 parser bugs patched &amp; regression-tested</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="provenance" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Three-Tier Verification Provenance</h2>
+            <p class="section-subtitle">
+              Wave 1 emitted <span class="mono" id="stat-total-witnesses">14,472</span> automated candidates across
+              <span class="mono" id="stat-unique-ncts">8,140</span> unique NCTs. Formal SMT proofs, exact deterministic
+              checks, and soft heuristic screens are strictly separated and never blended.
+            </p>
+          </div>
+        </div>
+        <div class="tier-grid" id="tier-grid"></div>
+      </div>
+    </section>
+
+    <section id="dossiers" class="section" aria-labelledby="dossiers-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="dossiers-heading">Adjudicated Investigation Docket (DK-01 – DK-32)</h2>
+            <p class="section-subtitle">
+              All 32 cases passed machine schema validation and independent verification (live API v2 replay,
+              PubMed/Europe PMC checks, and standalone Z3 proof replays). Collapsed dossiers remain searchable via
+              browser Find-in-Page.
+            </p>
+          </div>
+          <div class="docket-toolbar">
+            <p class="result-counter" id="docket-counter" role="status">Showing 32 of 32 cases</p>
+            <button
+              type="button"
+              id="btn-toggle-all"
+              class="btn-subtle"
+              commandfor="dossier-list"
+              command="--toggle-all"
+              aria-expanded="false"
+            >
+              <span class="expand-label">Expand all</span>
+              <span class="collapse-label">Collapse all</span>
+            </button>
+          </div>
+        </div>
+
+        <search class="controls" aria-label="Filter adjudicated dossiers">
+          <div class="filter-pills" id="verdict-pills" role="group" aria-label="Filter by verdict">
+            <button type="button" class="pill is-active" data-verdict="ALL" aria-pressed="true">All (32)</button>
+            <button type="button" class="pill" data-verdict="LITERATURE_CONTAMINATION" aria-pressed="false">Contamination (1)</button>
+            <button type="button" class="pill" data-verdict="CONFIRMED_CORRUPTION" aria-pressed="false">Confirmed (19)</button>
+            <button type="button" class="pill" data-verdict="DOWNGRADED_PROTOCOL_EXPLAINED" aria-pressed="false">Protocol Explained (7)</button>
+            <button type="button" class="pill" data-verdict="KILLED_ARTIFACT" aria-pressed="false">Killed (5)</button>
+          </div>
+
+          <div class="control-inputs">
+            <div class="field">
+              <label class="visually-hidden" for="filter-backing">Proof Backing Tier</label>
+              <select id="filter-backing" class="select">
+                <option value="ALL">All Proof Tiers</option>
+                <option value="Z3_SMT_UNSAT">Z3_SMT_UNSAT (.smt2)</option>
+                <option value="EXACT_ARITHMETIC">EXACT_ARITHMETIC</option>
+                <option value="INTERVAL_ORDER">INTERVAL_ORDER</option>
+                <option value="STAT_REDERIVATION">STAT_REDERIVATION</option>
+                <option value="HEURISTIC_SCREEN">HEURISTIC_SCREEN</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="visually-hidden" for="filter-invariant">Invariant Family</label>
+              <select id="filter-invariant" class="select">
+                <option value="ALL">All Invariants</option>
+                <option value="INV-FLOW">INV-FLOW (Participant Flow)</option>
+                <option value="INV-STAT">INV-STAT (Statistical)</option>
+                <option value="INV-AE">INV-AE (Adverse Events)</option>
+                <option value="INV-BASE">INV-BASE (Baseline / GRIM)</option>
+                <option value="INV-SCHEMA">INV-SCHEMA (NLM Pipeline)</option>
+                <option value="INV-TEMP">INV-TEMP (Temporal / Status)</option>
+                <option value="INV-DUP">INV-DUP (Table Clones)</option>
+                <option value="INV-XREF-PUB">INV-XREF-PUB (PubMed Xref)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="visually-hidden" for="filter-search">Search NCT, PMID, sponsor, or keyword</label>
+              <input
+                id="filter-search"
+                type="search"
+                class="search-input"
+                placeholder="Search NCT, PMID, sponsor, keyword…"
+              >
+            </div>
+
+            <button type="button" id="btn-reset" class="btn-subtle">Reset</button>
+          </div>
+        </search>
+
+        <div class="dossier-list accordion" id="dossier-list"></div>
+      </div>
+    </section>
+
+    <section id="prevalence" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Corpus-Wide Wave 1 Prevalence</h2>
+            <p class="section-subtitle">
+              Exact sub-rule counts across the pinned <span class="mono" id="prev-timestamp">2026-12-22T10:00:05</span>
+              snapshot. Activate any column header to sort; toggle off heuristic screens to inspect formal and
+              deterministic rates alone.
+            </p>
+          </div>
+          <label class="toggle-check" for="toggle-heuristics">
+            <input type="checkbox" id="toggle-heuristics" checked>
+            <span>Include <span class="mono">HEURISTIC_SCREEN</span> rows</span>
+          </label>
+        </div>
+
+        <p id="table-sort-status" class="visually-hidden" role="status"></p>
+        <div tabindex="0" role="region" aria-labelledby="prevalence-caption" class="table-wrap">
+          <table class="data-table" id="prevalence-table">
+            <caption id="prevalence-caption" class="visually-hidden">
+              Corpus-wide Wave 1 prevalence across all 35 invariant sub-rules
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Invariant <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Sub-Rule <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Proof Backing <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number" aria-sort="descending">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Witnesses <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Unique NCTs <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Denominator <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="prevalence-table" command="--sort" aria-description="Sortable">
+                    Rate <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="prevalence-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology" class="section section-muted">
+      <div class="container">
+        <h2>Methodology, Reproducibility &amp; NLM Attribution</h2>
+        <div class="meta-columns">
+          <div>
+            <h3>Three-Wave Audit Architecture</h3>
+            <p>
+              <strong>Wave 1</strong> harvested all 617,293 ClinicalTrials.gov API v2 protocol records and 81,585
+              results records under a single consistent snapshot, executing Z3 <code>QF_LIA</code> flow proofs,
+              exact <code>Fraction</code> arithmetic, interval orders, SciPy re-derivations, and PubMed cross-audits.
+              <strong>Wave 2</strong> subjected a stratified 32-case docket to independent live API replay, adversarial
+              red-teaming, literature/ML-benchmark contamination tracing, and independent verification.
+              <strong>Wave 3</strong> patched all 9 discovered Wave 1 parser defects (locked in 28 passing unit &amp;
+              regression tests) and compiled this zero-backend explorer.
+            </p>
+          </div>
+          <div>
+            <h3>Data Sources &amp; Attribution</h3>
+            <p id="attribution-text">
+              Primary registry data from <strong>ClinicalTrials.gov</strong> (U.S. National Library of Medicine,
+              <a href="https://clinicaltrials.gov/" target="_blank" rel="noopener noreferrer">clinicaltrials.gov</a>),
+              API <span class="mono" id="attr-api">v2.0.5</span>, snapshot
+              <span class="mono" id="attr-ts">2026-12-22T10:00:05</span>.
+              Cross-referenced with <a href="https://pubmed.ncbi.nlm.nih.gov/disclaimer/" target="_blank" rel="noopener noreferrer">PubMed</a>,
+              <a href="https://europepmc.org/" target="_blank" rel="noopener noreferrer">Europe PMC</a>, and
+              <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener noreferrer">arXiv</a>.
+            </p>
+            <p class="small-note" id="attr-mods"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>ct-verify · Formal Verification Audit of ClinicalTrials.gov</span>
+      <span>
+        <a href="https://github.com/sneed-and-feed/ct-verify/blob/main/REPORT.md" target="_blank" rel="noopener noreferrer">Full REPORT.md</a>
+        ·
+        <a href="https://github.com/sneed-and-feed/ct-verify/tree/main/verdicts" target="_blank" rel="noopener noreferrer">32 Verified JSONs</a>
+        ·
+        <a href="https://github.com/sneed-and-feed/ct-verify/tree/main/witnesses" target="_blank" rel="noopener noreferrer">301 Z3 .smt2 Proofs</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

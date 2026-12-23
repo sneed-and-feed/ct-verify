@@ -25,12 +25,24 @@ uv run python -m ct_verify.harvest --pass all
 uv run python -m ct_verify.run_wave1
 
 # Independently replay Z3 SMT-LIB2 proofs & live API v2 checks
-uv run python scripts/verify_witness.py --docket data/docket.json --live
-# Validate adjudicated verdicts against schemas/verdict.schema.json
+uv run python scripts/verify_witness.py --docket data/docket.json --limit 32 --live
+
+# Validate all 32 adjudicated verdicts against schemas/verdict.schema.json
 uv run python scripts/validate_verdicts.py --require-complete --require-verified
+
+# Rebuild static explorer data bundle and deploy to Cloudflare Workers Static Assets
+uv run python scripts/build_site_data.py
+npx wrangler deploy
 ```
 
+## Key Deliverables & Findings
+
+- **Full Audit Report**: [`REPORT.md`](REPORT.md) — Executive summary, explicit **3-tier provenance breakdown** (`1,739` `Z3_SMT_UNSAT` / `1,517` deterministic exact/interval/SciPy / `11,216` `HEURISTIC_SCREEN` — never blended), all 32 verified case dossiers (`1` `LITERATURE_CONTAMINATION`, `19` `CONFIRMED_CORRUPTION`, `7` `DOWNGRADED_PROTOCOL_EXPLAINED`, `5` `KILLED_ARTIFACT`), and 9 Wave 1 regression fixes locked in [`tests/test_wave2_regressions.py`](tests/test_wave2_regressions.py).
+- **Verified Verdict Records**: [`verdicts/DK-01.json`](verdicts/DK-01.json)–[`verdicts/DK-32.json`](verdicts/DK-32.json) (`32/32 APPROVED`).
+- **Standalone Z3 Proofs**: `301` SMT-LIB2 files in [`witnesses/`](witnesses/) (including `DK-15` [`witnesses/INV-FLOW-001483.smt2`](witnesses/INV-FLOW-001483.smt2) and `DK-03` [`witnesses/INV-FLOW-000890.smt2`](witnesses/INV-FLOW-000890.smt2)).
+- **Cloudflare Workers Static Explorer**: Zero-backend interactive explorer in [`site/`](site/) configured via [`wrangler.jsonc`](wrangler.jsonc) with live in-browser ClinicalTrials.gov API v2 verification and embedded Z3 `.smt2` viewer.
+
 ## Audit Pipeline
-1. **Wave 1 (Deterministic Formal Engine)**: Full 617K + 81.5K corpus harvest, Z3/Fraction/SciPy invariant suite, PubMed batch cross-audit, and stratified 32-entry Investigation Docket (`data/docket.md`).
-2. **Wave 2 (Adversarial Forensics & Independent Verification)**: Case-level live API v2 replay, red-team falsification, and arXiv/PubMed/Europe PMC contamination tracing graded under `docs/ADJUDICATION_RUBRIC.md` into machine-validated JSON records in `verdicts/`.
-3. **Wave 3 (Publishable Artifacts)**: Verified `REPORT.md`, standalone `witnesses/*.smt2` + `*.json`, and Cloudflare Workers/Pages static explorer in `site/`.
+1. **Wave 1 (Deterministic Formal Engine)**: Full 617,293 protocol + 81,585 results corpus harvest (`dataTimestamp: 2026-12-22T10:00:05`), Z3/Fraction/SciPy invariant suite, PubMed batch cross-audit, and stratified 32-entry Investigation Docket ([`data/docket.md`](data/docket.md)).
+2. **Wave 2 (Adversarial Forensics & Independent Verification)**: Case-level live API v2 replay, red-team falsification, and arXiv/PubMed/Europe PMC contamination tracing graded under [`docs/ADJUDICATION_RUBRIC.md`](docs/ADJUDICATION_RUBRIC.md) into machine-validated JSON records in [`verdicts/`](verdicts/).
+3. **Wave 3 (Publishable Artifacts)**: Regression-hardened Wave 1 engine (`28/28` pytest), publication-grade [`REPORT.md`](REPORT.md), standalone `witnesses/*.smt2`, and ready-to-deploy Cloudflare Workers static explorer in [`site/`](site/).

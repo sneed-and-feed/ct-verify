@@ -26,12 +26,48 @@ from ct_verify.logic.intervals import parse_numeric_interval
 from ct_verify.schemas import Witness
 
 _N_RE = re.compile(
-    r"(?:\bn\s*=\s*([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)|\b(?:enrolled|randomized|randomised|recruited|total\s+of|among|included)\s+([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)\s+(?:patients|participants|subjects|adults|children|women|men|individuals|infants|cases|volunteers)\b)",
+    r"(?:(?<!;\s)(?<!\(\s)\bn\s*=\s*([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)(?![^\(]*\))|\b(?:enrolled|randomized|randomised|recruited|total\s+of|among|included|of)\s+([1-9]\d{0,2}(?:[,\u2009\u00a0 ]\d{3})+|[1-9]\d{1,6})(?!\.\d)\s+(?:patients|participants|subjects|adults|children|women|men|individuals|infants|cases|volunteers)\b)",
     re.I,
 )
 _P_RE = re.compile(r"\bp\s*([=<>≤≥])\s*(0?\.\d+|1\.0+|[<>]\s*0?\.\d+)\b", re.I)
 _RETRACT_RE = re.compile(r"\b(retracted|retraction\s+of|expression\s+of\s+concern|withdrawn\s+by\s+publisher)\b", re.I)
 _ERRATUM_RE = re.compile(r"\b(erratum|corrigendum|correction\s+to|published\s+correction)\b", re.I)
+
+
+def extract_abstract_sample_sizes(abstract: str) -> list[int]:
+    """Extract plausible total trial sample sizes while skipping HR/CI parenthetical event counts."""
+    # Remove parenthetical clauses containing CI / HR / RR / OR alongside '; n='
+    cleaned = re.sub(r"\([^)]*(?:CI|HR|RR|OR|hazard|ratio)[^)]*\)", " ", abstract, flags=re.I)
+    out: list[int] = []
+    for m in _N_RE.finditer(cleaned):
+        raw_n = re.sub(r"[,\s\u2009\u00a0]+", "", (m.group(1) or m.group(2) or ""))
+        if raw_n.isdigit():
+            val = int(raw_n)
+            if 10 <= val <= 5_000_000:
+                out.append(val)
+    return out
+
+
+def has_scoped_primary_p_contradiction(abstract: str, registry_primary_p: float) -> list[str]:
+    """Return significant (<0.01) p-values ONLY from sentences discussing the primary outcome,
+    and suppress if the registry null primary p-value itself already appears in the abstract."""
+    all_ps = []
+    for m in _P_RE.finditer(abstract):
+        iv = parse_numeric_interval(f"{m.group(1)}{m.group(2)}")
+        if iv is not None and 0.0 <= float(iv.lo) and float(iv.hi) <= 1.0:
+            all_ps.append(iv)
+    # Suppress if registry null p-value already reported verbatim (within +-0.02)
+    if any(abs(p.midpoint_float() - registry_primary_p) <= 0.02 for p in all_ps):
+        return []
+    sig_in_primary: list[str] = []
+    for sent in re.split(r"(?<=[.!?])\s+", abstract):
+        if "primary" not in sent.lower():
+            continue
+        for m in _P_RE.finditer(sent):
+            iv = parse_numeric_interval(f"{m.group(1)}{m.group(2)}")
+            if iv is not None and float(iv.hi) < 0.01:
+                sig_in_primary.append(iv.raw)
+    return sig_in_primary
 
 
 def _run_pubmed_cmd(out_file: Path, func: str, arg: str, extra: list[str] | None = None) -> Any:
@@ -174,21 +210,8 @@ def run_pubmed_cross_audit(
         is_ret = pmid in retracted_pmids or bool(_RETRACT_RE.search(title))
         is_err = bool(_ERRATUM_RE.search(title))
 
-        # Extract candidate N values from abstract (handles '53,454' and '53 454')
-        abs_ns = []
-        for m in _N_RE.finditer(abstract):
-            raw_n = re.sub(r"[,\s\u2009\u00a0]+", "", (m.group(1) or m.group(2) or ""))
-            if raw_n.isdigit():
-                val = int(raw_n)
-                if 10 <= val <= 5_000_000:
-                    abs_ns.append(val)
-
-        # Extract reported p-values from abstract
-        abs_ps = []
-        for m in _P_RE.finditer(abstract):
-            iv = parse_numeric_interval(f"{m.group(1)}{m.group(2)}")
-            if iv is not None and 0 <= float(iv.lo) and float(iv.hi) <= 1.0:
-                abs_ps.append(iv)
+        # Extract candidate N values from abstract (handles 'of 35,533 men' and skips HR/CI parentheticals)
+        abs_ns = extract_abstract_sample_sizes(abstract)
 
         for nct in nct_list:
             d = trial_digests[nct]
@@ -207,16 +230,24 @@ def run_pubmed_cross_audit(
 
             if is_ret:
                 n_retracted += 1
+                synced_ret = pmid in (d.get("synced_retracted_pmids") or [])
                 wid = next_id_fn("INV-XREF-PUB")
                 witnesses.append(Witness(
                     witness_id=wid, invariant_id="INV-XREF-PUB", sub_rule="retracted_result_publication",
                     severity_tier="XREF_MISMATCH", severity_score=98.0, data_timestamp=data_timestamp,
                     preconditions_verified=["pubmed_retraction_pt_or_title", "ctgov_type_RESULT"],
                     json_paths=["protocolSection.referencesModule.references"],
-                    observed_values={"pmid": pmid, "title": title[:220], "journal": art.get("journal"), "pubdate": art.get("pubdate"), "is_control": is_ctrl, "doi": art.get("doi")},
-                    predicate_violated="RESULT publication should not be retracted/EOC unflagged",
-                    explanation=f"ClinicalTrials.gov {nct} cites PMID {pmid} as type=RESULT, which is flagged RETRACTED or Expression of Concern on PubMed ('{title[:120]}').",
-                    magnitude={"retracted": True, "in_control_slice": is_ctrl},
+                    observed_values={
+                        "pmid": pmid, "title": title[:220], "journal": art.get("journal"),
+                        "pubdate": art.get("pubdate"), "is_control": is_ctrl, "doi": art.get("doi"),
+                        "ctgov_ref_retractions_synced": synced_ret,
+                    },
+                    predicate_violated="RESULT publication should not remain linked with unwarned resultsSection after retraction",
+                    explanation=(
+                        f"ClinicalTrials.gov {nct} cites PMID {pmid} as type=RESULT, which is flagged RETRACTED/EOC on PubMed "
+                        f"(ctgov_ref_retractions_synced={synced_ret}; '{title[:110]}')."
+                    ),
+                    magnitude={"retracted": True, "in_control_slice": is_ctrl, "synced_ret": synced_ret},
                     **meta,
                 ))
             elif is_err:
@@ -233,11 +264,10 @@ def run_pubmed_cross_audit(
                     **meta,
                 ))
 
-            # 2. Extreme sample size divergence (only ACTUAL enrollment >= 50, abstract explicitly says enrolled/randomized N!)
+            # 2. Extreme sample size divergence (only ACTUAL enrollment >= 50)
             if enr_type == "ACTUAL" and isinstance(enr, int) and enr >= 50 and abs_ns and not is_ret:
                 closest = min(abs_ns, key=lambda x: abs(x - enr))
                 ratio = max(closest, enr) / max(min(closest, enr), 1)
-                # Flag only when EVERY extracted N in abstract disagrees by >= 2x (avoids subgroup N false positives!)
                 if ratio >= 2.0 and all(max(x, enr) / max(min(x, enr), 1) >= 1.8 for x in abs_ns) and abs(closest - enr) >= 40:
                     n_n_mismatch += 1
                     if is_ctrl:
@@ -248,7 +278,7 @@ def run_pubmed_cross_audit(
                         severity_tier="XREF_MISMATCH",
                         severity_score=round(min(94.0, 74.0 + min(20.0, ratio * 3.0)), 2),
                         data_timestamp=data_timestamp,
-                        preconditions_verified=["actual_enrollment_ge_50", "all_abstract_Ns_differ_ge_1.8x"],
+                        preconditions_verified=["actual_enrollment_ge_50", "all_abstract_Ns_differ_ge_1.8x", "excluded_hr_ci_parentheticals"],
                         json_paths=["protocolSection.designModule.enrollmentInfo", "protocolSection.referencesModule.references"],
                         observed_values={"pmid": pmid, "title": title[:200], "ctgov_enrollment": enr, "abstract_ns_extracted": sorted(set(abs_ns))[:8], "closest_n": closest, "is_control": is_ctrl},
                         predicate_violated="CT.gov ACTUAL EnrollmentCount approx PubMed abstract N",
@@ -257,11 +287,11 @@ def run_pubmed_cross_audit(
                         **meta,
                     ))
 
-            # 3. Primary outcome p-value flip vs abstract (only when trial has single primary p-value clearly null > 0.25
-            #    while abstract prominently reports p < 0.01 AND mentions "primary" nearby — conservative screen for Wave 2!)
+            # 3. Sentence-scoped primary outcome p-value flip vs abstract
             prim_ps = d.get("primary_pvalues") or []
-            if len(prim_ps) == 1 and prim_ps[0] >= 0.25 and abs_ps and not is_ret:
-                if any(float(p.hi) < 0.01 for p in abs_ps) and ("primary" in abstract.lower()):
+            if len(prim_ps) == 1 and prim_ps[0] >= 0.25 and not is_ret:
+                scoped_sig = has_scoped_primary_p_contradiction(abstract, prim_ps[0])
+                if scoped_sig:
                     n_p_contradiction += 1
                     if is_ctrl:
                         ctrl_p_contradiction += 1
@@ -269,11 +299,11 @@ def run_pubmed_cross_audit(
                     witnesses.append(Witness(
                         witness_id=wid, invariant_id="INV-XREF-PUB", sub_rule="primary_p_vs_abstract_sig",
                         severity_tier="XREF_MISMATCH", severity_score=86.0, data_timestamp=data_timestamp,
-                        preconditions_verified=["single_primary_p_ge_0.25", "abstract_has_p_lt_0.01"],
+                        preconditions_verified=["single_primary_p_ge_0.25", "sentence_scoped_primary_p_lt_0.01", "registry_p_absent_from_abstract"],
                         json_paths=["resultsSection.outcomeMeasuresModule", "protocolSection.referencesModule.references"],
-                        observed_values={"pmid": pmid, "title": title[:200], "ctgov_primary_p": prim_ps[0], "abstract_sig_ps": [p.raw for p in abs_ps if float(p.hi) < 0.01][:5], "is_control": is_ctrl},
-                        predicate_violated="registry primary p-value directionally consistent with published abstract",
-                        explanation=f"{nct} single primary outcome reports p={prim_ps[0]:.3g}, yet linked RESULT PMID {pmid} cites {[p.raw for p in abs_ps if float(p.hi) < 0.01][:3]} (verify primary vs secondary in Wave 2!).",
+                        observed_values={"pmid": pmid, "title": title[:200], "ctgov_primary_p": prim_ps[0], "abstract_sig_ps": scoped_sig[:5], "is_control": is_ctrl},
+                        predicate_violated="registry primary p-value directionally consistent with published abstract primary-outcome sentence",
+                        explanation=f"{nct} single primary outcome reports p={prim_ps[0]:.3g}, yet linked RESULT PMID {pmid} primary sentence cites {scoped_sig[:3]}.",
                         magnitude={"ctgov_p": prim_ps[0], "in_control_slice": is_ctrl},
                         **meta,
                     ))

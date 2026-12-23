@@ -35,24 +35,9 @@ def _check_event_list(
             n_risk = st.get("numAtRisk")
             n_ev = st.get("numEvents")
 
-            if isinstance(n_aff, int) and isinstance(n_risk, int):
+            if isinstance(n_aff, int):
                 max_aff_by_g[gid] = max(max_aff_by_g.get(gid, 0), n_aff)
                 sum_aff_by_g[gid] = sum_aff_by_g.get(gid, 0) + n_aff
-                if n_aff > n_risk:
-                    wid = next_id_fn("INV-AE")
-                    out.append(Witness(
-                        witness_id=wid, invariant_id="INV-AE", sub_rule="num_affected_exceeds_at_risk",
-                        severity_tier="HARD_UNSAT",
-                        severity_score=round(min(100.0, 88.0 + min(12.0, (n_aff - n_risk) / max(n_risk, 1) * 20.0)), 2),
-                        data_timestamp=data_timestamp,
-                        preconditions_verified=["exact_integer_fields"],
-                        json_paths=[f"resultsSection.adverseEventsModule.{kind}[{e_idx}].stats"],
-                        observed_values={"term": term, "group_id": gid, "numAffected": n_aff, "numAtRisk": n_risk, "numEvents": n_ev},
-                        predicate_violated="0 <= numAffected <= numAtRisk",
-                        explanation=f"{kind} '{term}' arm {gid}: numAffected={n_aff} > numAtRisk={n_risk}.",
-                        magnitude={"abs_diff": n_aff - n_risk, "rel_diff": (n_aff - n_risk) / max(n_risk, 1)},
-                        **meta,
-                    ))
                 if isinstance(n_ev, int) and n_ev < n_aff:
                     wid = next_id_fn("INV-AE")
                     out.append(Witness(
@@ -65,6 +50,21 @@ def _check_event_list(
                         predicate_violated="numEvents >= numAffected",
                         explanation=f"{kind} '{term}' arm {gid}: numEvents={n_ev} < numAffected={n_aff}.",
                         magnitude={"abs_diff": n_aff - n_ev, "rel_diff": (n_aff - n_ev) / max(n_aff, 1)},
+                        **meta,
+                    ))
+                if isinstance(n_risk, int) and n_aff > n_risk:
+                    wid = next_id_fn("INV-AE")
+                    out.append(Witness(
+                        witness_id=wid, invariant_id="INV-AE", sub_rule="num_affected_exceeds_at_risk",
+                        severity_tier="HARD_UNSAT",
+                        severity_score=round(min(100.0, 88.0 + min(12.0, (n_aff - n_risk) / max(n_risk, 1) * 20.0)), 2),
+                        data_timestamp=data_timestamp,
+                        preconditions_verified=["exact_integer_fields"],
+                        json_paths=[f"resultsSection.adverseEventsModule.{kind}[{e_idx}].stats"],
+                        observed_values={"term": term, "group_id": gid, "numAffected": n_aff, "numAtRisk": n_risk, "numEvents": n_ev},
+                        predicate_violated="0 <= numAffected <= numAtRisk",
+                        explanation=f"{kind} '{term}' arm {gid}: numAffected={n_aff} > numAtRisk={n_risk}.",
+                        magnitude={"abs_diff": n_aff - n_risk, "rel_diff": (n_aff - n_risk) / max(n_risk, 1)},
                         **meta,
                     ))
 
@@ -189,9 +189,12 @@ def check_inv_ae(study: dict[str, Any], data_timestamp: str, next_id_fn) -> list
             r_max = max((v for v in (g.get("seriousNumAtRisk"), g.get("otherNumAtRisk"), g.get("deathsNumAtRisk")) if isinstance(v, int)), default=0)
             total_risk += r_max
 
-    # Check massive AE at-risk vs ACTUAL enrollment (> 2.5x + > 50 subjects to skip crossover/2-period/multi-unit!)
+    # Check massive AE at-risk vs ACTUAL enrollment (> 2.5x + > 50 subjects to skip crossover/2-period/multi-unit/multi-epoch!)
     import re as _re
-    _ae_skip_group_re = _re.compile(r"\b(total|overall|all\s+subjects|all\s+patients|all\s+participants|combined|pooled|pretreatment|pre-treatment|run-in|screening|ocular|nonocular|eye|eyes|teeth|tooth|lesion|lesions|site|sites|cycle|cycles)\b", _re.I)
+    _ae_skip_group_re = _re.compile(
+        r"\b(total|overall|all\s+subjects|all\s+patients|all\s+participants|combined|pooled|pretreatment|pre-treatment|run-in|screening|ocular|nonocular|eye|eyes|teeth|tooth|lesion|lesions|site|sites|cycle|cycles|infant\s+series|post[- ]?infant|toddler|after\s+vax|vax\s*\d+|core\s+study|follow[- ]?up|open[- ]?label\s+phase|double[- ]?blind\s+phase|extension\s+phase|booster)\b",
+        _re.I,
+    )
     _ae_unit_blob = " ".join([str(ae.get("timeFrame") or ""), str(ae.get("description") or ""), " ".join(str(g.get("title") or "") for g in ev_groups.values())])
     non_summary_risk = 0
     has_non_person_unit = bool(_re.search(r"\b(ocular|nonocular|eye|eyes|tooth|teeth|lesions|implants|joints|injections|doses|cycles|hands|feet|ears|nostrils)\b", _ae_unit_blob, _re.I))

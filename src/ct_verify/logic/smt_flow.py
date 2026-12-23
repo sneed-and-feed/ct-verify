@@ -19,6 +19,7 @@ CROSSOVER_RE = re.compile(
     re.I,
 )
 TOTAL_GROUP_RE = re.compile(r"^\s*(total|overall|all\s+participants|all\s+patients|all\s+subjects)\s*$", re.I)
+EXTERNAL_CONTROL_RE = re.compile(r"\b(historical\s+control|external\s+control|registry\s+control|reference\s+cohort|synthetic\s+control)\b", re.I)
 
 
 @dataclass
@@ -94,7 +95,11 @@ def check_study_flow_smt(study: dict[str, Any]) -> list[FlowCheckResult]:
 
     is_crossover_like = _is_crossover_or_multi_phase_design(study)
     non_total_groups = {
-        g["id"] for g in groups if "id" in g and not TOTAL_GROUP_RE.match(g.get("title") or "")
+        g["id"]
+        for g in groups
+        if "id" in g
+        and not TOTAL_GROUP_RE.match(g.get("title") or "")
+        and not EXTERNAL_CONTROL_RE.search(f"{g.get('title') or ''} {g.get('description') or ''}")
     }
     group_titles = {g["id"]: g.get("title", "") for g in groups if "id" in g}
 

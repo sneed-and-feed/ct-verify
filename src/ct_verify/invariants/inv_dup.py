@@ -39,10 +39,23 @@ def ae_table_fingerprint(study: dict[str, Any]) -> tuple[str, int, int] | None:
 
 
 def outcome_table_fingerprint(study: dict[str, Any]) -> tuple[str, int] | None:
-    """Hash non-trivial outcomeMeasuresModule numeric results + p-values."""
+    """Hash non-trivial outcomeMeasuresModule numeric results + metadata with entropy guards.
+
+    Includes measure paramType, unitOfMeasure, and normalized title prefix, and requires
+    >= 8 rows with >= 4 distinct non-small-integer values (eliminates spurious collisions
+    like ['1|||']*7 or {1,2,3} across unrelated Phase 1/2 trials).
+    """
     oms = ((study.get("resultsSection") or {}).get("outcomeMeasuresModule") or {}).get("outcomeMeasures") or []
     rows: list[str] = []
+    high_entropy_vals: set[str] = set()
+    _trivial = {"0", "0.0", "1", "2", "3", "4", "5", "100", "100.0", "NA"}
+
     for m in oms:
+        m_meta = (
+            f"{(m.get('paramType') or '').upper()}|"
+            f"{_WS_RE.sub(' ', (m.get('unitOfMeasure') or '').strip().lower())[:24]}|"
+            f"{_WS_RE.sub(' ', (m.get('title') or '').strip().lower())[:32]}"
+        )
         for cls in m.get("classes") or []:
             for cat in cls.get("categories") or []:
                 for meas in cat.get("measurements") or []:
@@ -51,13 +64,16 @@ def outcome_table_fingerprint(study: dict[str, Any]) -> tuple[str, int] | None:
                     lo = str(meas.get("lowerLimit") or "").strip()
                     hi = str(meas.get("upperLimit") or "").strip()
                     if v and v not in ("0", "0.0", "100", "NA"):
-                        rows.append(f"{v}|{sp}|{lo}|{hi}")
+                        rows.append(f"{m_meta}|{v}|{sp}|{lo}|{hi}")
+                        if v not in _trivial or sp or lo or hi:
+                            high_entropy_vals.add(f"{v}|{sp}|{lo}|{hi}")
         for an in m.get("analyses") or []:
             pv = str(an.get("pValue") or "").strip()
             ev = str(an.get("paramValue") or "").strip()
             if pv or ev:
-                rows.append(f"A|{ev}|{pv}|{an.get('ciLowerLimit') or ''}|{an.get('ciUpperLimit') or ''}")
-    if len(rows) < 6:
+                rows.append(f"A|{m_meta}|{ev}|{pv}|{an.get('ciLowerLimit') or ''}|{an.get('ciUpperLimit') or ''}")
+                high_entropy_vals.add(f"A|{ev}|{pv}")
+    if len(rows) < 8 or len(high_entropy_vals) < 4:
         return None
     rows.sort()
     digest = hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()[:24]

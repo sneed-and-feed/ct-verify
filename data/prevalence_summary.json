@@ -33,7 +33,8 @@
       "witness_count": 584,
       "unique_ncts": 584,
       "denominator": 81382,
-      "rate": 0.007176
+      "rate": 0.007176,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-AE",
@@ -41,7 +42,8 @@
       "witness_count": 10365,
       "unique_ncts": 5331,
       "denominator": 81382,
-      "rate": 0.065506
+      "rate": 0.065506,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-AE",
@@ -49,7 +51,8 @@
       "witness_count": 6,
       "unique_ncts": 3,
       "denominator": 81382,
-      "rate": 3.7e-05
+      "rate": 3.7e-05,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-AE",
@@ -57,7 +60,8 @@
       "witness_count": 28,
       "unique_ncts": 26,
       "denominator": 81382,
-      "rate": 0.000319
+      "rate": 0.000319,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -65,7 +69,8 @@
       "witness_count": 512,
       "unique_ncts": 267,
       "denominator": 81585,
-      "rate": 0.003273
+      "rate": 0.003273,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -73,7 +78,8 @@
       "witness_count": 197,
       "unique_ncts": 98,
       "denominator": 81585,
-      "rate": 0.001201
+      "rate": 0.001201,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -81,7 +87,8 @@
       "witness_count": 19,
       "unique_ncts": 9,
       "denominator": 81585,
-      "rate": 0.00011
+      "rate": 0.00011,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -89,7 +96,8 @@
       "witness_count": 1,
       "unique_ncts": 1,
       "denominator": 81585,
-      "rate": 1.2e-05
+      "rate": 1.2e-05,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -97,7 +105,8 @@
       "witness_count": 354,
       "unique_ncts": 152,
       "denominator": 81585,
-      "rate": 0.001863
+      "rate": 0.001863,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -105,7 +114,8 @@
       "witness_count": 3,
       "unique_ncts": 3,
       "denominator": 81585,
-      "rate": 3.7e-05
+      "rate": 3.7e-05,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-BASE",
@@ -113,7 +123,8 @@
       "witness_count": 21,
       "unique_ncts": 21,
       "denominator": 81585,
-      "rate": 0.000257
+      "rate": 0.000257,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-DUP",
@@ -121,7 +132,8 @@
       "witness_count": 15,
       "unique_ncts": 15,
       "denominator": 81585,
-      "rate": 0.000184
+      "rate": 0.000184,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-DUP",
@@ -129,7 +141,8 @@
       "witness_count": 56,
       "unique_ncts": 56,
       "denominator": 81585,
-      "rate": 0.000686
+      "rate": 0.000686,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-FLOW",
@@ -137,7 +150,8 @@
       "witness_count": 845,
       "unique_ncts": 607,
       "denominator": 81585,
-      "rate": 0.00744
+      "rate": 0.00744,
+      "proof_backing": "Z3_SMT_UNSAT"
     },
     {
       "invariant_id": "INV-FLOW",
@@ -145,7 +159,8 @@
       "witness_count": 5,
       "unique_ncts": 3,
       "denominator": 81585,
-      "rate": 3.7e-05
+      "rate": 3.7e-05,
+      "proof_backing": "Z3_SMT_UNSAT"
     },
     {
       "invariant_id": "INV-FLOW",
@@ -153,7 +168,8 @@
       "witness_count": 889,
       "unique_ncts": 889,
       "denominator": 81585,
-      "rate": 0.010897
+      "rate": 0.010897,
+      "proof_backing": "Z3_SMT_UNSAT"
     },
     {
       "invariant_id": "INV-SCHEMA",
@@ -161,7 +177,8 @@
       "witness_count": 63,
       "unique_ncts": 63,
       "denominator": 617293,
-      "rate": 0.000102
+      "rate": 0.000102,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-SCHEMA",
@@ -169,7 +186,8 @@
       "witness_count": 17,
       "unique_ncts": 17,
       "denominator": 617293,
-      "rate": 2.8e-05
+      "rate": 2.8e-05,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-SCHEMA",
@@ -177,7 +195,8 @@
       "witness_count": 50,
       "unique_ncts": 50,
       "denominator": 617293,
-      "rate": 8.1e-05
+      "rate": 8.1e-05,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-STAT",
@@ -185,7 +204,8 @@
       "witness_count": 48,
       "unique_ncts": 32,
       "denominator": 81585,
-      "rate": 0.000392
+      "rate": 0.000392,
+      "proof_backing": "STAT_REDERIVATION"
     },
     {
       "invariant_id": "INV-STAT",
@@ -193,7 +213,8 @@
       "witness_count": 34,
       "unique_ncts": 25,
       "denominator": 81585,
-      "rate": 0.000306
+      "rate": 0.000306,
+      "proof_backing": "STAT_REDERIVATION"
     },
     {
       "invariant_id": "INV-STAT",
@@ -201,7 +222,8 @@
       "witness_count": 1,
       "unique_ncts": 1,
       "denominator": 81585,
-      "rate": 1.2e-05
+      "rate": 1.2e-05,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-STAT",
@@ -209,7 +231,8 @@
       "witness_count": 9,
       "unique_ncts": 4,
       "denominator": 81585,
-      "rate": 4.9e-05
+      "rate": 4.9e-05,
+      "proof_backing": "STAT_REDERIVATION"
     },
     {
       "invariant_id": "INV-STAT",
@@ -217,7 +240,8 @@
       "witness_count": 3,
       "unique_ncts": 3,
       "denominator": 81585,
-      "rate": 3.7e-05
+      "rate": 3.7e-05,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-STAT",
@@ -225,7 +249,8 @@
       "witness_count": 102,
       "unique_ncts": 47,
       "denominator": 81585,
-      "rate": 0.000576
+      "rate": 0.000576,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-STAT",
@@ -233,7 +258,8 @@
       "witness_count": 75,
       "unique_ncts": 53,
       "denominator": 81585,
-      "rate": 0.00065
+      "rate": 0.00065,
+      "proof_backing": "EXACT_ARITHMETIC"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -241,7 +267,8 @@
       "witness_count": 9,
       "unique_ncts": 5,
       "denominator": 617293,
-      "rate": 8e-06
+      "rate": 8e-06,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -249,7 +276,8 @@
       "witness_count": 9,
       "unique_ncts": 9,
       "denominator": 617293,
-      "rate": 1.5e-05
+      "rate": 1.5e-05,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -257,7 +285,8 @@
       "witness_count": 10,
       "unique_ncts": 10,
       "denominator": 617293,
-      "rate": 1.6e-05
+      "rate": 1.6e-05,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -265,7 +294,8 @@
       "witness_count": 4,
       "unique_ncts": 4,
       "denominator": 617293,
-      "rate": 6e-06
+      "rate": 6e-06,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -273,7 +303,8 @@
       "witness_count": 1,
       "unique_ncts": 1,
       "denominator": 617293,
-      "rate": 2e-06
+      "rate": 2e-06,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-TEMP",
@@ -281,7 +312,8 @@
       "witness_count": 4,
       "unique_ncts": 4,
       "denominator": 617293,
-      "rate": 6e-06
+      "rate": 6e-06,
+      "proof_backing": "INTERVAL_ORDER"
     },
     {
       "invariant_id": "INV-XREF-PUB",
@@ -289,7 +321,8 @@
       "witness_count": 5,
       "unique_ncts": 5,
       "denominator": 786,
-      "rate": 0.006361
+      "rate": 0.006361,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-XREF-PUB",
@@ -297,7 +330,8 @@
       "witness_count": 1,
       "unique_ncts": 1,
       "denominator": 786,
-      "rate": 0.001272
+      "rate": 0.001272,
+      "proof_backing": "HEURISTIC_SCREEN"
     },
     {
       "invariant_id": "INV-XREF-PUB",
@@ -305,7 +339,8 @@
       "witness_count": 127,
       "unique_ncts": 114,
       "denominator": 786,
-      "rate": 0.145038
+      "rate": 0.145038,
+      "proof_backing": "HEURISTIC_SCREEN"
     }
   ],
   "results_studies_by_year": {
@@ -548,5 +583,12 @@
         "INV-XREF-PUB": 10
       }
     }
+  },
+  "proof_backing_totals": {
+    "HEURISTIC_SCREEN": 11216,
+    "EXACT_ARITHMETIC": 1322,
+    "Z3_SMT_UNSAT": 1739,
+    "INTERVAL_ORDER": 104,
+    "STAT_REDERIVATION": 91
   }
 }

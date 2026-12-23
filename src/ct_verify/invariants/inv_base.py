@@ -76,11 +76,14 @@ def _check_sex_partition(study: dict[str, Any], data_timestamp: str, meta: dict[
         group_titles = {g.get("id"): g.get("title", "") for g in groups}
         dyad_re = re.compile(r"\b(infant|infants|neonate|neonates|newborn|baby|babies|offspring|child|children|fetus|dyad|partner|spouse|caregiver|parent|father|husband|family|household|mother[- ]?infant|maternal[- ]?infant)\b", re.I)
         study_title = ((study.get("protocolSection") or {}).get("identificationModule") or {}).get("briefTitle") or ""
+        elig_text = str(elig.get("eligibilityCriteria") or "")
+        all_group_titles = " ".join(group_titles.values())
         pop_desc = (bc.get("populationDescription") or "") + " " + (m.get("populationDescription") or "")
+        study_is_dyad = bool(dyad_re.search(f"{all_group_titles} {pop_desc} {study_title} {elig_text}"))
         for gid, cat_vals in by_group.items():
-            # Eligibility-vs-observed sex check (exclude maternal-infant / partner / dyad arms)
-            g_blob = f"{group_titles.get(gid, '')} {pop_desc} {study_title}"
-            is_dyad = bool(dyad_re.search(g_blob))
+            # Eligibility-vs-observed sex check (skip Total rows & maternal-infant / partner / dyad studies)
+            is_total_group = bool(TOTAL_GROUP_RE.match(group_titles.get(gid, "")))
+            is_dyad = study_is_dyad or is_total_group
             female_n = sum(v for k, v in cat_vals.items() if k in ("female", "women", "girls"))
             male_n = sum(v for k, v in cat_vals.items() if k in ("male", "men", "boys"))
             if not is_dyad and elig_sex == "MALE" and female_n > 0:

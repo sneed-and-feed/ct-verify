@@ -91,6 +91,14 @@ def is_probable_locale_decimal_comma(raw: object, companion_values: list[object]
     return False
 
 
+def is_probable_dropped_decimal_point(raw: object) -> bool:
+    """Return True when raw has a leading zero followed by >=2 digits with no decimal point (e.g. '-0141', '0052')."""
+    if raw is None or not isinstance(raw, str):
+        return False
+    s = raw.strip().replace("%", "").strip()
+    return bool(re.match(r"^[+-−]?0\d{2,}$", s))
+
+
 def parse_numeric_interval(raw: object, *, domain_lo: Fraction | None = None, domain_hi: Fraction | None = None) -> NumericInterval | None:
     """Parse a printed numeric or censored value into an exact rounding interval.
 

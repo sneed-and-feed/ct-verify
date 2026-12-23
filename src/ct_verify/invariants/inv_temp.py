@@ -53,10 +53,10 @@ def check_inv_temp_and_schema(
     cd = parse_date_interval(cd_struct.get("date"))
 
     sf_sub = parse_date_interval(status.get("studyFirstSubmitDate"))
-    sf_qc = parse_date_interval(status.get("studyFirstSubmitQCDate"))
+    sf_qc = parse_date_interval(status.get("studyFirstSubmitQcDate") or status.get("studyFirstSubmitQCDate"))
     sf_post = parse_date_interval((status.get("studyFirstPostDateStruct") or {}).get("date"))
     rf_sub = parse_date_interval(status.get("resultsFirstSubmitDate"))
-    rf_qc = parse_date_interval(status.get("resultsFirstSubmitQCDate"))
+    rf_qc = parse_date_interval(status.get("resultsFirstSubmitQcDate") or status.get("resultsFirstSubmitQCDate"))
     rf_post = parse_date_interval((status.get("resultsFirstPostDateStruct") or {}).get("date"))
 
     out: list[Witness] = []

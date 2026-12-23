@@ -230,6 +230,69 @@ def build_docket(
     return selected
 
 
+PROOF_BACKING_BY_SUBRULE: dict[str, str] = {
+    # Z3 QF_LIA SMT proofs (unsat + minimal core)
+    "period_conservation": "Z3_SMT_UNSAT",
+    "dropwithdraw_exceeds_not_completed": "Z3_SMT_UNSAT",
+    "started_exceeds_actual_enrollment": "Z3_SMT_UNSAT",
+    "cross_period_resurrection": "Z3_SMT_UNSAT",
+    # Deterministic exact integer / rational arithmetic & domain bounds (no .smt2)
+    "num_affected_exceeds_at_risk": "EXACT_ARITHMETIC",
+    "num_events_less_than_affected": "EXACT_ARITHMETIC",
+    "event_group_affected_exceeds_at_risk": "EXACT_ARITHMETIC",
+    "frechet_lower_bound_violated": "EXACT_ARITHMETIC",
+    "frechet_upper_bound_violated": "EXACT_ARITHMETIC",
+    "sex_eligibility_contradiction": "EXACT_ARITHMETIC",
+    "sex_partition_sum_exceeds_denom": "EXACT_ARITHMETIC",
+    "sex_partition_sum_below_denom": "EXACT_ARITHMETIC",
+    "negative_sd": "EXACT_ARITHMETIC",
+    "age_outside_full_range": "EXACT_ARITHMETIC",
+    "age_below_eligibility_min": "EXACT_ARITHMETIC",
+    "age_above_eligibility_max": "EXACT_ARITHMETIC",
+    "grim_percentage_infeasible": "EXACT_ARITHMETIC",
+    "percentage_out_of_domain": "EXACT_ARITHMETIC",
+    "pvalue_out_of_domain": "EXACT_ARITHMETIC",
+    "negative_ratio_estimate": "EXACT_ARITHMETIC",
+    "ci_inverted_bounds": "EXACT_ARITHMETIC",
+    "estimate_outside_ci": "EXACT_ARITHMETIC",
+    "locale_decimal_comma_in_numeric": "EXACT_ARITHMETIC",
+    "dropped_decimal_point_in_numeric": "EXACT_ARITHMETIC",
+    # Interval partial-order / state-machine checks
+    "start_after_primary_completion": "INTERVAL_ORDER",
+    "primary_completion_after_completion": "INTERVAL_ORDER",
+    "start_after_completion": "INTERVAL_ORDER",
+    "results_submitted_before_start": "INTERVAL_ORDER",
+    "actual_date_in_future": "INTERVAL_ORDER",
+    "date_before_1950": "INTERVAL_ORDER",
+    "withdrawn_with_nonzero_enrollment": "INTERVAL_ORDER",
+    "recruiting_with_posted_results": "INTERVAL_ORDER",
+    "study_qc_before_submit": "INTERVAL_ORDER",
+    "study_post_before_submit": "INTERVAL_ORDER",
+    "results_qc_before_submit": "INTERVAL_ORDER",
+    "results_post_before_submit": "INTERVAL_ORDER",
+    # SciPy numerical statistical re-derivation
+    "ci_excludes_null_but_nonsig_p": "STAT_REDERIVATION",
+    "ci_spans_null_but_sig_p": "STAT_REDERIVATION",
+    "binary_2x2_pvalue_mismatch": "STAT_REDERIVATION",
+    "continuous_ttest_pvalue_mismatch": "STAT_REDERIVATION",
+    "se_entered_as_sd": "STAT_REDERIVATION",
+    # Heuristic / soft screening flags
+    "deaths_exceed_serious_affected": "HEURISTIC_SCREEN",
+    "ae_at_risk_far_exceeds_enrollment": "HEURISTIC_SCREEN",
+    "implausible_enrollment_gt_10m": "HEURISTIC_SCREEN",
+    "ae_table_exact_clone": "HEURISTIC_SCREEN",
+    "outcome_table_exact_clone": "HEURISTIC_SCREEN",
+    "retracted_result_publication": "HEURISTIC_SCREEN",
+    "erratum_result_publication": "HEURISTIC_SCREEN",
+    "sample_size_2x_mismatch": "HEURISTIC_SCREEN",
+    "primary_p_vs_abstract_sig": "HEURISTIC_SCREEN",
+}
+
+
+def proof_backing_for(sub_rule: str) -> str:
+    return PROOF_BACKING_BY_SUBRULE.get(sub_rule, "HEURISTIC_SCREEN")
+
+
 def write_docket_outputs(
     docket: list[DocketEntry],
     prevalence: dict[str, Any],
@@ -256,24 +319,45 @@ def write_docket_outputs(
             encoding="utf-8",
         )
 
+    # Aggregate 3-tier provenance breakdown explicitly
+    tier_totals: dict[str, int] = defaultdict(int)
+    for row in prevalence.get("by_sub_rule", []):
+        pb = proof_backing_for(row["sub_rule"])
+        row["proof_backing"] = pb
+        tier_totals[pb] += int(row["witness_count"])
+    prevalence["proof_backing_totals"] = dict(tier_totals)
+    (out_dir / "prevalence_summary.json").write_text(json.dumps(prevalence, indent=2), encoding="utf-8")
+
     ts = manifest.get("data_timestamp_pre", "unknown")
+    z3_tot = tier_totals.get("Z3_SMT_UNSAT", 0)
+    det_tot = tier_totals.get("EXACT_ARITHMETIC", 0) + tier_totals.get("INTERVAL_ORDER", 0) + tier_totals.get("STAT_REDERIVATION", 0)
+    heur_tot = tier_totals.get("HEURISTIC_SCREEN", 0)
     md_lines = [
         "# ct-verify — Wave 1 Investigation Docket",
         "",
         f"- **Snapshot (`dataTimestamp`)**: `{ts}` (consistent={manifest.get('snapshot_consistent')})",
         f"- **Pass A (Protocol-level)**: {prevalence.get('total_proto_studies', 0):,} studies",
         f"- **Pass B (Full `resultsSection`)**: {prevalence.get('total_results_studies', 0):,} studies",
-        f"- **Total Witnesses Emitted**: {prevalence.get('total_witnesses', 0):,}",
+        "",
+        "## Provenance Tier Breakdown (Never Blended)",
+        "",
+        "> **Provenance Note**: Wave 1 emits automated candidates across distinct verification methods. Only `Z3_SMT_UNSAT` rows are backed by an SMT solver (`QF_LIA` `unsat` + minimal core; top 300 + docket entries exported as standalone `witnesses/*.smt2`), and even an SMT `unsat` proves contradiction *under the modeled conservation axioms*, requiring Wave 2 protocol red-teaming.",
+        "",
+        "| Provenance Tier | Witness Count | Description |",
+        "| --- | ---: | --- |",
+        f"| `Z3_SMT_UNSAT` | {z3_tot:,} | Z3 `QF_LIA` solver `unsat` + minimal core (top 300 + docket serialized to `witnesses/*.smt2`) |",
+        f"| `EXACT_ARITHMETIC` + `INTERVAL_ORDER` + `STAT_REDERIVATION` | {det_tot:,} | Deterministic Python / `Fraction` / `DateInterval` / SciPy checks (no `.smt2`) |",
+        f"| `HEURISTIC_SCREEN` | {heur_tot:,} | Soft anomaly screens (`deaths_exceed_serious_affected`, clone hashes, PubMed regex screens) |",
         "",
         "## Corpus-Wide Prevalence Summary",
         "",
-        "| Invariant | Sub-Rule | Witnesses | Unique NCTs | Denominator | Rate |",
-        "| --- | --- | ---: | ---: | ---: | ---: |",
+        "| Invariant | Sub-Rule | Proof Backing | Witnesses | Unique NCTs | Denominator | Rate |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for row in prevalence.get("by_sub_rule", []):
         rate_s = f"{row['rate']*100:.3f}%" if row.get("rate") is not None else "n/a"
         md_lines.append(
-            f"| `{row['invariant_id']}` | `{row['sub_rule']}` | {row['witness_count']:,} | "
+            f"| `{row['invariant_id']}` | `{row['sub_rule']}` | `{row['proof_backing']}` | {row['witness_count']:,} | "
             f"{row['unique_ncts']:,} | {row['denominator']:,} | {rate_s} |"
         )
 
@@ -281,15 +365,18 @@ def write_docket_outputs(
         "",
         f"## Ranked Investigation Docket ({len(docket)} Entries)",
         "",
-        "| ID | Score | Type | Invariant | Sub-Rule | NCT(s) | PMIDs | Summary |",
-        "| --- | ---: | --- | --- | --- | --- | --- | --- |",
+        "| ID | Score | Type | Proof Backing | Invariant | Sub-Rule | NCT(s) | PMIDs | Summary |",
+        "| --- | ---: | --- | --- | --- | --- | --- | --- | --- |",
     ])
     for e in docket:
         ncts = ", ".join(e.nct_ids[:3]) + (f" (+{len(e.nct_ids)-3})" if len(e.nct_ids) > 3 else "")
         pmids = ", ".join(e.linked_pmids[:2]) if e.linked_pmids else "—"
+        pb = proof_backing_for(e.sub_rule)
+        if e.witness.smtlib2_ref:
+            pb = f"{pb} (.smt2)"
         summary = e.headline.replace("|", "/")
         md_lines.append(
-            f"| `{e.docket_id}` | {e.priority_score:.1f} | {e.entry_type} | `{e.invariant_id}` | "
+            f"| `{e.docket_id}` | {e.priority_score:.1f} | {e.entry_type} | `{pb}` | `{e.invariant_id}` | "
             f"`{e.sub_rule}` | {ncts} | {pmids} | {summary} |"
         )
 
