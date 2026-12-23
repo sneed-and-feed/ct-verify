@@ -50,7 +50,31 @@ def main() -> None:
     parser.add_argument("--docket", type=Path, default=ROOT_DIR / "data/docket.json")
     parser.add_argument("--live", action="store_true", help="Also fetch each NCT ID live from ClinicalTrials.gov API v2")
     parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument(
+        "--all-smt",
+        action="store_true",
+        help="Replay every standalone witnesses/*.smt2 file and require all to be unsat",
+    )
     args = parser.parse_args()
+
+    if args.all_smt:
+        smt_files = sorted((ROOT_DIR / "witnesses").glob("*.smt2"))
+        if not smt_files:
+            raise SystemExit("No .smt2 files found in witnesses/")
+        ok_all = 0
+        bad_all: list[tuple[str, str]] = []
+        for smt_path in smt_files:
+            st, _core = verify_smt_file(smt_path)
+            if st == "unsat":
+                ok_all += 1
+            else:
+                bad_all.append((smt_path.name, st))
+        print(f"All-SMT verification: {ok_all}/{len(smt_files)} unsat, unexpected={len(bad_all)}")
+        for name, st in bad_all[:10]:
+            print(f"  UNEXPECTED: {name} -> {st}")
+        if bad_all:
+            raise SystemExit(1)
+        return
 
     entries = json.loads(args.docket.read_text(encoding="utf-8"))[: args.limit]
     ok_smt = 0

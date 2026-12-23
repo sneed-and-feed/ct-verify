@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} · Tests, Verdicts & Z3 Proofs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev --python ${{ matrix.python-version }}
+
+      - name: Run unit and Wave 2 regression tests
+        run: uv run --no-sync pytest -v
+
+      - name: Validate all 32 verdicts against JSON schema
+        run: uv run --no-sync python scripts/validate_verdicts.py --require-complete --require-verified
+
+      - name: Replay docket Z3 SMT-LIB2 proofs
+        run: uv run --no-sync python scripts/verify_witness.py --docket data/docket.json --limit 32
+
+      - name: Replay all 301 exported Z3 SMT-LIB2 proofs
+        run: uv run --no-sync python scripts/verify_witness.py --all-smt
+
+      - name: Verify site/data.json is up to date with verdicts and data
+        run: |
+          uv run --no-sync python scripts/build_site_data.py
+          git diff --exit-code site/data.json
+
+  site:
+    name: Static Explorer & Wrangler Dry-Run
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax-check site/app.js
+        run: node --check site/app.js
+
+      - name: Validate tracked JSON artifacts
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [
+              "site/data.json",
+              "data/docket.json",
+              "data/manifest.json",
+              "data/prevalence_summary.json",
+              "schemas/verdict.schema.json",
+              ...fs.readdirSync("verdicts").filter((f) => f.endsWith(".json")).map((f) => `verdicts/${f}`),
+            ];
+            for (const f of files) JSON.parse(fs.readFileSync(f, "utf8"));
+            console.log(`Parsed ${files.length} JSON files cleanly.`);
+          '
+
+      - name: Verify Cloudflare Workers asset bundle (dry-run)
+        run: npx -y wrangler deploy --dry-run

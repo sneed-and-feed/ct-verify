@@ -1,5 +1,7 @@
 # ct-verify
 
+[![CI](https://github.com/sneed-and-feed/ct-verify/actions/workflows/ci.yml/badge.svg)](https://github.com/sneed-and-feed/ct-verify/actions/workflows/ci.yml)
+
 Formal-verification-driven forensic audit of **ClinicalTrials.gov API v2** (all ~617K studies + full `resultsSection` across ~81.5K results-posted studies) cross-linked against **PubMed**, **Europe PMC**, and **arXiv**.
 
 ## Attribution & Data Terms
