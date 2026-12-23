@@ -1,0 +1,61 @@
+{
+  "docket_id": "DK-09",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "primary_p_vs_abstract_sig",
+  "nct_ids": [
+    "NCT02185417"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:26Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT02185417"
+  ],
+  "verbatim_evidence": [
+    "NCT02185417 resultsSection.outcomeMeasuresModule.outcomeMeasures[0]: title='Time From Randomization to Composite Primary Outcome', type='PRIMARY', analyses[0]={\"groupIds\": [\"OG000\", \"OG001\"], \"groupDescription\": \"Primary analyses were performed with the use of unadjusted log-rank tests that were stratified according to VA health care system.\", \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"0.45\", \"statisticalMethod\": \"Log Rank\", \"paramType\": \"Hazard Ratio (HR)\", \"paramValue\": \"1.04\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"0.94\", \"ciUpperLimit\": \"1.16\"}",
+    "NCT02185417 resultsSection.outcomeMeasuresModule.outcomeMeasures[6]: title='Proportion of Participants Had a Composite Primary Outcome', denoms=[{\"units\": \"Participants\", \"counts\": [{\"groupId\": \"OG000\", \"value\": \"6767\"}, {\"groupId\": \"OG001\", \"value\": \"6756\"}]}], classes=[{\"categories\": [{\"measurements\": [{\"groupId\": \"OG000\", \"value\": \"675\"}, {\"groupId\": \"OG001\", \"value\": \"702\"}]}]}]",
+    "PMID 36516076 (NEJM 2022 Dec 29;387(26):2401-2410, doi:10.1056/NEJMoa2212270) abstract verbatim: \"At a median follow-up of 2.4 years, there was little difference in the occurrence of primary-outcome events between the chlorthalidone group (702 patients [10.4%]) and the hydrochlorothiazide group (675 patients [10.0%]) (hazard ratio, 1.04; 95% confidence interval, 0.94 to 1.16; P = 0.45).\"",
+    "PMID 36516076 abstract verbatim (source of false-positive '<0.001'): \"The incidence of hypokalemia was higher in the chlorthalidone group than in the hydrochlorothiazide group (6.0% vs. 4.4%, P<0.001).\"",
+    "NCT02185417 adverseEventsModule Hypokalemia counts match abstract: [{\"term\": \"Hypokalemia\", \"organSystem\": \"General disorders\", \"assessmentType\": \"SYSTEMATIC_ASSESSMENT\", \"stats\": [{\"groupId\": \"EG000\", \"numAffected\": 298, \"numAtRisk\": 6767}, {\"groupId\": \"EG001\", \"numAffected\": 406, \"numAtRisk\": 6756}]}] (298/6767=4.40% HCTZ vs 406/6756=6.01% Chlorthalidone).",
+    "Wave 1 bug in src/ct_verify/xref/pubmed_audit.py lines 263-264: `if any(float(p.hi) < 0.01 for p in abs_ps) and (\"primary\" in abstract.lower()):` fires without checking whether the registry p-value (0.45) already appears in the abstract or scoping P<0.001 to the primary-outcome sentence.",
+    "PMID 37656456 (PMC10474559, JAMA Netw Open 2023;6(9):e2332049) is a secondary recruitment analysis citing NCT02185417 with the same N=13,523 randomized patients (CT.gov enrollmentInfo={\"count\": 20723, \"type\": \"ACTUAL\"} includes 4,128 participating providers in FG002 plus unrandomized consented patients).",
+    "Literature audit (lit-2): 11 PubMed hits, 12 Europe PMC OA hits, 121 citations of PMID 36516076 (top 25 fetched), 8 citations of PMID 37656456, 0 arXiv hits, and web erratum search confirm no erratum or discrepancy audit flags NCT02185417 primary outcome."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked KILLED_ARTIFACT hypothesis by checking for hidden primary-outcome discrepancy between live NCT02185417 JSON (OM[0], OM[6]) and PMID 36516076 abstract verbatim: primary outcome matches exactly (702/6756 [10.4%] chlorthalidone vs 675/6767 [10.0%] hydrochlorothiazide, HR=1.04, 95% CI [0.94, 1.16], P=0.45); outcome=NULL.",
+    "Verified source of false-positive abstract 'P<0.001': strictly belongs to safety sentence 'The incidence of hypokalemia was higher in the chlorthalidone group than in the hydrochlorothiazide group (6.0% vs. 4.4%, P<0.001).', matching CT.gov otherEvents Hypokalemia counts exactly (406/6756 [6.01%] vs 298/6767 [4.40%]); outcome=NULL.",
+    "Attacked enrollmentInfo discrepancy (CT.gov ACTUAL count=20723 vs PMID 36516076 13,523 randomized patients): participantFlowModule lists FG000=6767 + FG001=6756 (=13,523 patients) + FG002='Providers'=4128 (non-randomized providers consenting to electronic orders), plus pre-randomization exclusions documented verbatim in preAssignmentDetails; outcome=protocol-explained, no contradiction.",
+    "Verified Wave 1 parser bug directly in src/ct_verify/xref/pubmed_audit.py lines 263-264: condition checks `len(prim_ps) == 1 and prim_ps[0] >= 0.25 and any(float(p.hi) < 0.01 for p in abs_ps) and ('primary' in abstract.lower())` without sentence-level scoping or checking whether the abstract already states P=0.45; outcome=CONFIRMED Wave 1 bug -> KILLED_ARTIFACT sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "36516076",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36516076/",
+      "title": "Chlorthalidone vs. Hydrochlorothiazide for Hypertension-Cardiovascular Events.",
+      "relevance": "Linked RESULT primary trial report (NEJM 2022) matching NCT02185417 primary outcome exactly (HR 1.04, 95% CI 0.94-1.16, P=0.45); P<0.001 is for hypokalemia safety outcome."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC10474559",
+      "url": "https://europepmc.org/articles/PMC10474559",
+      "title": "A Centralized EHR-Based Model for the Recruitment of Rural and Lower Socioeconomic Participants in Pragmatic Trials: A Secondary Analysis of the Diuretic Comparison Project.",
+      "relevance": "Open-access linked RESULT publication (PMID 37656456) on EHR-based recruitment for NCT02185417; confirms 13,523 randomized patients."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "41614323",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41614323/",
+      "title": "Per-Protocol Analysis of Chlorthalidone Versus Hydrochlorothiazide for Cardiovascular Event Prevention-Diuretic Comparison Project.",
+      "relevance": "2026 per-protocol DCP secondary analysis (PMC13055484) citing NCT02185417; reaffirms ITT null result HR 1.04 (95% CI 0.94-1.16) with no erratum or primary-outcome discrepancy."
+    }
+  ],
+  "regression_test_needed": "Add test in tests/test_pubmed_audit.py (or equivalent xref test module) for `INV-XREF-PUB:primary_p_vs_abstract_sig` using the NCT02185417/PMID 36516076 abstract pattern: assert NO witness is emitted when the registry primary p-value (0.45) is present verbatim in the primary-outcome sentence/clause and the P<0.001 token belongs to a separate safety/secondary sentence (hypokalemia). Fix src/ct_verify/xref/pubmed_audit.py lines 262-279 to scope p-value comparison to the primary-outcome sentence and suppress when the abstract explicitly contains a matching null p-value.",
+  "summary": "False positive caused by Wave 1's unscoped abstract p-value matcher in src/ct_verify/xref/pubmed_audit.py lines 263-264. Both live NCT02185417 and linked NEJM RESULT paper PMID 36516076 report identical primary outcome results (702/6756 [10.4%] vs 675/6767 [10.0%], HR 1.04, 95% CI 0.94-1.16, P=0.45). The flagged P<0.001 in the abstract refers strictly to hypokalemia (6.0% vs 4.4%, matching CT.gov AE counts 406/6756 [6.01%] vs 298/6767 [4.40%])."
+}

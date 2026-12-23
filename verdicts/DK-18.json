@@ -1,0 +1,51 @@
+{
+  "docket_id": "DK-18",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "ci_excludes_null_but_nonsig_p",
+  "nct_ids": [
+    "NCT02365649"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-5",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:11Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT02365649"
+  ],
+  "verbatim_evidence": [
+    "outcomeMeasures[27].populationDescription: \"Includes intent-to-treat responder (ITT-R) and non-responder (ITT-NR) analysis sets: all re-randomized participants in the double-blind Extension Phase who were responders and nonresponders at Week 16 of the Induction Period, respectively, and in clinical remission at Week 16. Non responder imputation. Participants with an assessment at given time point.\"",
+    "outcomeMeasures[27].classes[9] (\"Non-responders, Week 52\"): {\"denoms\": [{\"units\": \"Participants\", \"counts\": [{\"groupId\": \"OG000\", \"value\": \"3\"}, {\"groupId\": \"OG001\", \"value\": \"3\"}, {\"groupId\": \"OG002\", \"value\": \"2\"}, {\"groupId\": \"OG003\", \"value\": \"1\"}]}], \"categories\": [{\"measurements\": [{\"groupId\": \"OG000\", \"value\": \"33.3\"}, {\"groupId\": \"OG001\", \"value\": \"33.3\"}, {\"groupId\": \"OG002\", \"value\": \"0\"}, {\"groupId\": \"OG003\", \"value\": \"100\"}]}]}",
+    "outcomeMeasures[27].analyses[29]: {\"groupIds\": [\"OG000\", \"OG003\"], \"groupDescription\": \"Non-responders, Week 52\", \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"1.000\", \"pValueComment\": \"P-value was calculated based on chi-square test (or Fisher's exact test if \\\\>= 20% of the cells had expected cell count \\\\< 5).\", \"statisticalMethod\": \"Chi-squared\", \"paramType\": \"Risk Difference (RD)\", \"paramValue\": \"66.7\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"13.3\", \"ciUpperLimit\": \"100.0\", \"estimateComment\": \"Risk difference = (upadacitinib higher dose - upadacitinib 3 mg BID). 95% confidence intervals for risk difference were calculated based on normal approximation using proc FREQ.\"}"
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Verified verbatim OM[27].class[9] ('Non-responders, Week 52': OG000 1/3=33.3% vs OG003 1/1=100%) and OM[27].analyses[29] comments in live NCT02365649 JSON: estimateComment explicitly specifies normal approximation using SAS PROC FREQ, and pValueComment explicitly specifies Fisher's exact fallback if >=20% of expected cells are <5.",
+    "Independently recomputed RD=1/1 - 1/3 = +66.6667% (reported 66.7); Wald SE = sqrt((1/3)*(2/3)/3 + 1*0/1)*100 = 27.2166% (zero-variance boundary collapse in 1/1 arm); 1.959964*SE = 53.3435%; raw 95% CI [13.3232, 120.0101] clamped to [13.3, 100.0] — exact match to registry JSON.",
+    "Independently recomputed exact tests on [[1,0],[1,2]]: all 4 expected cell counts [0.5, 0.5, 1.5, 1.5] are <5 (100% >= 20% threshold), triggering Fisher exact p=1.0000 (Yates Chi2 p=1.0000; uncorrected Chi2 p=0.2482).",
+    "Independently reproduced sibling OM[27].analyses[32] ('Clinical responders, Week 20': OG003 4/4=100% vs OG000 10/13=76.9%, RD=23.0769%, Wald SE=11.6855%, 95% CI [0.1739, 45.9800] -> [0.2, 46.0], Fisher p=0.5412 -> 0.541).",
+    "Full-record adversarial scan of NCT02365649 (check_inv_stat + all negative pValue strings) confirmed that DK-18's target OM[27].analyses[29] is explained by Wald boundary collapse + Fisher fallback, while uncovering TWO genuine unrelated pvalue_out_of_domain corruptions elsewhere in the same record: OM[18].analyses[2] (pValue='-0.157', paramValue='15.9') and OM[29].analyses[33] (pValue='-10.0', paramValue='-10.0', RD pasted into pValue). Also confirmed OM[33].analyses[9] and OM[43].analyses[9] carry the same Wald/Fisher comment.",
+    "Identified two Wave 1 inv_stat.py bugs on DK-18: (a) line 212 hardcodes precondition tag 'positive_ratio_scale' even on Risk Difference (RD) witnesses; (b) _ADJUSTED_RE omits 'normal approximation', 'proc freq', 'wald', and 'fisher's exact test if', and lacks small-sample boundary-cell guards."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "32044319",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32044319/",
+      "title": "Efficacy and Safety of Upadacitinib in a Randomized Trial of Patients With Crohn's Disease.",
+      "relevance": "Primary CELEST publication (Gastroenterology 2020) cited as DERIVED reference on NCT02365649 (n=220); confirms phase 2 induction plus re-randomized 36-week extension design."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC12886027",
+      "url": "https://europepmc.org/articles/PMC12886027",
+      "title": "Safety and efficacy of different JAK inhibitors in the treatment of inflammatory bowel disease: a network meta-analysis.",
+      "relevance": "Recent 2025/2026 network meta-analysis (PMID 41675268, Front Pharmacol) citing NCT02365649; lit-3 verified 0 arXiv hits, 0 FDA/Cochrane hits, and no errata/retraction for the docketed OM[27].analyses[29] SAS Wald/Fisher analysis."
+    }
+  ],
+  "regression_test_needed": "Extend tests/test_inv_stat.py: (1) guard ci_excludes_null_but_nonsig_p when estimateComment/pValueComment specifies normal-approximation/Wald CI paired with Fisher exact fallback (small-sample boundary p=0 or p=1); (2) emit 'risk_difference_scale' (not 'positive_ratio_scale') precondition tag when valid_ratio_scale is False; (3) place ci_excludes_null_but_nonsig_p inside else: after ci_inverted_bounds so inverted CIs do not emit duplicate null-crossing witnesses.",
+  "summary": "Explained by the verbatim statistical procedure documented in pValueComment and estimateComment combined with an extreme small-sample degenerate-variance arm (n=3 vs n=1), NOT data corruption. In outcomeMeasures[27] class[9] ('Non-responders, Week 52'), OG000 has 1/3 (33.3%) and OG003 has 1/1 (100%) participants maintaining clinical remission. Risk Difference = 1/1 - 1/3 = +66.6667% (reported 66.7). Per estimateComment, the 95% CI uses SAS PROC FREQ normal-approximation (Wald) SE = sqrt((1/3)*(2/3)/3 + 1*0/1) = 27.2166% (zero variance contribution from the 1/1 arm), yielding raw 95% CI [13.3232%, 120.0101%], clamped at 100.0 to [13.3, 100.0] — an exact match to the registry JSON. Per pValueComment, because 100% of expected cell counts [[0.5, 0.5], [1.5, 1.5]] are < 5 (>=20% threshold), the p-value falls back to Fisher's exact test, yielding exact two-sided p = 1.000000 (reported 1.000; Yates-corrected chi-square also gives 1.000000). The same mechanism causes the second flagged analysis in this outcome measure (analyses[32], 'Clinical responders, Week 20': 10/13=76.9% vs 4/4=100%, RD=23.1, Wald 95% CI [0.2, 46.0], Fisher p=0.541). Recommend Wave 1 consider checking small-sample Wald CI vs Fisher fallback comments and raw subgroup counts, and fixing the misleading 'positive_ratio_scale' precondition tag emitted for Risk Difference analyses in inv_stat.py. Lit-3 audit: 0 arXiv hits (API + site:arxiv.org), 0 FDA/Cochrane hits, 19 Europe PMC OA records citing NCT02365649, and no errata or contamination for the docketed OM[27].analyses[29] SAS Wald/Fisher fallback result (web search also found no external citation of red-3's unrelated incidental negative p-values -0.157/-10.0 on NCT02365649)."
+}

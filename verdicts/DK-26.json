@@ -1,0 +1,43 @@
+{
+  "docket_id": "DK-26",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "outcome_table_exact_clone",
+  "nct_ids": [
+    "NCT01275664",
+    "NCT01358331",
+    "NCT01570348",
+    "NCT03800420"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-7",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:47Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01275664",
+    "https://clinicaltrials.gov/api/v2/studies/NCT01358331",
+    "https://clinicaltrials.gov/api/v2/studies/NCT01570348",
+    "https://clinicaltrials.gov/api/v2/studies/NCT03800420"
+  ],
+  "verbatim_evidence": [
+    "src/ct_verify/invariants/inv_dup.py (lines 41-64): outcome_table_fingerprint excludes only ('0', '0.0', '100', 'NA'), omits all measure/class/unit/group labels, and sets minimum row count to 6 without checking value diversity/entropy.",
+    "All four live studies hash identically to '4e2f9de681cb58d98e1dea6c' (n_rows=7) solely because their sorted non-zero measurement multiset is seven identical trivial rows: ['1|||', '1|||', '1|||', '1|||', '1|||', '1|||', '1|||'].",
+    "NCT01275664 (fetched 2026-12-23T03:02:34Z): leadSponsor='Gynecologic Oncology Group', orgStudyIdInfo.id='GOG-0272', conditions=['Nausea and Vomiting', 'Ovarian ...'], enrollmentInfo={'count': 4, 'type': 'ACTUAL'}, status='TERMINATED', whyStopped='Study terminated due to no patient population available', 5 outcomeMeasures (1 row '1' in om[0] Complete Control + 6 rows '1' in om[2] NCI CTCAE v4.0 adverse effects, single arm OG000).",
+    "NCT01358331 (fetched 2026-12-23T03:02:39Z): leadSponsor='Merck Sharp & Dohme LLC', orgStudyIdInfo.id='P06203', secondaryId='MK-8353-001', conditions=['Tumor, Solid'], enrollmentInfo={'count': 25, 'type': 'ACTUAL'}, status='TERMINATED', 2 outcomeMeasures (4 rows '1' in om[0] DLTs across OG004/OG005 + 3 rows '1' in om[1] ORR across OG002/OG003/OG004; all other cells '0').",
+    "NCT01570348 (fetched 2026-12-23T03:02:43Z): leadSponsor='Fred Hutchinson Cancer Center', orgStudyIdInfo.id='2551.00', conditions=['Crohn Disease'], enrollmentInfo={'count': 2, 'type': 'ACTUAL'}, status='TERMINATED', whyStopped='Annual accrual goal not met', 11 outcomeMeasures (7 separate outcomes each reporting value '1' in OG000; remaining 4 report '0').",
+    "NCT03800420 (fetched 2026-12-23T03:02:47Z): leadSponsor='Bridge Biotherapeutics, Inc.', orgStudyIdInfo.id='BBT401-UC-US02', conditions=['Ulcerative Colitis'], enrollmentInfo={'count': 16, 'type': 'ACTUAL'}, status='TERMINATED', whyStopped='to carry out the rest of the study with new CRO and modified protocol as a multi-regional study.', 9 outcomeMeasures (all 7 '1' rows come from om[4] 'Number and Severity of TEAEs', unit='Number of events', OG000; om[5] has 'NA' excluded).",
+    "Zero cross-references exist among NCT01275664, NCT01358331, NCT01570348, and NCT03800420 in their live JSON records."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Independently replayed ct_verify.invariants.inv_dup.outcome_table_fingerprint() on all 4 saved live API JSONs (tmp_inv-7/NCT01275664.json, NCT01358331.json, NCT01570348.json, NCT03800420.json): confirmed exact hash collision '4e2f9de681cb58d98e1dea6c' (n_rows=7) produced strictly by degenerate multiset ['1|||']*7 with zero spread/CI/analyses.",
+    "Attacked 'hidden shared protocol / unmerged duplicate' hypothesis via sponsor+collaborator, PI, location, condition, and NCT\\d{8} cross-reference intersection: caught one benign funder overlap (both NCT01275664 and NCT01570348 list collaborator 'National Cancer Institute (NCI)'), but refuted relatedness because NCT01275664 is GOG-0272 ovarian-cancer emesis (PI Steven Plaxe, N=4, references unrelated NCT00951496) while NCT01570348 is Fred Hutch 2551.00 Crohn disease HSCT (PI George Georges, N=2); zero location/PI/condition/ID overlap across all 6 pairs.",
+    "Verified completely distinct outcome schemas (5 vs 2 vs 11 vs 9 outcomeMeasures; Participants vs Number of events; single-arm vs multi-arm OG002-OG005). Attempt to overturn KILLED_ARTIFACT failed; Wave 1 parser blind spot confirmed."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Add test_outcome_fingerprint_rejects_trivial_all_ones_collision to tests/test_regressions.py using fixtures modeled on NCT01275664, NCT01358331, NCT01570348, and NCT03800420 (distinct titles, sponsors, units, classes, and arm layouts whose only non-zero measurements are seven '1|||' cells); assert outcome_table_fingerprint returns None (low entropy / all-unit counts) or produces distinct hashes once normalized outcome metadata and spread/CI/distinct-value entropy requirements are enforced.",
+  "summary": "False-positive Wave 1 hash collision (even more severe instance of the same inv_dup.outcome_table_fingerprint bug as DK-25). Four completely unrelated terminated studies across four different sponsors (Gynecologic Oncology Group, Merck Sharp & Dohme LLC, Fred Hutchinson Cancer Center, Bridge Biotherapeutics) and four unrelated diseases (ovarian cancer emesis, solid tumors, Crohn's disease, ulcerative colitis) collapse to the degenerate 7-row multiset ['1|||','1|||','1|||','1|||','1|||','1|||','1|||'] (SHA-256 prefix 4e2f9de681cb58d98e1dea6c) after stripping metadata and zeros/NAs."
+}

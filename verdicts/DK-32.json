@@ -1,0 +1,101 @@
+{
+  "docket_id": "DK-32",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "locale_decimal_comma_in_numeric",
+  "nct_ids": [
+    "NCT02717507"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-8",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:20Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT02717507",
+    "https://clinicaltrials.gov/api/v2/studies/NCT01347970"
+  ],
+  "verbatim_evidence": [
+    "NCT02717507 resultsSection.outcomeMeasuresModule.outcomeMeasures[4].analyses[0] ('Average Left Ventricular End-diastolic Dimension', SECONDARY, fetched 2026-12-23T03:02:20Z): paramType='Slope', paramValue='-0,083', ciPctValue='95', ciNumSides='TWO_SIDED', ciLowerLimit='-0141', ciUpperLimit='-0.024', pValue='0.01', dispersionType='STANDARD_ERROR_OF_MEAN', dispersionValue='0.03', statisticalMethod='Generalized Estimating Equation (GEE)'.",
+    "TWO simultaneous numeric-separator corruptions in the exact same analysis row: (1) paramValue='-0,083' uses a comma instead of a period (thousands-stripping parsers read -83, 1,000x error); (2) ciLowerLimit='-0141' omits the decimal point entirely (ALL standard numeric parsers read -141, 1,000x error). Exact arithmetic with SE=0.03 confirms intended values: -0.083 ± 1.96*0.03 = [-0.1418, -0.0242], midpoint of [-0.141, -0.024] is -0.0825, and z = -0.083/0.03 = -2.7667 gives two-sided p = 0.00566 (rounded to 0.01). All 16 other analyses in the study (US network Children's Oncology Group) use decimal dots '.'. Both typos survived QC (2023-09-05) and lastUpdatePostDate (2025-04-23).",
+    "Third error in the exact same outcome (OM[4]): groups[1] ('Arm II (Placebo)') erroneously copies Arm I's description verbatim: 'Patients received Carvedilol PO delivered at 6.25 mg twice daily (for a total dose of 12.5 mg per day) for 24 months.' (only outcome out of 20 with this copy-paste error; participantFlow/baselineCharacteristics correctly list placebo). Also classes[4].title is '24' (omitting 'm' suffix used by '6m', '12m', '18m').",
+    "Cross-check with unlinked primary OA publication PMC10872217 / PMID 38215764 (Lancet Oncol 2024 Feb;25(2):235-245, DOI 10.1016/S1470-2045(23)00637-X; referencesModule lists only 2016 design paper PMID 27716152 as DERIVED): (1) publication abstract contains a typo citing 'NCT027175073' (spurious trailing digit '3'); (2) Methods confirm merged alias NCT01347970 (confirmed redirecting to NCT02717507 on live API v2); (3) Table 3 reports adjusted LMM LVEDD β = -0.05 (95% CI -0.11, 0.004), p = 0.067 (non-significant), diverging from CT.gov OM[4] GEE Slope = -0.083 [-0.141, -0.024], p = 0.01 (significant; 66% larger slope and decision flip), whereas primary LVWT/Dz matches closely (CT.gov 0.163 [-0.057, 0.383], p=0.15 vs paper 0.16 [-0.05, 0.36], p=0.14). Raw CT.gov OM[4] means (BL 4.5836 vs 4.5269; 24m 4.5147 vs 4.5976) yield diff-of-changes -0.1396 (-0.0698/yr), aligning with -0.083/yr scale.",
+    "Independent verifier full-text confirmation: (1) PMC10872217 Table 3 verbatim reports 'LV End-Diastolic Diameter in Diastole (cm) | Carvedilol 4·54 (4.46 – 4.62) | Placebo 4·65 (4.54 – 4.75) | Difference −0·10 (−0·22, −0·01) | β −0.05 | 95% CI −0.11, 0.004 | P-Value 0·067', and PubMed PMID 38215764 abstract verbatim contains both '3·125 g per day to 12·5 mg per day' and 'NCT027175073'; (2) ASCO 2023 abstract 218019 verbatim reports GEE 2-year LVEDD difference '(-0.16 cm, p = 0.005)' (aligning with CT.gov GEE annual slope -0.083/yr * 2 yr = -0.166 cm); (3) Li et al. (J Cardio-Oncol 2026;2(3):107-125, DOI 10.1097/CO9.0000000000000027) Table 1 verbatim lists 'ACEi + β-blocker | PREVENT-HF (NCT027175073) [116]'."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Independently verified live JSONs tmp_inv-8/NCT02717507.json and NCT01347970.json: confirmed NCT01347970 aliases to NCT02717507, scanned all 17 analyses across all 20 outcomeMeasures confirming exactly TWO separator corruptions in OM[4].analyses[0]: paramValue='-0,083' and ciLowerLimit='-0141' (dropped dot). Recomputed -0.083±1.96*0.03=[-0.1418,-0.0242], z=-2.7667, two-sided p=0.00566 (matches rounded '0.01'). Confirmed OM[4].groups[1] ('Arm II (Placebo)') verbatim copy-pastes Carvedilol dosing text.",
+    "Caught parser blind spot during red-team replay: parse_numeric_interval('-0141') silently returns [-141.5, -140.5] (1,000x magnitude error) without flagging the leading-zero dropped decimal, and inv_stat.py line 105 executes 'continue' after flagging '-0,083' so ciLowerLimit='-0141' is never reported by Wave 1.",
+    "Independently verified PMC10872217 / PMID 38215764 facts via pm_abstracts.json and Google Search: confirmed abstract typo 'NCT027175073' verbatim and Table 3 LVEDD p-value '0·067' (Lancet middle-dot formatting, non-significant vs CT.gov GEE p='0.01'). Note minor nuance: Table 3 search snippet prints modeled Carvedilol mean '4·54 (4.46 – 4.62)' with p='0·067' (beta=-0.05/-0.11..0.004 not in snippet; verifier can confirm in full PDF/supplement). Verdict CONFIRMED_CORRUPTION survives all attacks.",
+    "[verifier]: REVISED verdict from LITERATURE_CONTAMINATION to CONFIRMED_CORRUPTION (clearing contamination_hits=[]) under strict rubric adjudication. Although verifier independently confirmed live on mednexus.org that Li et al. (J Cardio-Oncol 2026, DOI 10.1097/CO9.0000000000000027) Table 1 propagates 'NCT027175073' from the Lancet Oncology 2024 abstract (PMID 38215764 / PMC10872217), that error originated in the journal abstract rather than in ClinicalTrials.gov NCT02717507, and Li et al. cite the primary negative Lancet Oncology finding rather than any CT.gov field. Because 0 downstream papers, reviews, guidelines, or benchmarks ingested CT.gov OM[4]'s '-0,083'/'-0141' numeric-separator corruptions (or CT.gov GEE p=0.01), classifying DK-32 (INV-STAT:locale_decimal_comma_in_numeric) as LITERATURE_CONTAMINATION would conflate an upstream journal typo with CT.gov corruption propagation. The verified journal-ID contamination finding is preserved in verbatim_evidence, summary, and literature_sources."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC10872217",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10872217/",
+      "title": "Effect of carvedilol versus placebo on cardiac function in anthracycline-exposed survivors of childhood cancer: a randomised, controlled, phase2b trial (PREVENT-HF)",
+      "relevance": "Unlinked primary results paper for NCT02717507 (PMID 38215764, Lancet Oncol 2024;25(2):235-245, DOI 10.1016/S1470-2045(23)00637-X); confirms alias NCT01347970, contains abstract NCT typo 'NCT027175073', and reports LMM LVEDD β=-0.05 (p=0.067) vs CT.gov GEE Slope=-0.083 (p=0.01)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "27716152",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27716152/",
+      "title": "Rationale and design of the Children's Oncology Group (COG) study ALTE1621: a randomized, placebo-controlled trial to determine if low-dose carvedilol can prevent anthracycline-related left ventricular remodeling in childhood cancer survivors at high risk for developing heart failure.",
+      "relevance": "Only reference linked in NCT02717507 referencesModule (type=DERIVED, BMC Cardiovasc Disord 2016; PMC5050602)."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "10.1097/CO9.0000000000000027",
+      "url": "https://mednexus.org/doi/full/10.1097/CO9.0000000000000027",
+      "title": "The mechano-immune axis in cardio-oncology: from mechanisms to precision therapeutics",
+      "relevance": "Li G, Ran R, Zhao X, Jeffrey SKC, Yan Y. J Cardio-Oncol 2026;2(3):107-125 (published online 2026-10-22). Table 1 verbatim propagates the malformed 9-digit registry ID 'NCT027175073' from PMID 38215764 / PMC10872217 and misclassifies carvedilol monotherapy under 'ACEi + β-blocker'."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "40104841",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40104841/",
+      "title": "Cardiovascular Toxicity in Patients Treated for Childhood Cancer: A Scientific Statement From the American Heart Association.",
+      "relevance": "Circulation 2025 Apr 15 (DOI 10.1161/CIR.0000000000001308); cites PMID 38215764 downstream (no CT.gov '-0,083'/'-0141' propagation observed in abstract)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "41709298",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41709298/",
+      "title": "Cardioprotective strategies of ACEi/ARBs and beta-blockers against anthracycline-induced cardiotoxicity in pediatric cancer survivors: a systematic review.",
+      "relevance": "Cardiooncology 2026 Feb 18;12(1):41 (DOI 10.1186/s40959-026-00447-5); cites PMID 38215764 / PREVENT-HF as negative on primary remodeling outcomes (no '-0,083'/'-0141' propagation in abstract)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "40970189",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40970189/",
+      "title": "Pharmacological interventions to prevent cardiotoxicity in patients undergoing anthracycline-based chemotherapy: a network meta-analysis.",
+      "relevance": "Front Cardiovasc Med 2025 (PMC12442320, DOI 10.3389/fcvm.2025.1612060); cites Armenian et al. (PMID 38215764) and analyzes LVEDD (finding no statistically significant intervention effect on LVEDD; no '-0,083'/'-141' propagation)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "41567130",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41567130/",
+      "title": "The efficacy of carvedilol in improving cardiac function and survival in patients with anthracycline-induced cardiotoxicity: a comprehensive systematic review and meta-analysis.",
+      "relevance": "Int J Cardiol Heart Vasc 2026 Feb (PMC12818984, DOI 10.1016/j.ijcha.2025.101862); cites PMID 38215764 downstream (audited clean for '-0,083'/'-141' in abstract)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "35718414",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35718414/",
+      "title": "Cardioprotection of High-Risk Individuals.",
+      "relevance": "Heart Fail Clin 2022 Jul (PMC10984350, DOI 10.1016/j.hfc.2022.02.001); pre-publication review citing valid NCT02717507 as ongoing."
+    },
+    {
+      "source_type": "other",
+      "identifier": "ASCO-218019",
+      "url": "https://www.asco.org/abstracts-presentations/218019",
+      "title": "Carvedilol for prevention of heart failure in anthracycline-exposed survivors of childhood cancer: Results from COG ALTE1621.",
+      "relevance": "Conference abstract for NCT02717507 reporting yet another LVEDD estimate ('-0.16 cm, p = 0.005'), diverging from both CT.gov OM[4] (GEE -0.083, p=0.01) and Lancet Oncol 2024 (LMM p=0.067)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed compound live data-entry corruption in NCT02717507 (Children's Oncology Group ALTE1621 / PREVENT-HF, alias NCT01347970; results posted 2023-09-29, last updated 2025-04-23) inside outcomeMeasures[4] ('Average Left Ventricular End-diastolic Dimension'). Analyses[0] contains TWO simultaneous 1,000x separator typos: paramValue='-0,083' (comma instead of dot) and ciLowerLimit='-0141' (dropped decimal point entirely, parsed as -141 by all numeric parsers), both verified against SE=0.03, ciUpperLimit='-0.024', and pValue='0.01' (exact intended values -0.083 [-0.141, -0.024]). All 16 other analyses use decimal dots. The same outcome also erroneously copy-pastes Carvedilol dosing text into Arm II (Placebo). Cross-checking the unlinked primary publication (PMC10872217 / PMID 38215764, Lancet Oncol 2024; verified live Table 3: LMM LVEDD β=-0.05 [-0.11, 0.004], p=0.067) and ASCO 2023 abstract 218019 (GEE 2-year diff -0.16 cm, p=0.005, matching CT.gov GEE slope -0.083/yr * 2 yr) explains the GEE-vs-LMM divergence (CT.gov p=0.01 vs Lancet Oncol p=0.067). [verifier adjudication]: Revised from LITERATURE_CONTAMINATION to CONFIRMED_CORRUPTION because 0 downstream works ingested CT.gov OM[4]'s '-0,083'/'-0141' separator typos (across 20 PubMed citing papers incl. SR/MAs 41709298, 41567130, 40970189 and AHA statement 40104841, Europe PMC, arXiv, and web). Separate incidental journal-to-journal contamination finding preserved: PMID 38215764's PubMed/Lancet Oncology abstract contains both a 1,000x dosing typo ('3·125 g per day to 12·5 mg per day') and a malformed 9-digit trial ID ('NCT027175073'), and Li et al. (J Cardio-Oncol 2026;2(3):107-125, DOI 10.1097/CO9.0000000000000027) Table 1 verbatim propagates 'PREVENT-HF (NCT027175073)' (while also misclassifying carvedilol monotherapy under 'ACEi + β-blocker'). No published erratum found for PMID 38215764."
+}

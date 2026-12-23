@@ -1,0 +1,66 @@
+{
+  "docket_id": "DK-05",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "pvalue_out_of_domain",
+  "nct_ids": [
+    "NCT01620528"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:32Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01620528"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[30].title = \"Percent Change From Baseline to Month 2 in Mean Pain Score for DYS\" (type=\"SECONDARY\", paramType=\"LEAST_SQUARES_MEAN\", unitOfMeasure=\"percentage change\")",
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[30].analyses[0]: {\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"-30.79\", \"statisticalMethod\": \"mixed-effects model\", \"paramType\": \"LS Mean of Difference\", \"paramValue\": \"-30.79\", \"ciPctValue\": \"97.5\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"-37.77\", \"ciUpperLimit\": \"-23.82\", \"dispersionType\": \"STANDARD_ERROR_OF_MEAN\", \"dispersionValue\": \"3.107\"}",
+    "Second identical corruption in same study — outcomeMeasures[62].title = \"Change From Baseline to Month 2 in NRS Scores\", analyses[1]: {\"groupIds\": [\"OG000\", \"OG001\"], \"pValue\": \"-0.96\", \"paramType\": \"LS Mean of Difference\", \"paramValue\": \"-0.96\", \"ciPctValue\": \"97.5\", \"ciLowerLimit\": \"-1.27\", \"ciUpperLimit\": \"-0.65\", \"dispersionValue\": \"0.138\"} (also mis-codes groupIds: -1.87 - (-0.91) = -0.96 corresponds to OG002 vs OG000, not OG001 vs OG000)",
+    "Recomputed statistics: om[30].analyses[0] group means OG001 (-44.23) - OG000 (-13.44) = -30.79; t = -30.79 / 3.107 = -9.9099 (approx df = 348 + 232 - 2 = 578), two-sided p = 1.737e-21, 97.5% CI [-37.77, -23.81] vs reported [-37.77, -23.82]. om[62].analyses[1] t = -0.96 / 0.138 = -6.9565 (approx df = 348 + 221 - 2 = 567), two-sided p = 9.652e-12, 97.5% CI [-1.27, -0.65].",
+    "No pValueComment, statisticalComment, estimateComment, or moreInfoModule.limitationsAndCaveats present in NCT01620528 (resultsFirstPostDate=\"2018-09-18\", lastUpdatePostDate=\"2018-09-18\").",
+    "Linked RESULT paper PMID 28525302 (NEJM 2017; doi:10.1056/NEJMoa1700089) abstract reports 3-month primary dysmenorrhea and NMPP responder endpoints (Elaris EM-I N=872, all P<0.001) and sustained 6-month responses, not Month 2 percent-change LS mean differences; not OA in Europe PMC."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested benign explanations (percent-scaled p-value, negative log-p, locale decimal comma, censoring operator, statistical/pValue/estimate comment): NONE apply. Both OM[30].analyses[0] and OM[62].analyses[1] contain zero comments, no limitationsAndCaveats, and paste exact negative paramValue strings ('-30.79' and '-0.96') directly into pValue.",
+    "Exhaustively scanned all analyses across all outcomeMeasures in live NCT01620528.json: confirmed exactly 2 out-of-domain pValues — (OM[30], analyses[0], pValue='-30.79', paramValue='-30.79') and (OM[62], analyses[1], pValue='-0.96', paramValue='-0.96', groupIds=['OG000','OG001']).",
+    "Independently recomputed two-sided t-statistics and Bonferroni-adjusted 97.5% CIs (alpha=0.025 for 2 doses vs placebo) from reported LS means, SEs, and arm Ns (348, 232, 221): OM[30] t=-30.79/3.107=-9.9099 (df=578), p=1.7371e-21, halfwidth=t.ppf(0.9875,578)*3.107=6.98 matching [-37.77, -23.82] (halfwidth 6.98); OM[62] t=-0.96/0.138=-6.9565 (df=567), p=9.6522e-12, halfwidth=0.31 matching [-1.27, -0.65] (halfwidth 0.31), and verified OG002-OG000 = -1.87-(-0.91) = -0.96 (vs OG001-OG000 = -0.47), proving wrong groupIds on OM[62].analyses[1].",
+    "Confirmed '-30.79' does not appear in linked RESULT PMID 28525302 abstract (tmp_inv-2/pm_28525302.json): corruption resides in the live ClinicalTrials.gov registry submission (posted 2018-09-18, never updated)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "28525302",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28525302/",
+      "title": "Treatment of Endometriosis-Associated Pain with Elagolix, an Oral GnRH Antagonist.",
+      "relevance": "Linked RESULT publication for NCT01620528 (Elaris EM-I, N=872); confirms primary Month 3/6 efficacy endpoints (P<0.001) and does not report pValue=-30.79."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT01620528",
+      "url": "https://clinicaltrials.gov/study/NCT01620528",
+      "title": "A Clinical Study to Evaluate the Safety and Efficacy of Elagolix in Subjects With Moderate to Severe Endometriosis-Associated Pain",
+      "relevance": "Live ClinicalTrials.gov record containing two impossible negative pValue entries (-30.79 and -0.96) copied from paramValue."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC8210385",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8210385/",
+      "title": "Reductions in endometriosis-associated pain among women treated with elagolix are consistent across a range of baseline characteristics reflective of real-world patients.",
+      "relevance": "Downstream OA pooled analysis of NCT01620528 (PMID 34134684) checked by lit-1: does not contain '-30.79' or the corrupted pValue='-0.96' ('0.96' appears solely as a CI bound '-0.96')."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC7438813",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7438813/",
+      "title": "Effect of Elagolix Exposure on Clinical Efficacy End Points in Phase III Trials in Women With Endometriosis-Associated Pain: An Application of Markov Model.",
+      "relevance": "Downstream OA exposure-response analysis citing NCT01620528 (PMID 32621325) checked by lit-1: does not contain '-30.79' or corrupted pValue='-0.96'."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed ClinicalTrials.gov data-entry corruption in AbbVie Phase 3 trial NCT01620528 (Elaris EM-I, N=872, results posted 2018-09-18). In secondary outcomeMeasures[30].analyses[0], the LS mean difference (-30.79) was pasted into pValue ('-30.79'; true two-sided p≈1.74e-21 from t=-9.91, SE=3.107). A full scan uncovered a second identical copy-paste corruption in outcomeMeasures[62].analyses[1] (pValue='-0.96' copied from paramValue='-0.96', true p≈9.65e-12), which also mis-labels groupIds as [OG000, OG001] instead of [OG000, OG002]. No comments or protocol notes explain either value. lit-1 audit (PubMed, 16 Europe PMC OA hits, arXiv, and web searches, plus full-text checks of PMC8210385 and PMC7438813) found no prior-art erratum/audit and no downstream contamination reproducing pValue='-30.79' or '-0.96'."
+}

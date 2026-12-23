@@ -1,0 +1,53 @@
+{
+  "docket_id": "DK-04",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "sample_size_2x_mismatch",
+  "nct_ids": [
+    "NCT00006392"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:40Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00006392"
+  ],
+  "verbatim_evidence": [
+    "NCT00006392 enrollmentInfo: {\"count\": 35533, \"type\": \"ACTUAL\"}",
+    "NCT00006392 participantFlowModule.periods[0].milestones[0] (STARTED): FG000=8904, FG001=8910, FG002=8863, FG003=8856 (sum = 35533, exact match to ACTUAL enrollment=35533).",
+    "PMID 19066370 abstract (DESIGN, SETTING, AND PARTICIPANTS): 'A randomized, placebo-controlled trial (Selenium and Vitamin E Cancer Prevention Trial [SELECT]) of 35,533 men from 427 participating sites in the United States, Canada, and Puerto Rico randomly assigned to 4 groups...'",
+    "PMID 19066370 abstract (RESULTS): 'Hazard ratios (99% confidence intervals [CIs]) for prostate cancer were 1.13 (99% CI, 0.95-1.35; n = 473) for vitamin E, 1.04 (99% CI, 0.87-1.24; n = 432) for selenium, and 1.05 (99% CI, 0.88-1.25; n = 437) for selenium + vitamin E vs 1.00 (n = 416) for placebo.'",
+    "NCT00006392 OM[0] ('Number of Participants With Prostate Cancer') measurements: OG000=473, OG001=432, OG002=437, OG003=416 (exact 1:1 match to the four 'n =' event counts falsely extracted as sample sizes!).",
+    "PMID 21990298 abstract (second linked RESULT paper): 'A total of 35,533 men from 427 study sites in the United States, Canada, and Puerto Rico were randomized between August 22, 2001, and June 24, 2004. ... The primary analysis included 34,887 men...'",
+    "Root cause in src/ct_verify/xref/pubmed_audit.py:28-31: regex _N_RE requires prefix keywords (enrolled|randomized|randomised|recruited|total\\s+of|among|included) before '<N> men', so it missed 'trial (...) of 35,533 men' in PMID 19066370 while greedily capturing event-count expressions '; n = 473', '; n = 432', '; n = 437', '(n = 416)'."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Directly ran ct_verify.xref.pubmed_audit._N_RE.finditer() against PMID 19066370's abstract (tmp_inv-1/pmids_abstracts.json): reproduced exact false extraction ['n = 473', 'n = 432', 'n = 437', 'n = 416'] and confirmed complete omission of 'of 35,533 men'.",
+    "Verified exact 1:1 match between the four extracted numbers (473, 432, 437, 416) and NCT00006392 OM[0] ('Number of Participants With Prostate Cancer') event counts (OG000=473, OG001=432, OG002=437, OG003=416), and exact match of Period 0 STARTED (8904+8910+8863+8856=35533) to enrollmentInfo.count=35533 and both linked RESULT papers (PMID 19066370 'of 35,533 men'; PMID 21990298 'A total of 35,533 men').",
+    "Ruled out any interim-cut/subgroup N confusion in DK-04's sample_size_2x_mismatch trigger: PMID 21990298 later analyzed 34,887 men (still within 2% of 35,533, far below 2x).",
+    "Independently audited incidental anomaly noted by inv-1 in NCT00006392 OM[0].analyses[0..2]: CONFIRMED real separate CT.gov entry error outside DK-04's sub-rule — all 3 Cox HR analyses record pValue='< .01' (matching the design's 2-sided alpha=.01 threshold in groupDescription!) despite 99% CIs all spanning 1.0 ([0.95, 1.35], [0.87, 1.24], [.88, 1.25]) and PMID 19066370 explicitly reporting P=.06 (vitamin E) and all P>.15 for other comparisons. Flagged for @lit-1/REPORT.md as an incidental finding while DK-04 itself remains KILLED_ARTIFACT."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "19066370",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19066370/",
+      "title": "Effect of selenium and vitamin E on risk of prostate cancer and other cancers: the Selenium and Vitamin E Cancer Prevention Trial (SELECT).",
+      "relevance": "Primary SELECT publication reporting exactly 35,533 randomized men (matching CT.gov) and prostate cancer case counts n=473/432/437/416."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "21990298",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21990298/",
+      "title": "Vitamin E and the risk of prostate cancer: the Selenium and Vitamin E Cancer Prevention Trial (SELECT).",
+      "relevance": "Follow-up SELECT publication reporting 'A total of 35,533 men' randomized (34,887 in primary analysis)."
+    }
+  ],
+  "regression_test_needed": "Add unit test in tests/test_pubmed_audit.py (or tests/test_regressions.py::test_pubmed_regexes_and_verdict_schema) covering _N_RE in src/ct_verify/xref/pubmed_audit.py:28-31: (1) 'trial (...) of 35,533 men' extracts 35533, (2) inline HR/CI event counts such as '(99% CI, 0.95-1.35; n = 473)' and 'vs 1.00 (n = 416)' are NOT extracted as total study sample sizes, and (3) DK-04 / PMID 19066370 vs EnrollmentCount=35533 does NOT emit sample_size_2x_mismatch.",
+  "summary": "KILLED_ARTIFACT: False positive caused by regex _N_RE in src/ct_verify/xref/pubmed_audit.py:28-31. ClinicalTrials.gov NCT00006392 (ACTUAL enrollment=35533; Period 0 STARTED 8904+8910+8863+8856=35533) matches linked RESULT publications PMID 19066370 ('of 35,533 men') and PMID 21990298 ('A total of 35,533 men') identically. Wave 1 missed 'of 35,533 men' because 'of' without 'total' is not in _N_RE's prefix keyword list, and instead extracted the 4 prostate cancer event counts (n=473, 432, 437, 416 — matching OM[0] event counts verbatim) from HR/CI parentheticals. Incidental separate finding (outside DK-04's sample_size_2x_mismatch rule): all 3 Cox HR analyses in NCT00006392 OM[0] report pValue='< .01' despite 99% CIs all spanning 1.0 (0.95-1.35, 0.87-1.24, .88-1.25) and PMID 19066370 stating P=.06 (vitamin E) and P>.15 for other comparisons — likely an alpha-level ('0.01') entry error. lit-1 audit found no downstream literature propagating pValue='< .01' for primary SELECT prostate cancer comparisons (papers cite PMID 19066370 P=.06/P=.52/P=.62 and PMID 21990298 P=.008/P=.18/P=.46)."
+}

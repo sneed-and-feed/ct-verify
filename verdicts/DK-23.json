@@ -1,0 +1,59 @@
+{
+  "docket_id": "DK-23",
+  "invariant_id": "INV-TEMP",
+  "sub_rule": "recruiting_with_posted_results",
+  "nct_ids": [
+    "NCT03096418"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-6",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:36Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT03096418"
+  ],
+  "verbatim_evidence": [
+    "protocolSection.descriptionModule.detailedDescription: \"Initial Actual Primary and Study Completion Date registered as 8/16/2022 with 24 participants enrolled.\\n\\nPer a Protocol Amendment dated 5/7/24, this study will re-open to enroll up to 50 participants. NCI funding and data sharing information added.\"",
+    "protocolSection.statusModule: \"statusVerifiedDate\": \"2026-06\", \"overallStatus\": \"RECRUITING\", \"startDateStruct\": {\"date\": \"2017-03-13\", \"type\": \"ACTUAL\"}, \"primaryCompletionDateStruct\": {\"date\": \"2027-06\", \"type\": \"ESTIMATED\"}, \"completionDateStruct\": {\"date\": \"2027-06\", \"type\": \"ESTIMATED\"}, \"resultsFirstSubmitDate\": \"2023-08-16\", \"resultsFirstPostDateStruct\": {\"date\": \"2023-10-13\", \"type\": \"ACTUAL\"}, \"lastUpdateSubmitDate\": \"2026-06-15\", \"lastUpdatePostDateStruct\": {\"date\": \"2026-06-16\", \"type\": \"ACTUAL\"}",
+    "protocolSection.designModule.enrollmentInfo: {\"count\": 50, \"type\": \"ESTIMATED\"}",
+    "protocolSection.identificationModule.secondaryIdInfos: {\"id\": \"1R01CA284747-01A1\", \"type\": \"NIH\", \"link\": \"https://reporter.nih.gov/quickSearch/1R01CA284747-01A1\"}, {\"id\": \"Protocol Version 10/10/2025\", \"type\": \"OTHER\", \"domain\": \"UW Madison\"}",
+    "resultsSection.participantFlowModule.periods[0].milestones: STARTED=24, COMPLETED=24, NOT COMPLETED=0; baselineCharacteristicsModule.denoms BG000=24",
+    "protocolSection.referencesModule.references[0]: {\"pmid\": \"34516829\", \"type\": \"RESULT\", \"citation\": \"Scribano CM, Wan J, Esbona K, ... Weaver BA. Chromosomal instability sensitizes patient breast tumors to multipolar divisions induced by paclitaxel. Sci Transl Med. 2021 Sep 8;13(610):eabd4811. doi: 10.1126/scitranslmed.abd4811.\"}"
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Full live statusModule, designModule, descriptionModule, secondaryIdInfos, participantFlowModule, baselineCharacteristicsModule, and referencesModule audit on NCT03096418 JSON: detailedDescription explicitly documents initial completion 2022-08-16 with N=24 (matching Flow STARTED=24/COMPLETED=24 and baseline N=24) and May 7, 2024 protocol amendment reopening accrual up to N=50.",
+    "Independent external verification of NIH grant 1R01CA284747-01A1 via Google Search on NIH RePORTER: confirmed active FY2024 NCI R01 ($529,300, University of Wisconsin-Madison, PIs Beth A. Weaver & Mark E. Burkard, 'Mechanisms of paclitaxel sensitivity and resistance').",
+    "Stale-status falsification check: confirmed record is actively maintained (statusVerifiedDate='2026-06', lastUpdateSubmitDate='2026-06-15', lastUpdatePostDate='2026-06-16', secondaryId 'Protocol Version 10/10/2025'), enrollmentInfo='50 ESTIMATED' (not stale ACTUAL), primaryCompletionDate/completionDate='2027-06 ESTIMATED' — ruling out forgotten status update.",
+    "Publication timeline check: linked RESULT PMID 34516829 (Sci Transl Med 2021-09-08) predated even initial completion (2022-08-16) and oct-2023 results posting, confirming it represents the initial mechanistic breast-tumor paclitaxel phase, and CT.gov intentionally retains posted results across protocol reopenings."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "34516829",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34516829/",
+      "title": "Chromosomal instability sensitizes patient breast tumors to multipolar divisions induced by paclitaxel.",
+      "relevance": "Linked RESULT publication (Sci Transl Med 2021;13(610):eabd4811, PMC8612166) reporting initial cohort mechanistic paclitaxel findings prior to the May 7, 2024 protocol amendment reopening accrual."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC8612166",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8612166/",
+      "title": "Chromosomal instability sensitizes patient breast tumors to multipolar divisions induced by paclitaxel.",
+      "relevance": "Open-access PMC full text confirming NCT03096418 enrollment of patients with newly diagnosed primary breast cancer treated with weekly 80 mg/m2 paclitaxel during the initial phase."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC13588816",
+      "url": "https://europepmc.org/articles/PMC13588816",
+      "title": "Chromosomal instability in cancer: sources, consequences and new therapeutic opportunities.",
+      "relevance": "2026 Signal Transduct Target Ther review (PMID 42760281) listing NCT03096418 in a Phase IV paclitaxel clinical-trial table; consistent with the active May 2024 reopened trial."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Triggered INV-TEMP:recruiting_with_posted_results legitimately because overallStatus='RECRUITING' and hasResults=true (resultsFirstPostDate='2023-10-13'), but fully explained by a documented protocol reopening. Verbatim detailedDescription states the initial phase completed on 2022-08-16 with 24 participants (matching participantFlow STARTED=24/COMPLETED=24, baseline N=24, and linked RESULT paper PMID 34516829 / PMC8612166), results were duly posted in Oct 2023, and per a May 7, 2024 protocol amendment with new NIH R01 funding (1R01CA284747-01A1), the trial reopened to enroll up to 50 participants (ESTIMATED completion 2027-06, status verified 2026-06). ClinicalTrials.gov preserves prior posted results across protocol reopenings. Lit-3 audit: 0 arXiv hits (API + site:arxiv.org), 0 FDA/Cochrane/GitHub/HF hits; 3 Europe PMC OA hits (incl. PMC13588816 citing NCT03096418 in a paclitaxel Phase IV table). Aggregator sites (allclinicaltrials.com, trialscreen.org) accurately mirror RECRUITING following the documented May 2024 protocol reopening."
+}

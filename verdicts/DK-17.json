@@ -1,0 +1,77 @@
+{
+  "docket_id": "DK-17",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "ci_excludes_null_but_nonsig_p",
+  "nct_ids": [
+    "NCT01683331"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-5",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:11Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01683331",
+    "https://clinicaltrials.gov/api/v2/studies/NCT03507829"
+  ],
+  "verbatim_evidence": [
+    "outcomeMeasures[0] (PRIMARY, 12 months) raw counts: denoms OG000=18, OG001=18; classes measurements OG000=\"3\", OG001=\"1\".",
+    "outcomeMeasures[0].analyses[0]: {\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"0.87\", \"statisticalMethod\": \"Chi-squared\", \"paramType\": \"Odds Ratio (OR)\", \"paramValue\": \"1.03\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"1.01\", \"ciUpperLimit\": \"1.06\"}",
+    "outcomeMeasures[1] (SECONDARY, 24 months) raw counts: denoms OG000=18, OG001=18; classes measurements OG000=\"1\", OG001=\"0\".",
+    "outcomeMeasures[1].analyses[0]: {\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"0.92\", \"statisticalMethod\": \"Chi-squared\", \"paramType\": \"Odds Ratio (OR)\", \"paramValue\": \"1.3\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"1.2\", \"ciUpperLimit\": \"2.8\"}",
+    "moreInfoModule.limitationsAndCaveats.description: \"The original trial design was to include 250 participants. Data from the Austrian site has not been provided to the PI, thus limiting the analysis to a much smaller population.\"",
+    "Sister trial NCT03507829 (Medical University of Vienna, ITP-NODAT, enrollment=263, hasResults=false) links PMID 34330770 abstract: \"In the intention-to-treat population, PTDM rates at 12 months were 12.2% and 14.7% in treatment versus control groups, respectively (odds ratio [OR], 0.82; 95% confidence interval [95% CI], 0.39 to 1.76) and 13.4% versus 17.4%, respectively, at 24 months (OR, 0.71; 95% CI, 0.34 to 1.49).\""
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Protocol/comment/design audit on live NCT01683331 JSON: confirmed PARALLEL, SUPERIORITY, TWO_SIDED, 95% CI, statisticalMethod='Chi-squared', refs=null, and zero pValueComment/estimateComment/statisticalComment/nonInferiorityComment — rules out multiplicity adjustment, one-sided alpha, non-inferiority margin, crossover, and log-scale labeling.",
+    "Rounding sensitivity recomputation on OM[0] (OR=1.03, 95% CI [1.01, 1.06], p=0.87): exact log-SE=0.012326 gives z(est=1.03)=2.3980 (p=0.0165), z(geom_mid=1.0347)=2.7672 (p=0.0057), and linear z=2.3520 (p=0.0187). Even at widest rounding bounds [1.005, 1.065] with lowest rounded estimate OR=1.025 (correcting inv-5's 1.034-only check), z=1.6692 (p=0.0951); geom midpoint 1.0346 gives p=0.0215 — none reconcile with p=0.87.",
+    "Sample-size impossibility proof against adjusted/regression/covariate OR hypotheses: any binary 2-arm log-OR with SE=0.012326 requires Var(log OR) >= 16/N => N >= 105,311 participants (or >= 26,328 total events), mathematically impossible for analyzed n=36 (4 events) or even enrolled n=251.",
+    "Raw 2x2 table recomputation for OM[0] [[3,15],[1,17]]: sample OR=3.4000, Wald 95% CI [0.3187, 36.2723], conditional MLE OR=3.2927 [0.2351, 188.7856], Fisher 2-sided p=0.6026, Pearson Chi2 p=0.2888, Yates Chi2 p=0.5959 — none match reported OR=1.03 [1.01, 1.06], p=0.87.",
+    "Copy-paste & sibling-outcome check: confirmed each of '1.03','1.01','1.06','0.87','1.3','1.2','2.8','0.92' occurs exactly once in resultsSection (not pasted from baseline/AE). Sibling OM[1] (24m, 1/18 vs 0/18) fails identically: OR=1.3, 95% CI [1.2, 2.8] (1.3 far below geom mean 1.8330 and arith mean 2.0000), p=0.92 (Fisher p=1.0000, Pearson Chi2 p=0.3105, Yates p=1.0000).",
+    "Cross-checked sister registration NCT03507829 & PMID 34330770 abstract verbatim (tmp_inv-5/pmid_34330770.json): ITT 12m OR=0.82 [0.39, 1.76], 24m OR=0.71 [0.34, 1.49], PP OR=0.40 [0.16, 1.01] and 0.54 [0.24, 1.20]; adjusted PP 24m OR=0.35 [0.14, 0.87]. None match NCT01683331's corrupted primary OR triplet.",
+    "[verifier]: Independently re-fetched live NCT01683331 JSON and confirmed SciPy math: p(est=1.03)=0.0165, widest-rounding p(OR=1.025, [1.005,1.065])=0.0951, raw [[3,15],[1,17]] Fisher p=0.6026; tightened summary to match exact worst-case rounding bound."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "34330770",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34330770/",
+      "title": "Early Postoperative Basal Insulin Therapy versus Standard of Care for the Prevention of Diabetes Mellitus after Kidney Transplantation: A Multicenter Randomized Trial.",
+      "relevance": "Primary ITP-NODAT publication linked to sister Austrian registration NCT03507829 (n=263); reports 12-month OR 0.82 (95% CI 0.39-1.76) and 24-month OR 0.71 (95% CI 0.34-1.49), neither matching NCT01683331's corrupted ORs."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "37600749",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37600749/",
+      "title": "Influence of Early Postoperative Basal Insulin Treatment and Post-Transplant Diabetes Mellitus Risk on Health-Related Quality of Life in Kidney Transplant Recipients-An Analysis of Data From a Randomized Controlled Trial.",
+      "relevance": "Secondary HRQOL analysis of ITP-NODAT (n=148) indexed on PubMed referencing NCT01683331; does not report the corrupted 12-month OR/CI/p triplet."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT03507829",
+      "url": "https://clinicaltrials.gov/study/NCT03507829",
+      "title": "Insulin Therapy for the Prevention of New Onset Diabetes After Transplantation Prospective Study in Non-Diabetic De Novo Kidney Transplant Recipients (ITP-NODAT)",
+      "relevance": "Sister Medical University of Vienna registration for ITP-NODAT (enrollment=263, hasResults=false) explaining why NCT01683331 analyzed only 36 participants (US site)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC7189729",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7189729/",
+      "title": "Temporal trends of incident diabetes mellitus and subsequent outcomes in patients receiving kidney transplantation: a national cohort study in Taiwan.",
+      "relevance": "Only post-results (2020-04-28) Europe PMC OA hit citing NCT01683331 (PMID 32368254, Diabetol Metab Syndr); cites NCT01683331 solely as an ongoing trial ('early management of hyperglycemia with basal insulin (NCT01683331)') — zero corrupted OR/CI/p numbers ingested."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC5829348",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5829348/",
+      "title": "Management Strategies for Posttransplant Diabetes Mellitus after Heart Transplantation: A Review.",
+      "relevance": "Pre-results (2018) Europe PMC OA review citing NCT01683331 as nearing completion (predates 2019-03-20 CT.gov results posting; cannot contain the corrupted OR)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live corruption in both posted outcome analyses of NCT01683331 (ITP-NODAT US site, n=36 analyzed out of 251 enrolled because Austrian site data were not provided to the PI per limitationsAndCaveats). For the primary 12-month binary outcome (3/18 vs 1/18), the registry reports two-sided 95% CI [1.01, 1.06] for Odds Ratio (OR)=1.03 alongside Chi-squared pValue=0.87. Internally, [1.01, 1.06] implies log-scale SE=0.012326, z=2.3980, two-sided p=0.0165 (and even at widest rounding [1.005, 1.065] with lowest rounded OR=1.025, z=1.6692, p=0.0951 — or p=0.0215 at geometric midpoint 1.0346 — still irreconcilable with p=0.87; moreover log-SE=0.012326 requires N >= 105,311 participants, mathematically impossible for n=36 analyzed); externally, recomputing the raw 2x2 table [[3,15],[1,17]] yields exact OR=3.4000, Wald 95% CI [0.3187, 36.2723], Fisher exact p=0.6026, Pearson Chi-squared p=0.2888, and Yates-corrected Chi-squared p=0.5959. Secondary outcome outcomeMeasures[1] (24 months, 1/18 vs 0/18) exhibits the exact same failure mode: reported OR=1.3, 95% CI [1.2, 2.8] (geometric mean 1.833, excludes null=1), yet pValue=0.92 (exact Fisher p=1.0000, Pearson Chi-squared p=0.3105, OR undefined due to zero cell). No pValueComment or estimateComment is present. Neither matches the published full ITP-NODAT trial (PMID 34330770 / NCT03507829: 12-month ITT OR=0.82 [0.39, 1.76], 24-month OR=0.71 [0.34, 1.49]). Lit-3 audit: no prior errata or audit paper documents NCT01683331's corrupted OR=1.03 [1.01, 1.06] p=0.87 (or OM[1] OR=1.3 [1.2, 2.8] p=0.92). Checked PubMed (0 exact NCT hits; primary sister-trial paper PMID 34330770 has 33 EPMC citations incl. 2025 NMA PMID 40995094, 2025 consensus PMID 39839808, 2024 consensus PMID 38171510, 2026 ADA Standards PMID 41358900 — 0 abstract matches for 1.03/1.06/0.87/NCT01683331), Europe PMC OA (4 hits: 3 predating 2019-03-20 results posting; sole post-posting hit PMC7189729 [2020] mentions NCT01683331 only as an ongoing trial), arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). Verdict remains CONFIRMED_CORRUPTION."
+}

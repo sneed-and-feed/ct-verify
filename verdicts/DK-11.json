@@ -1,0 +1,60 @@
+{
+  "docket_id": "DK-11",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "binary_2x2_pvalue_mismatch",
+  "nct_ids": [
+    "NCT03652688"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:26Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT03652688"
+  ],
+  "verbatim_evidence": [
+    "NCT03652688 resultsSection.outcomeMeasuresModule.outcomeMeasures[3]: type='SECONDARY', title='Legally Intoxicated', description='Percent who were legally intoxicated (BAC.08% or higher)', populationDescription='Legal intoxication was determined by the use of a breath test. The discrepancy between the overall number of participants included at follow-up was lower due to equipment (breathalyzer) data was unable to be linked to a specific person either due to equipment malfunction or human error.', denoms=[{\"units\": \"Participants\", \"counts\": [{\"groupId\": \"OG000\", \"value\": \"390\"}, {\"groupId\": \"OG001\", \"value\": \"429\"}]}], classes=[{\"categories\": [{\"measurements\": [{\"groupId\": \"OG000\", \"value\": \"151\"}, {\"groupId\": \"OG001\", \"value\": \"189\"}]}]}], analyses[0]={\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \".035\", \"statisticalMethod\": \"Chi-squared, Corrected\", \"paramType\": \"Chi-Square\", \"paramValue\": \"4.436\", \"ciNumSides\": \"TWO_SIDED\"}",
+    "Exact Python/SciPy recomputation for 2x2 table [[151, 239], [189, 240]] (OG000 151/390=38.72% vs OG001 189/429=44.06%): Yates-corrected chi2=2.1826 (two-sided p=0.1396, one-sided p=0.0698); uncorrected Pearson chi2=2.3974 (two-sided p=0.1215, one-sided p=0.0608); Fisher exact two-sided p=0.1360 (one-sided less p=0.0697, greater p=0.9474); G-test stat=2.1850 (p=0.1394). Reported Chi-Square=4.436 corresponds to chi2.sf(4.436, 1)=0.03519 ('.035'), confirming a decision-flipping internal mismatch (alpha=0.05) with no pValueComment, statisticalComment, estimateComment, or groupDescription.",
+    "Internal calibration proves the sponsor used standard unadjusted Yates-corrected 2x2 chi-squared on sibling outcomes in NCT03652688: OM[2] [[16,29],[11,23]] reported p='0.954' (computed Yates chi2=0.003, p=0.9541); OM[4] [[141,252],[132,303]] reported Chi-Square='2.615', p='.106' (computed Yates chi2=2.615, p=0.1058); OM[5] [[345,48],[342,93]] reported Chi-Square='11.636', p='<0.001' (computed Yates chi2=11.636, p=0.0006).",
+    "Secondary finding in NCT03652688: OM[1] ('Protective Action Reported for Physical Aggression Incident', [[9,36],[3,31]]) also mismatches its reported Chi-squared, Corrected p='.08' (computed Yates chi2=1.111, p=0.2920; Pearson chi2=1.878, p=0.1706; Fisher p=0.2160).",
+    "Full text of linked RESULT paper PMC6739647 (PMID 31495379, J Stud Alcohol Drugs 2019;80(4):423-430, doi:10.15288/jsad.2019.80.423) does NOT report the dichotomized 'Legally Intoxicated' 2x2 table or Chi-Square=4.436 / p=.035; Table 2/Table 5 instead report continuous exit BAC (M=0.07, SD=0.06 vs M=0.07, SD=0.05) in a covariate-adjusted multilevel linear model (b=-0.01, SE=0.01, t=-2.03*, p<.05).",
+    "Literature & contamination audit (lit-2): 0 PubMed/Europe PMC OA/arXiv hits for NCT03652688; fetched all 8/8 Europe PMC citations of linked PMID 31495379 (PMIDs 42663872, 41209539, 38913732, 38591227, 37540918, 35660334, 36405630, 33830897) and verified abstracts contain no propagation of Chi-Square=4.436 or p=.035; web/GitHub/HuggingFace searches returned 0 hits. No prior erratum or audit found."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked cluster-randomized / multilevel design adjustment (PIRE group-based nightclub trial; FG000=173 groups, FG001=179 groups): clustering inflates variance and REDUCES chi-square by DEFF>1, so it cannot raise Yates chi2=2.1826 to reported Chi-Square=4.436; OM[3] explicitly states statisticalMethod='Chi-squared, Corrected' with zero comments/adjustments; outcome=attack FAILED.",
+    "Tested all alternative 2x2 tests on [[151, 239], [189, 240]]: Yates chi2=2.1826 (two-sided p=0.13958, one-sided p=0.06979), uncorrected Pearson chi2=2.3974 (two-sided p=0.12153, one-sided p=0.06077), Fisher exact two-sided p=0.13597 (one-sided less=0.06973, greater=0.94738), G-test uncorrected=2.4002 (p=0.12132) / Yates=2.1850 (p=0.13936), Linear-by-Linear=2.3945 (p=0.12176). Reported Chi-Square=4.436 gives chi2.sf(4.436, 1)=0.03519 ('.035'); outcome=attack FAILED.",
+    "Tested denominator-swap / wrong-N / typo hypotheses: FG000/FG001 started (459/500) yields Yates=2.3037 (p=0.12907); swapped denoms (151/429 vs 189/390) yields Yates=14.2601 (p=0.00016); scaling to total enrollment 959 yields Yates=2.4510 (p=0.11745). Note digit transposition hypothesis 189->198 ([[151, 239], [198, 231]]) gives Yates=4.3199 (p=0.03767), or 151->143 gives Yates=4.3260 — plausible transcription error, still an active corruption on CT.gov; outcome=attack FAILED.",
+    "Verified internal calibration against sibling binary outcomes in NCT03652688: OM[2] (0.954 vs Yates 0.95406), OM[4] (Chi-Square=2.615, p=.106 vs Yates 2.6152, p=0.10584), OM[5] (Chi-Square=11.636, p=<0.001 vs Yates 11.6358, p=0.00065) prove standard unadjusted Yates chi-squared. Red-team caveat on secondary OM[1] note: OM[1] [[9,36],[3,31]] gives one-sided Pearson p=0.08529 (close to '.08'), unlike OM[3] where paramValue='4.436' excludes one-sided Pearson; outcome=attack FAILED on OM[3].",
+    "Confirmed live CT.gov API v2 status (2026-12-23, lastUpdatePostDate=2025-01-14) and verified PMC6739647 web snippet reports continuous exit BAC regression rather than dichotomized 2x2 table; outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC6739647",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6739647/",
+      "title": "Prevention of Alcohol and Other Drug Overuse Among Nightclub Patrons: A Randomized Trial of a Group-Based Mobile Intervention at Nightclubs.",
+      "relevance": "Full text of linked RESULT paper (PMID 31495379); omits the dichotomized 'Legally Intoxicated' 2x2 test and reports adjusted continuous BAC regression (b=-0.01, t=-2.03, p<.05)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "41209539",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41209539/",
+      "title": "A systematic review of literature on substance use in nightlife settings utilizing in situ data collection.",
+      "relevance": "2025 systematic review (doi:10.1016/j.dadr.2025.100387) citing PMID 31495379; no mention of dichotomized 'Legally Intoxicated' 4.436/p=.035 in abstract."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "38913732",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38913732/",
+      "title": "Health-promotion interventions targeting multiple behaviors: A meta-analytic review of general and behavior-specific processes of change.",
+      "relevance": "2024 Psychological Bulletin meta-analytic review (doi:10.1037/bul0000427) citing PMID 31495379; no mention of NCT03652688 OM[3] 4.436/p=.035 in abstract."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed severe internal statistical corruption with decision flip (p=0.1396 -> p=.035) on live NCT03652688. Outcome measure [3] ('Legally Intoxicated') reports 2x2 counts 151/390 (38.72%) vs 189/429 (44.06%) alongside 'Chi-squared, Corrected', Chi-Square=4.436, p=.035, with no adjustment comments. Exact recomputation yields Yates chi2=2.1826 (p=0.1396), Pearson chi2=2.3974 (p=0.1215), Fisher exact p=0.1360, and one-sided tests >= 0.0608. Crucially, three sibling binary outcomes on the exact same trial (OM[2], OM[4], OM[5]) match scipy's unadjusted Yates-corrected chi-squared to three decimal places (p=0.954, chi2=2.615/p=.106, chi2=11.636/p=<0.001), proving the sponsor entered a mismatched statistic/p-value (chi2.sf(4.436,1)=0.03519) or wrong table counts; OM[1] also shows an unflagged mismatch (p=.08 vs Yates p=0.2920). Linked OA paper PMC6739647 does not report the dichotomized 2x2 test."
+}

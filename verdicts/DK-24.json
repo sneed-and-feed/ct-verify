@@ -1,0 +1,60 @@
+{
+  "docket_id": "DK-24",
+  "invariant_id": "INV-BASE",
+  "sub_rule": "percentage_out_of_domain",
+  "nct_ids": [
+    "NCT00749203"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-6",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:36Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00749203"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.baselineCharacteristicsModule.groups: BG000='Ketamine Then Midazolam' (N=22), BG001='Midazolam the Ketamine' (N=19), BG002='Total' (N=41)",
+    "resultsSection.baselineCharacteristicsModule.measures[4]: {\"title\": \"Percentage Unemployed\", \"paramType\": \"NUMBER\", \"unitOfMeasure\": \"percentage of participants\", \"classes\": [{\"categories\": [{\"measurements\": [{\"groupId\": \"BG000\", \"value\": \"50\"}, {\"groupId\": \"BG001\", \"value\": \"73.7\"}, {\"groupId\": \"BG002\", \"value\": \"123.7\"}]}]}]}",
+    "Secondary identical bug — resultsSection.baselineCharacteristicsModule.measures[7]: {\"title\": \"History of treatment with psychotropic medication\", \"paramType\": \"NUMBER\", \"unitOfMeasure\": \"percentage of participants\", \"classes\": [{\"categories\": [{\"measurements\": [{\"groupId\": \"BG000\", \"value\": \"50\"}, {\"groupId\": \"BG001\", \"value\": \"42.1\"}, {\"groupId\": \"BG002\", \"value\": \"92.1\"}]}]}]}",
+    "Secondary unweighted mean — resultsSection.baselineCharacteristicsModule.measures[0] ('Age, Continuous'): BG000=36.4 (N=22), BG001=35.7 (N=19), BG002=36.05 (exact unweighted mean (36.4+35.7)/2=36.05; true N-weighted mean = 36.0756)",
+    "Python exact arithmetic: Unemployed 11/22=50.0%, 14/19=73.68% (73.7%), naive sum=123.7%, true pooled Total=25/41=60.98%; Psychotropic med hx 11/22=50.0%, 8/19=42.11% (42.1%), naive sum=92.1%, true pooled Total=19/41=46.34%.",
+    "Linked DERIVED JAMA Psychiatry 2014 paper (PMID 24740528, DOI 10.1001/jamapsychiatry.2014.62) reports only per-arm values (snippet verified via Google Search of published PDF): \"Unemployed, No. (%). 11 (50.0). 14 (73.7).\" — confirming the paper is accurate and the error was introduced during CT.gov results submission (first posted 2018-02-14)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Full audit of all 10 baselineCharacteristicsModule measures, groups, denoms, and populationDescription (null) on live NCT00749203 JSON: BG000='Ketamine Then Midazolam' (N=22), BG001='Midazolam the Ketamine' (N=19, typo), BG002='Total' (N=41). BC[4] ('Percentage Unemployed', paramType='NUMBER', unit='percentage of participants') shows 50 (11/22), 73.7 (14/19=73.68%), and BG002='123.7' (=50+73.7 exact naive sum; true pooled 25/41=60.98%). Rules out non-percentage units, overlapping categories, and rounding tolerances.",
+    "Verified identical hidden naive-sum corruption in BC[7] ('History of treatment with psychotropic medication', paramType='NUMBER', unit='percentage of participants'): 50 (11/22) + 42.1 (8/19=42.11%) = 92.1 (true pooled 19/41=46.34%; closest k/41 is 37/41=90.24% or 38/41=92.68%, independently flagged by check_inv_base as grim_percentage_infeasible!).",
+    "Cross-checked all other baseline measures: BC[3] (Education, 5 classes) and BC[5] (Primary Trauma, 7 classes) sum cleanly to {BG000:22, BG001:19, BG002:41}. Continuous MEAN/SD rows BC[6] (Duration 13.1 vs N-weighted 13.1341, pooled SD 12.9991 vs 13.1), BC[8] (CAPS 80.0 vs 79.9976), and BC[9] (QIDS-SR 11.9 vs 11.8902) are N-weighted, whereas BC[0] (Age) reports exact unweighted mean 36.05 (true N-weighted 36.0756).",
+    "Cross-checked PMID 24740528 (JAMA Psychiatry 2014) University of Groningen PDF via Google Search: confirmed n=41 randomized crossover design and publication 4 years before CT.gov results posting (2018-02-14). Note: exact 'Unemployed, No. (%). 11 (50.0). 14 (73.7).' Table 1 line did not return verbatim in this red-team's Google Search snippet (PDF table not indexed in snippet), while BG002=123.7% and 92.1% remain mathematically impossible on the live CT.gov record itself.",
+    "[verifier]: Directly browsed Feder et al. 2014 JAMA Psychiatry publisher PDF via University of Groningen repository (research.rug.nl/files/95440688/) and confirmed Table 1 verbatim: 'Unemployed, No. (%) | 11 (50.0) | 14 (73.7)', 'History of treatment with psychotropic medication, No. (%) | 11 (50.0) | 8 (42.1)', and 'Age, mean (SD), y | 36.4 (10.8) | 35.7 (10.0)' — resolving red-3's search-snippet caveat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "24740528",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24740528/",
+      "title": "Efficacy of intravenous ketamine for treatment of chronic posttraumatic stress disorder: a randomized clinical trial.",
+      "relevance": "Linked DERIVED primary publication (JAMA Psychiatry 2014;71(6):681-8) for NCT00749203 (n=41 crossover RCT); published Table 1 correctly reports per-arm unemployment 11 (50.0%) and 14 (73.7%) without the corrupted pooled Total 123.7%."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC11187309",
+      "url": "https://europepmc.org/articles/PMC11187309",
+      "title": "Post-traumatic stress disorder: the role of the amygdala and potential therapeutic interventions - a review.",
+      "relevance": "Only Europe PMC OA hit returned for NCT00749203 (PMID 38903645, Front Psychiatry 2024); full-text scan confirms 0 mentions of 123.7, 92.1, unemployed, or psychotropic."
+    },
+    {
+      "source_type": "other",
+      "identifier": "NBK599024",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK599024/",
+      "title": "Ketamine for Adults With Treatment-Resistant Depression or Post-Traumatic Stress Disorder (CADTH Health Technology Review)",
+      "relevance": "Clinical evidence review citing published ketamine PTSD trials (e.g., Feder et al.); no reference to NCT00749203's corrupted CT.gov baseline Total percentages (123.7% / 92.1%)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live API v2 baseline data-entry corruption in landmark Mount Sinai PTSD ketamine crossover RCT NCT00749203 (results first posted 2018-02-14, 4 years after JAMA Psychiatry 2014 publication PMID 24740528). The submitter systematically SUMMED the two arm percentages into the Total column (BG002, N=41) instead of computing pooled percentages: (1) 'Percentage Unemployed' reports 50% + 73.7% = 123.7% (true pooled 25/41 = 60.98%), and (2) 'History of treatment with psychotropic medication' reports 50% + 42.1% = 92.1% (evading >100% checks! true pooled 19/41 = 46.34%), alongside an unweighted Age Total mean (36.05 vs weighted 36.08) and typo 'Midazolam the Ketamine'. The 2014 JAMA Psychiatry paper itself reports the correct per-arm values (11 [50.0%], 14 [73.7%]), proving CT.gov submission introduced the error. Lit-3 audit: no prior errata or audit paper documents BG002=123.7% or 92.1%. Checked PubMed (1 exact NCT hit: PMID 24740528, JAMA Psychiatry 2014 — predated 2018-02-14 CT.gov posting by 4 years; 432 EPMC citations, incl. 2026 systematic reviews PMID 42846850, 42889292, 42319884, 0 abstract hits for 123.7/92.1/unemployed/psychotropic), Europe PMC OA (1 hit: PMC11187309, 0 mentions of 123.7/92.1/unemployed/psychotropic), 2023 VA/DoD PTSD guideline / CADTH NBK599024, arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). Verdict remains CONFIRMED_CORRUPTION."
+}

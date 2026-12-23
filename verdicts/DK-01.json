@@ -1,0 +1,78 @@
+{
+  "docket_id": "DK-01",
+  "invariant_id": "INV-AE",
+  "sub_rule": "ae_at_risk_far_exceeds_enrollment",
+  "nct_ids": [
+    "NCT00205803",
+    "NCT00365300",
+    "NCT00366340",
+    "NCT00366548",
+    "NCT00366678",
+    "NCT00366899",
+    "NCT00368966",
+    "NCT00384059",
+    "NCT00452790",
+    "NCT00464945"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:25Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00205803",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00365300",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00366340",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00366548",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00366678",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00366899",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00368966",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00384059",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00452790",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00464945",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00474539",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00475033",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00500357",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00546572",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00574795",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00269672"
+  ],
+  "verbatim_evidence": [
+    "NCT00500357 briefSummary: This is a follow-up study to the core study NCT00269672 (6115A1-500). This study will further evaluate the safety, tolerability, and immunogenicity of 13-valent pneumococcal conjugate vaccine (13vPnC) when administered to subjects who have already received one dose of 13vPnC, and one dose of 23-valent pneumococcal polysaccharide vaccine (23vPS) one year later. This study will determine if a subsequent dose of 13vPnC one year later results in similar or greater immune response (body's ability to protect against disease) than that measured after the initial dose of 13vPnC.",
+    "NCT00500357 preAssignmentDetails: 105 participants from the core study NCT00269672 (6115A1-500) who had received 13vPnC+AlPO4 (13vPnC) followed by 23vPS enrolled in the follow-up study NCT00500357 (6115A1-3009) 1 year after completion of the core study and received a subsequent 13vPnC dose at Year 2 (Vax 3).",
+    "NCT00500357 recruitmentDetails: 915 participants were enrolled in core study NCT00269672 (6115A1-500); 914 participants received 13-valent pneumococcal conjugate vaccine plus or minus aluminum phosphate (13vPnC+AlPO4 or 13vPnC-AlPO4) or 23-valent pneumococcal polysaccharide vaccine (23vPS) in Year 0 (Vaccination 1 \\[Vax 1\\]) followed by 13vPnC+AlPO4 or 23vPS in Year 1 (Vax 2).",
+    "NCT00500357 eventGroups: EG000 '13vPnC / 23vPS / 13vPnC (Vax 3 Follow-up Study)' seriousNumAtRisk=105; EG001..EG003 'After Vax 1 Core Study' (308+304+302=914); EG004..EG006 'After Vax 2 Core Study' (139+128+273=540); total=1559 (14.85x enrollment=105). Core study NCT00269672 has enrollmentInfo={count: 915, type: 'ACTUAL'}, hasResults=false.",
+    "NCT00452790 (representative infant vaccine PARALLEL study, enrollment=708): participantFlowModule.periods=['Infant Series', 'After Infant Series', 'Toddler Dose']; ae.eventGroups titles=['Infant Series 13vPnC=353', 'Infant Series 7vPnC=353', 'After the Infant Series 13vPnC=353', 'After the Infant Series 7vPnC=353', 'Toddler Dose 13vPnC=198', 'Toddler Dose 7vPnC=200']; total=1810 (2.56x).",
+    "NCT00365300 (pantoprazole GERD infant study, enrollment=129): participantFlowModule.periods=['Open-label Phase', 'Double-blind Phase']; ae.eventGroups titles=['Screening=129', 'Pantoprazole Sodium Granules (Open-Label Phase)=128', 'Pantoprazole Sodium Granules (Double-blind Phase)=54', 'Placebo (Double-blind Phase)=54', 'Follow-up=127']; excluding Screening (129), remaining 4 sequential phases sum to 363 (2.81x).",
+    "Across all 15 sampled NCTs in CLU-SP-0040 (10 in nct_ids + 5 additional cluster sample_nct_ids), 15/15 (100%) are explained by sequential multi-epoch AE reporting (12 infant 13vPnC vaccine studies with 3-4 sequential epochs per arm: Infant Series, Post-Infant Series, Toddler Dose/Series, 6-Month Follow-up; 1 Year-0/Year-1 revaccination study NCT00546572; 1 Open-Label/Double-blind/Follow-up GERD study NCT00365300; and 1 Vax 3 follow-up rollover study NCT00500357 reporting core study Vax 1/Vax 2 AE groups).",
+    "Red-team cross-check of all 15 sampled Wyeth trials: 14/15 have max single eventGroup numAtRisk <= enrollmentCount; NCT00366899 FG000 comment explains its +1 flow count ('1 participant was counted twice, 1 participant randomized to 13vPnC, incorrectly received 7vPnC'); NCT00452790 has p0_started 354+355=709 vs enr=708 (+1 minor gap unrelated to AE inflation)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested single-group overflow across all 15 sampled Wyeth JSONs (tmp_inv-1/): 14/15 have max(single eventGroup numAtRisk) <= ACTUAL enrollmentCount; only NCT00500357 (enr=105) exceeds it in EG001..EG006 (128..308), and all 6 verbatim descriptions explicitly cite core study NCT00269672 (6115A1-500, ACTUAL N=915, hasResults=false).",
+    "Tested Period 0 STARTED sum vs ACTUAL enrollmentCount across all 15 sampled Wyeth trials to rule out hidden participant-flow inflation: 13/15 satisfy sum <= enr; NCT00366899 is 606 vs 605 explained verbatim by FG000 comment '1 participant was counted twice, 1 participant randomized to 13vPnC, incorrectly received 7vPnC'; NCT00452790 is 709 vs 708 (+1 minor discrepancy, unrelated to 2.56x AE epoch inflation).",
+    "Audited NCT00500357 adverseEventsModule.timeFrame, description, and all 7 eventGroups.description: confirmed EG000 (105) is Year-2 Vax 3 follow-up and EG001-EG003 (308+304+302=914) + EG004-EG006 (139+128+273=540) are Year-0 Vax 1 and Year-1 Vax 2 epochs of NCT00269672 (105+914+540=1559). Also verified NCT00546572 (Year 0/Year 1 1-mo & 6-mo FU) and NCT00365300 (Screening/Open-label/Double-blind/Follow-up) match participantFlowModule.periods.",
+    "Checked Wave 1 src/ct_verify/invariants/inv_ae.py:194 (_ae_skip_group_re): confirmed parser skips summary/ocular/cycle labels but omits sequential dosing/follow-up epochs ('Infant Series', 'Post-Infant Series', 'Toddler Dose/Series', '6-Month Follow-up', 'After Vax', 'Core Study', 'Open-Label Phase', 'Double-blind Phase', 'Follow-up'). Caveat remains: 4 of 19 Wyeth trials in CLU-SP-0040 were outside the 15-trial sample, and automated scrapers summing numAtRisk across epochs risk 2.5x-14.85x exposure inflation."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT00500357",
+      "url": "https://clinicaltrials.gov/study/NCT00500357",
+      "title": "Study Evaluating a 13-valent Pneumococcal Conjugate Vaccine in Elderly Subjects",
+      "relevance": "Representative witness INV-AE-000409 (14.85x ratio); follow-up study of core trial NCT00269672."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT00269672",
+      "url": "https://clinicaltrials.gov/study/NCT00269672",
+      "title": "Study to Evaluate a 13-valent Pneumococcal Conjugate Vaccine in Elderly Subjects",
+      "relevance": "Core study (6115A1-500, N=915 actual, hasResults=false) whose Vax 1 (n=914) and Vax 2 (n=540) AE groups were reported inside follow-up study NCT00500357."
+    }
+  ],
+  "regression_test_needed": "Optional Wave 1 enhancement (src/ct_verify/invariants/inv_ae.py): skip or flag-as-multi-epoch ae_at_risk_far_exceeds_enrollment when eventGroup titles contain sequential dosing/epoch suffixes ('Infant Series', 'Post-Infant', 'Toddler Dose/Series', '6-Month Follow-up', 'After Vax', 'Core Study', 'Open-Label Phase', 'Double-blind Phase', 'Follow-up') or when len(participantFlowModule.periods) >= 2 and per-epoch sum <= enrollment.",
+  "summary": "DOWNGRADED_PROTOCOL_EXPLAINED: All 15/15 sampled Wyeth trials in cluster CLU-SP-0040 (including all 10 nct_ids and representative witness NCT00500357) trigger ae_at_risk_far_exceeds_enrollment (2.51x-14.85x) because Wyeth systematically stratified adverseEventsModule.eventGroups by sequential dosing/follow-up epochs despite labeling interventionModel='PARALLEL' or 'SINGLE_GROUP'. In 14 trials, the same participants are counted across 3-4 sequential phases (Infant Series, Post-Infant Series, Toddler Dose, 6-Month Follow-up; or Open-Label/Double-blind/Follow-up; or Vax 1/Vax 2 1-month & 6-month follow-up). In representative witness NCT00500357 (1559 vs 105, 14.85x), EG000 matches the 105 Year-2 Vax 3 follow-up subjects exactly, while EG001-EG003 (914) and EG004-EG006 (540) explicitly report Vax 1 and Vax 2 AEs from parent core study NCT00269672 (6115A1-500, ACTUAL N=915, hasResults=false). No denominator corruption was found in the sampled records; note 4 of the 19 affected Wyeth trials were outside the 15-study docket sample."
+}

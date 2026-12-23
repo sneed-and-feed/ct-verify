@@ -1,0 +1,62 @@
+{
+  "docket_id": "DK-14",
+  "invariant_id": "INV-AE",
+  "sub_rule": "frechet_upper_bound_violated",
+  "nct_ids": [
+    "NCT00326196"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:46Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00326196"
+  ],
+  "verbatim_evidence": [
+    "NCT00326196 protocolSection.statusModule.lastUpdatePostDateStruct: {\"date\": \"2014-04-25\", \"type\": \"ESTIMATED\"}; overallStatus=\"TERMINATED\"; enrollmentInfo: {\"count\": 198, \"type\": \"ACTUAL\"}.",
+    "NCT00326196 resultsSection.adverseEventsModule keys: [\"eventGroups\", \"frequencyThreshold\", \"otherEvents\", \"seriousEvents\", \"timeFrame\"] (no description field explaining any omitted serious adverse events). timeFrame: \"Date of Death and non-fatal MI, assessed up to 4 years.\"",
+    "NCT00326196 resultsSection.adverseEventsModule.eventGroups[0]: {\"id\": \"EG000\", \"title\": \"Percutaneous Coronary Intervention\", \"description\": \"Percutaneous coronary intervention\", \"seriousNumAffected\": 23, \"seriousNumAtRisk\": 101, \"otherNumAffected\": 7, \"otherNumAtRisk\": 101} (deathsNumAffected is omitted/None).",
+    "Across all 45 rows of resultsSection.adverseEventsModule.seriousEvents (all assessmentType=\"SYSTEMATIC_ASSESSMENT\", sourceVocabulary=\"MedDRA\", zero missing stats or numAffected values), EG000 sum(numAffected)=21 and sum(numEvents)=21 vs reported seriousNumAffected=23 (deficit = 2 participants, 8.70%).",
+    "By contrast, EG001 (Coronary Artery Bypass Graft, seriousNumAtRisk=97) reports seriousNumAffected=46 vs sum(numAffected)=48 and sum(numEvents)=49 (satisfies Frechet upper bound).",
+    "Additional schema anomaly: seriousEvents contains duplicate (organSystem, term) rows — 'In-stent coronary artery restenosis' appears 3 times (EG000 numAffected: 0, 0, 1; EG001: 2, 1, 0) and 'Post procedural complication' appears 2 times (EG000: 0, 1; EG001: 1, 0). Summing all rows without deduplication still yields only 21 for EG000.",
+    "In seriousEvents, EG000 lists numAffected=0 for 'Death', 'Myocardial infarction', and 'Silent myocardial infarction', whereas OM[0] (composite death or MI up to 4 years) records OG000 (PCI)=21 and PMID 23428214 abstract reports: \"after a mean follow-up period of 2 years, all-cause mortality was 5.0% for CABG and 21% for PCI (hazard ratio: 0.30; 95% confidence interval: 0.11 to 0.80), while the risk for nonfatal myocardial infarction was 15% for CABG and 6.2% for PCI\".",
+    "Literature & contamination audit (lit-2): 0 Europe PMC OA/arXiv hits for NCT00326196; PubMed erratum search returned only PMID 23428214 (no erratum). Checked top 25 of 112 Europe PMC citations of PMID 23428214 (incl. 2026 Saudi/Korean guidelines PMIDs 42910058/42438235, CJC Open 42483015, Nat Rev Cardiol 41714707), full text of PMC4702412 (0 hits for VA CARDS/NCT00326196/serious), PMC3828792 (PMID 23926119 meta-analysis), PMC6082779 (quotes 5.0% CABG vs 21% PCI mortality and 15% vs 6.2% MI from PMID 23428214), and PMC10362930 (PMID 36193844). Downstream syntheses ingest published PMID 23428214 rather than CT.gov's corrupted EG000 (23 SAEs, 0 Death/0 MI). 0 GitHub/HuggingFace hits."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked Wave 1 parser blind spot in src/ct_verify/invariants/inv_ae.py:38 (skips numAffected when numAtRisk is non-int): recomputed sum(numAffected) and sum(numEvents) across ALL 45 seriousEvents rows ignoring numAtRisk. Zero missing or non-int stats exist, all 45 rows have assessmentType='SYSTEMATIC_ASSESSMENT' and sourceVocabulary='MedDRA', and EG000 sums to 21 affected (17 non-zero rows) and 21 events vs reported seriousNumAffected=23 (deficit=2); outcome=attack FAILED.",
+    "Checked frequencyThreshold='1' truncation and missing AE description: frequencyThreshold applies strictly to otherEvents (57 rows, EG000 sum=7 == otherNumAffected=7); seriousEvents reports 0s and 1s with no omission note in adverseEventsModule (no 'description' key) or moreInfoModule; outcome=attack FAILED.",
+    "Checked whether duplicate MedDRA rows ('In-stent coronary artery restenosis' x3, 'Post procedural complication' x2) masked counts: duplicate rows inflate (never deflate) naive sums, and EG000 has at most one non-zero entry in each duplicated group (row 24=1, row 26=1), so deduplicating still leaves EG000 sum=21 < 23; outcome=attack FAILED.",
+    "Checked otherEvents misplacement: 'Myocardial infarction' and 'Silent myocardial infarction' in otherEvents are both EG000=0 (EG001=2 and 1); even if events had been entered in otherEvents, seriousNumAffected=23 must still be <= sum(seriousEvents); outcome=attack FAILED.",
+    "Confirmed live CT.gov API v2 status (2026-12-23, lastUpdatePostDate=2014-04-25), Wave 1 DuckDB cohort spread (28 frechet_upper_bound_violated witnesses evenly across 2011-2025), and no erratum found via web search; EG000 also lists 0 Death/0 MI in seriousEvents vs 21 composite events in OM[0] and 21% mortality / 6.2% nonfatal MI in PMID 23428214; outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "23428214",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23428214/",
+      "title": "Percutaneous coronary intervention versus coronary bypass surgery in United States veterans with diabetes.",
+      "relevance": "Linked RESULT publication (VA CARDS trial, JACC 2013, DOI 10.1016/j.jacc.2012.11.044); not open access in Europe PMC; no erratum found via PubMed search."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "23926119",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3828792/",
+      "title": "Effectiveness of percutaneous coronary intervention with drug-eluting stents compared with bypass surgery in diabetics with multivessel coronary disease: comprehensive systematic review and meta-analysis of randomized clinical data.",
+      "relevance": "JAHA 2013 systematic review & meta-analysis (PMC3828792, doi:10.1161/JAHA.113.000354) including VA CARDS from PMID 23428214 (not CT.gov's corrupted 0 Death/0 MI or 23/101 SAEs)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "36193844",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10362930/",
+      "title": "A Qualitative Scoping Review of Early-Terminated Clinical Trials Sponsored by the Department of Veterans Affairs Cooperative Studies Program From 2010 to 2020.",
+      "relevance": "Epidemiol Rev 2023 scoping review (PMC10362930, doi:10.1093/epirev/mxac009) profiling VA CARDS (CSP 557, n=198) early termination; cites PMID 23428214, no mention of CT.gov SAE 23 vs 21 mismatch."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live corruption via ClinicalTrials.gov API v2 replay (reproduced identically by ct_verify.invariants.inv_ae.check_inv_ae). In NCT00326196 (VA CARDS, US Dept of Veterans Affairs), arm EG000 (PCI, n=101) reports seriousNumAffected=23, yet summing all 45 complete seriousEvents rows yields only 21 affected participants and 21 total events (violating the Frechet union bound by 2). No adverseEventsModule.description explains omitted terms, and duplicate MedDRA term rows also appear in seriousEvents. Furthermore, EG000 lists 0 deaths and 0 MIs in seriousEvents (and omits deathsNumAffected), sharply contrasting with 21 composite death/MI events in OM[0] and 21% all-cause mortality / 6.2% nonfatal MI reported for PCI in PMID 23428214 (note: non-TEAE/off-definition mortality may differ, though ae.timeFrame spans 4 years). No erratum was found on PubMed."
+}

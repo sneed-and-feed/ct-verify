@@ -1,0 +1,84 @@
+{
+  "docket_id": "DK-08",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "nct_ids": [
+    "NCT00567398",
+    "NCT00567489",
+    "NCT01219959"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:32Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00567398",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00567489",
+    "https://clinicaltrials.gov/api/v2/studies/NCT01219959"
+  ],
+  "verbatim_evidence": [
+    "Three DISTINCT trials (not unmerged duplicate registrations) under sponsor Vantive Health LLC (collaborator Baxter Healthcare Corporation): NCT00567398 (orgStudyId='34202', IMPENDIA Phase 3, N=43, Australia/Canada/New Zealand, start 2008-04); NCT00567489 (orgStudyId='31998', IMPENDIA Phase 4, N=137, Hong Kong/Russia/Singapore/South Korea/Taiwan, start 2008-01); NCT01219959 (orgStudyId='51067', EDEN Phase 3, N=71, Colombia, start 2010-10). Enrollments sum exactly to 43 + 137 + 71 = 251.",
+    "All three records share resultsFirstSubmitDate='2017-11-14' and resultsFirstPostDate='2019-06-03' (lastUpdatePostDate='2025-07-22' for NCT00567398/NCT00567489, '2025-07-24' for NCT01219959), and contain identical adverseEventsModule (107 seriousEvents + 317 otherEvents; 515 non-zero numeric rows; exact JSON equality=True), baselineCharacteristicsModule (True), and participantFlowModule (True; STARTED FG000=127, FG001=124, total=251). All 22 outcomeMeasures carry identical numeric tables (only trivial label/whitespace/typo diffs in om[4], om[7], om[15], e.g. 'Based pm' vs 'Based on').",
+    "Verbatim disclosure in resultsSection.moreInfoModule.limitationsAndCaveats.description (all 3 NCTs): \"This is a pooled analysis of NCT00567489, NCT00567398, and NCT01219959. Given that the glucose content of the PD solutions were similar, the pooling of the results were considered a valid method to answer the underlying research questions.\"",
+    "Verbatim disclosure in resultsSection.adverseEventsModule.description (all 3 NCTs): \"The data represented in this module is a pooled analysis of the following 3 studies: NCT00567489 (protocol ID 31998), NCT00567398 (protocol ID 34202), NCT01219959 (protocol ID51067). Given that the glucose content of the PD solutions is similar, the pooling of the results were considered a valid method to answer the underlying research questions.\"",
+    "Published peer-reviewed paper PMID 23949801 / PMC3810077 (J Am Soc Nephrol 2013; doi:10.1681/ASN.2012100987) confirms a priori pooled reporting: \"Combining both studies, 251 patients were allocated to control (n=127) or intervention (n=124) across 11 countries.\" Note for red-team & lit-auditor: although transparently disclosed in free text, posting identical pooled N=251 results on all 3 distinct NCT IDs creates a triple-counting hazard for automated meta-analyses and ML benchmarks that do not parse limitationsAndCaveats/AE.description (and makes Flow STARTED=251 exceed per-trial EnrollmentCount=43/137/71).",
+    "Red-team diff of all 22 outcomeMeasures across NCT00567398/NCT00567489/NCT01219959: only indices [4, 7, 15] differ, solely in text/label typos — e.g., OM[4] class[0] title is 'Lp(a): Month 3' (398/489) vs 'Lp(a): Month 3 (n=118,120)' (959) with identical numeric measurements (2.3±8.9 vs 3.3±9.8); OM[7] and OM[15] classes are 100% identical (OM[15] title typo 'Based pm' vs 'Based on')."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested unmerged-duplicate-registration hypothesis: KILLED — all 3 NCTs are genuinely distinct protocols under Vantive Health LLC / Baxter (NCT00567398 orgStudyId=34202 Phase 3 N=43 start 2008-04; NCT00567489 orgStudyId=31998 Phase 4 N=137 start 2008-01; NCT01219959 orgStudyId=51067 Phase 3 N=71 start 2010-10; 43+137+71=251 exact sum).",
+    "Tested silent copy-paste / ETL-loop cloning hypothesis: KILLED — all 3 records explicitly disclose the a priori 3-trial pooling verbatim in BOTH resultsSection.moreInfoModule.limitationsAndCaveats.description AND resultsSection.adverseEventsModule.description (plus per-outcome populationDescription in OM[4], OM[7], OM[15]), consistent with PMID 23949801 / PMC3810077 (control n=127, intervention n=124, total N=251).",
+    "Independently diffed all 3 live JSONs across AE, BC, PF, and all 22 outcomeMeasures: confirmed exact dict equality for AE, BC (BG002=251), and PF (127+124=251); only OM[4], OM[7], OM[15] differ, and solely in label/typo strings (e.g. NCT01219959 OM[4] class[0] appends '(n=118,120)' while numeric values 2.3/8.9 and 3.3/9.8 are identical; OM[15] has typo 'Based pm' vs 'Based on').",
+    "Retained caveat for @lit-1: although transparently disclosed in free text, replicating identical N=251 tables across 3 distinct NCT IDs creates a 3x double-counting hazard for automated scrapers, meta-analyses, and ML benchmarks (and causes PF STARTED=251 > per-trial EnrollmentCount=43/137/71)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "23949801",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23949801/",
+      "title": "Randomized, controlled trial of glucose-sparing peritoneal dialysis in diabetic patients.",
+      "relevance": "Primary pooled IMPENDIA+EDEN publication (N=251: 180 IMPENDIA + 71 EDEN; control n=127, intervention n=124) matching the pooled results disclosed identically on all three NCT records."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC3810077",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3810077/",
+      "title": "Randomized, Controlled Trial of Glucose-Sparing Peritoneal Dialysis in Diabetic Patients",
+      "relevance": "OA full text confirming pooling of IMPENDIA (NCT00567489, NCT00567398) and EDEN (NCT01219959) was decided a priori before SAP finalization and database lock."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT00567398",
+      "url": "https://clinicaltrials.gov/study/NCT00567398",
+      "title": "IMPENDIA- PEN VS Dianeal Only Improved Metabolic Control In Diabetic CAPD and APD Patients",
+      "relevance": "IMPENDIA sub-trial (orgStudyId 34202, N=43) carrying the disclosed pooled 3-trial results table."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT00567489",
+      "url": "https://clinicaltrials.gov/study/NCT00567489",
+      "title": "IMPENDIA- PEN VS Dianeal Only Improved Metabolic Control In Diabetic CAPD and APD Patients",
+      "relevance": "IMPENDIA main trial (orgStudyId 31998, N=137) carrying the disclosed pooled 3-trial results table."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT01219959",
+      "url": "https://clinicaltrials.gov/study/NCT01219959",
+      "title": "Dianeal, Extraneal, Nutrineal (D-E-N) Versus Dianeal Only in Diabetic Continuous Ambulatory Peritoneal Dialysis (CAPD) Patients",
+      "relevance": "EDEN trial (orgStudyId 51067, N=71) carrying the disclosed pooled 3-trial results table."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC6349284",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6349284/",
+      "title": "Clinical Trials on Diabetic Nephropathy: A Cross-Sectional Analysis.",
+      "relevance": "Sole Europe PMC OA hit across the 3 NCT IDs (PMID 30617943, doi:10.1007/s13300-018-0551-9); lit-1 confirmed it lists only NCT01219959 (71 diabetic CAPD patients), not NCT00567398 or NCT00567489 — no 3x double-counting observed."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Downgraded from suspected clone/corruption to DOWNGRADED_PROTOCOL_EXPLAINED. NCT00567398 (34202, N=43), NCT00567489 (31998, N=137), and NCT01219959 (51067, N=71) are three distinct IMPENDIA/EDEN trials (total N=251) into which Vantive Health LLC (formerly Baxter) intentionally posted the same a priori pooled N=251 results on 2019-06-03, explicitly disclosing the pooling verbatim in both moreInfoModule.limitationsAndCaveats and adverseEventsModule.description (confirmed by JASN 2013 paper PMID 23949801 / PMC3810077). lit-1 audit across PubMed, Europe PMC OA (sole hit PMC6349284 lists only NCT01219959 with 71 patients), and web searches found no confirmed 3x double-counting in downstream reviews, though naive automated scrapers remain exposed to triple-counting."
+}

@@ -1,0 +1,50 @@
+{
+  "docket_id": "DK-07",
+  "invariant_id": "INV-BASE",
+  "sub_rule": "sex_eligibility_contradiction",
+  "nct_ids": [
+    "NCT05705440"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:32Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT05705440"
+  ],
+  "verbatim_evidence": [
+    "protocolSection.eligibilityModule: {\"sex\": \"FEMALE\", \"genderBased\": true, \"minimumAge\": \"9 Years\", \"maximumAge\": \"49 Years\"} with eligibilityCriteria defining TWO participant types: 'Adult/Adolescent Participant' (prior RSV MAT maternal vaccine recipients) and 'Infant Participant' ('Participant live born as the result of a pregnancy followed in an adult/adolescent participant in this study.').",
+    "resultsSection.baselineCharacteristicsModule.groups: BG000='RSV MAT Group - Mother', BG001='Control Group - Mother', BG002='RSV MAT Group - Infant', BG003='Control Group - Infant', BG004='Total' ('Total of all reporting groups').",
+    "resultsSection.baselineCharacteristicsModule.measures[1] ('Sex: Female, Male', COUNT_OF_PARTICIPANTS): Female = {BG000: 296, BG001: 152, BG002: 144, BG003: 65, BG004: 657}; Male = {BG000: 0, BG001: 0, BG002: 131, BG003: 71, BG004: 202}. Maternal arms have 0 males; all 202 males are live-born infants (131 + 71 = 202), and Female/Male totals conserve exactly (296+152+144+65=657; 0+0+131+71=202).",
+    "Wave 1 bug in src/ct_verify/invariants/inv_base.py:77-83: dyad_re is tested only against f\"{group_titles.get(gid, '')} {pop_desc} {study_title}\". For BG002 and BG003, dyad_re matches 'Infant' (True), so they are skipped. For BG004 ('Total'), dyad_re returns False across title/pop_desc/briefTitle, and TOTAL_GROUP_RE (imported on line 11) is not skipped, causing witness INV-BASE-001076 to falsely claim precondition 'non_dyad_arm'.",
+    "Zero PubMed results found for NCT05705440 (pm_search_dk07.json); Europe PMC OA hits are 2024/2026 review articles citing the ongoing/follow-up safety study (PMC11435746, PMC13032638) without contradicting sex counts."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Audited live NCT05705440 eligibilityModule and baselineCharacteristicsModule.groups: eligibilityCriteria explicitly defines two participant types ('Adult/Adolescent Participant' and 'Infant Participant: live born as the result of a pregnancy'), BG000/BG001 are Mother arms (Male=0, Female=296+152=448), BG002/BG003 are Infant arms (Male=131+71=202, Female=144+65=209), and BG004='Total' sums exactly (Female=657, Male=202).",
+    "Audited src/ct_verify/invariants/inv_base.py:77-83 line by line: confirmed Wave 1 imports TOTAL_GROUP_RE on line 11 but never skips Total rows in _check_sex_partition, and tests dyad_re only against f\"{group_titles.get(gid, '')} {pop_desc} {study_title}\", missing sibling group titles (BG002/BG003='Infant') and eligibilityCriteria. BC popDesc is None.",
+    "Confirmed no actual male adults were enrolled in either maternal arm; witness INV-BASE-001076 is strictly a Wave 1 false positive. KILLED_ARTIFACT holds with exact regression test specified."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT05705440",
+      "url": "https://clinicaltrials.gov/study/NCT05705440",
+      "title": "A Follow-up Study to Describe the Safety of Study Participants Who Received RSVPreF3 Maternal Vaccination (Any Dose) or Controls From Previous RSV MAT Studies During Any Pregnancy Conceived Post Vaccination/Control",
+      "relevance": "Live ClinicalTrials.gov record confirming maternal-infant dyad design: 0 males in Mother arms, 202 males exclusively in Infant arms, summed into BG004 'Total'."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC11435746",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11435746/",
+      "title": "Maternal Vaccination for the Prevention of Infantile RSV Disease: An Overview of the Authorized, In-Progress, and Rejected Vaccine Candidates.",
+      "relevance": "Background context describing NCT05705440 as GSK's RSV MAT phase IIIb maternal safety follow-up study (PMID 39340012)."
+    }
+  ],
+  "regression_test_needed": "Extend tests/test_regressions.py::test_maternal_infant_dyad_not_flagged_as_sex_contradiction (or add test_maternal_infant_dyad_total_group_not_flagged) with Mother arms (BG000/BG001, Male=0), Infant arms (BG002/BG003, Male=131/71), and a pooled 'Total' arm (BG004, Female=657, Male=202) under eligibility.sex='FEMALE' and briefTitle without 'infant' (modeled on NCT05705440). Update src/ct_verify/invariants/inv_base.py:_check_sex_partition to skip TOTAL_GROUP_RE aggregate rows (or check all group titles and eligibilityCriteria for dyad_re) and assert check_inv_base returns [].",
+  "summary": "Killed Wave 1 false positive in GSK Phase 3b maternal-infant follow-up study NCT05705440. The 202 male participants in pooled baseline arm BG004 ('Total') come entirely from live-born infant arms BG002 (131 males) and BG003 (71 males), while both maternal arms BG000 and BG001 contain 0 males. The witness falsely passed 'non_dyad_arm' because src/ct_verify/invariants/inv_base.py:82 tests dyad_re only on the single group's title ('Total'), briefTitle, and populationDescription without skipping TOTAL_GROUP_RE or inspecting sibling group titles and eligibilityCriteria."
+}

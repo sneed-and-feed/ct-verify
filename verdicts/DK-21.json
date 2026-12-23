@@ -1,0 +1,63 @@
+{
+  "docket_id": "DK-21",
+  "invariant_id": "INV-AE",
+  "sub_rule": "event_group_affected_exceeds_at_risk",
+  "nct_ids": [
+    "NCT00264004"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-6",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:36Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00264004"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.adverseEventsModule.eventGroups[0]: {\"id\": \"EG000\", \"title\": \"AZD2171 30 mg Anti HT\", \"description\": \"AZD2171 30 mg AntiHT prophylaxis\", \"seriousNumAffected\": 19, \"seriousNumAtRisk\": 28, \"otherNumAffected\": 31, \"otherNumAtRisk\": 28}",
+    "resultsSection.adverseEventsModule.eventGroups[1]: {\"id\": \"EG001\", \"title\": \"AZD2171 30 mg No Anti HT\", \"description\": \"AZD2171 30 mg No AntiHT prophylaxis\", \"seriousNumAffected\": 20, \"seriousNumAtRisk\": 31, \"otherNumAffected\": 34, \"otherNumAtRisk\": 31}",
+    "resultsSection.adverseEventsModule.eventGroups[2]: {\"id\": \"EG002\", \"title\": \"AZD2171 45 mg Anti HT\", \"description\": \"AZD2171 45 mg AntiHT prophylaxis\", \"seriousNumAffected\": 10, \"seriousNumAtRisk\": 26, \"otherNumAffected\": 27, \"otherNumAtRisk\": 26}",
+    "resultsSection.adverseEventsModule.eventGroups[3]: {\"id\": \"EG003\", \"title\": \"AZD2171 45 mg No Anti HT\", \"description\": \"AZD2171 45 mg No AntiHT prophylaxis\", \"seriousNumAffected\": 10, \"seriousNumAtRisk\": 34, \"otherNumAffected\": 26, \"otherNumAtRisk\": 34}",
+    "resultsSection.adverseEventsModule metadata: \"frequencyThreshold\": \"5\", \"timeFrame\": null, \"description\": null, \"allCauseMortalityComment\": null",
+    "protocolSection.designModule: \"interventionModel\": \"FACTORIAL\", \"enrollmentInfo\": {\"count\": 119, \"type\": \"ACTUAL\"}; participantFlowModule STARTED=[30, 32, 30, 34] (sum=126), dropWithdraws 'Not treated'=[3, 0, 2, 2] (sum=7), 126-7=119",
+    "otherEvents sum(numAffected)=[294, 348, 214, 259], max(numAffected)=[23, 25, 23, 20], term numAtRisk sets={'EG000': {28}, 'EG001': {31}, 'EG002': {26}, 'EG003': {34}}; sum(otherNumAffected)=118 vs sum(otherNumAtRisk)=119",
+    "protocolSection.referencesModule: null (primary publication PMID 19901116, Langenberg et al., J Clin Oncol 2009;27(36):6152-9, is unlinked on CT.gov; abstract states 'Patients (n = 126) with advanced solid tumors were randomly assigned to one of four groups: cediranib 30 or 45 mg/d with or without antihypertensive prophylaxis... Overall, there were nine partial responses', matching CT.gov OM[3] ORR 1+3+2+3=9)",
+    "DrugTrials.org mirror (https://drugtrials.org/trials/nct00264004/): \"AZD2171 30 mg Anti HT | 19 / 28 (67.9%) | 31 / 28 (110.7%)\", \"AZD2171 30 mg No Anti HT | 20 / 31 (64.5%) | 34 / 31 (109.7%)\", \"AZD2171 45 mg Anti HT | 10 / 26 (38.5%) | 27 / 26 (103.8%)\", \"AZD2171 45 mg No Anti HT | 10 / 34 (29.4%) | 26 / 34 (76.5%)\""
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Protocol/design/flow/denominator audit on live NCT00264004 JSON: FACTORIAL (not crossover/sequential), ACTUAL enrollment=119, participantFlow STARTED=[30,32,30,34] (sum=126), 'Not treated'=[3,0,2,2] (sum=7), treated=119; baseline=[30,32,30,34] (total=126); OM[0..2]=[30,32,30,34], OM[3]=[29,32,30,34], OM[4]=[25,29,21,27]; AE timeFrame=null, description=null, frequencyThreshold='5'. Rules out crossover, non-person units, and randomized-vs-treated denominator mismatch (EG000 31>30 randomized; EG001 34>32 randomized).",
+    "Exact Python term-level recomputation: across all 93 otherEvents terms, sum(numAffected)=[294,348,214,259], max=[23,25,23,20], nonzero numEvents=0, term numAtRisk sets match eventGroups exactly ({28},{31},{26},{34}); across 51 seriousEvents terms, sum(numAffected)=[26,33,18,17], nonzero numEvents=0. Rules out naive event-sum bug (unlike DK-19).",
+    "Exhaustive 4!=24 bijection test of inv-6's arm-permutation hypothesis: EXACTLY 1 unique bijection maps otherNumAffected [31,34,27,26] within otherNumAtRisk [28,31,26,34]: EG000->EG001 (31/31), EG001->EG003 (34/34), EG002->EG000 (27/28), EG003->EG002 (26/26) — a single 4-cycle yielding 96.4%-100% non-serious AE rates (consistent with 93 terms, 7.6-11.2 mean terms/subject). Caveated as a strong unique hypothesis (cannot prove without AstraZeneca's original CSR/XML), while the >100% violation itself is conclusively proven.",
+    "Confirmed same AstraZeneca legacy XML SOC miscoding as DK-19: 9/18 otherEvents terms ('Weight Decreased' + 8 lab terms) and 2/9 seriousEvents terms ('Blood Bilirubin Increased', 'Hepatic Enzyme Increased') filed under 'Infections and infestations'.",
+    "Verified PMID 19901116 (JCO 2009, unlinked) abstract and DrugTrials.org mirror snippet (drugtrials.org/trials/nct00264004/ propagating 110.7%/109.7%/103.8%; web mirror rather than peer-reviewed literature, deferred to @lit-3)."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "19901116",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19901116/",
+      "title": "Effective strategies for management of hypertension after vascular endothelial growth factor signaling inhibition therapy: results from a phase II randomized, factorial, double-blind study of Cediranib in patients with advanced solid tumors.",
+      "relevance": "Unlinked primary publication for NCT00264004 (D8480C00038 / EudraCT 2005-003442-33); confirms n=126 randomized across 4 factorial arms, >74% dose intensity (matching OM[1] 0.74-0.89), and 9 partial responses (matching OM[3] 1+3+2+3=9)."
+    },
+    {
+      "source_type": "other",
+      "identifier": "NCT00264004-drugtrials",
+      "url": "https://drugtrials.org/trials/nct00264004/",
+      "title": "AZD2171 Phase 2 results (NCT00264004) - DrugTrials.org",
+      "relevance": "Downstream automated CT.gov web mirror displaying impossible >100% non-serious AE rates (110.7%, 109.7%, 103.8%) copied verbatim from NCT00264004. Excluded from LITERATURE_CONTAMINATION because DrugTrials.org is an automated web mirror rather than peer-reviewed literature, regulatory doc, or ML benchmark."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC6602919",
+      "url": "https://europepmc.org/articles/PMC6602919",
+      "title": "Cediranib in patients with alveolar soft-part sarcoma (CASPS): a double-blind, placebo-controlled, randomised, phase 2 trial.",
+      "relevance": "Only Europe PMC OA hit citing NCT00264004 (PMID 31160249, Lancet Oncol 2019); mentions NCT00264004 solely for prolonged ASPS partial remission background — zero AE counts copied (not contamination)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live API v2 corruption in AstraZeneca Phase 2 trial NCT00264004 (results first posted 2012-08-29, last updated 2012-08-29): 3 of 4 arms violate otherNumAffected <= otherNumAtRisk (EG000: 31>28, EG001: 34>31, EG002: 27>26; EG003: 26<=34). Falsified alternative explanations: not event-total counts (term sums are 294/348/214/259), not non-person units (systemic solid-tumor trial, null timeFrame/description), and not randomized-vs-treated denominator mismatch (EG000 31>30 randomized, EG001 34>32 randomized). Strong root-cause hypothesis for red-team: 4-cycle arm permutation/column-shift of otherNumAffected during AstraZeneca's 2012 legacy XML submission — sorted descending otherNumAffected [34, 31, 27, 26] maps 1-to-1 within at-risk bounds onto sorted otherNumAtRisk [34, 31, 28, 26] (sum 118/119). Also note: unlinked primary JCO 2009 paper (PMID 19901116) found; DrugTrials.org mirror propagates 110.7%, 109.7%, 103.8% verbatim; minor SOC miscoding ('Weight Decreased' under 'Infections and infestations'). Lit-3 audit: DrugTrials.org (drugtrials.org/trials/nct00264004/) was independently browsed and verified to display '31 / 28 (110.7%)', '34 / 31 (109.7%)', and '27 / 26 (103.8%)', but is an automated CT.gov web-mirror scraper ('No DrugTrials.org article yet... copied as reported'), NOT a peer-reviewed paper, systematic review, regulatory document, or arXiv ML benchmark, so it is NOT counted as LITERATURE_CONTAMINATION. Checked PubMed (0 exact NCT hits; primary PMID 19901116 has 74 EPMC citations — top 25 checked incl. AstraZeneca PK/PD analysis PMID 29274100 and Phase III meta-analysis PMID 31829045, neither using CT.gov otherNumAffected), Europe PMC OA (1 hit: PMC6602919, background efficacy only), arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). Verdict remains CONFIRMED_CORRUPTION."
+}

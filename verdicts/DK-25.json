@@ -1,0 +1,40 @@
+{
+  "docket_id": "DK-25",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "outcome_table_exact_clone",
+  "nct_ids": [
+    "NCT01833520",
+    "NCT03983668",
+    "NCT04631029"
+  ],
+  "verdict": "KILLED_ARTIFACT",
+  "confidence": "high",
+  "investigator_worker": "inv-7",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:28Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01833520",
+    "https://clinicaltrials.gov/api/v2/studies/NCT03983668",
+    "https://clinicaltrials.gov/api/v2/studies/NCT04631029"
+  ],
+  "verbatim_evidence": [
+    "src/ct_verify/invariants/inv_dup.py (lines 41-64): outcome_table_fingerprint strips outcome title, type, unitOfMeasure, class title, category title, and groupId, hashing only sorted f\"{v}|{sp}|{lo}|{hi}\" (excluding only ('0', '0.0', '100', 'NA')) with threshold len(rows) < 6.",
+    "All three live studies hash identically to '6e79dd182014f3e57c5798a3' (n_rows=7) solely because their sorted non-zero measurement multiset is ['1|||', '1|||', '2|||', '2|||', '2|||', '3|||', '3|||'] with no spread, CI, or analyses.",
+    "NCT01833520 (fetched 2026-12-23T03:02:21Z): leadSponsor='M.D. Anderson Cancer Center', orgStudyIdInfo.id='2012-0952', conditions=['Sarcoma'], intervention='Ra-223 Dichloride', enrollmentInfo={'count': 18, 'type': 'ACTUAL'}, startDate='2013-10-16', completionDate='2020-04-08', om[0]='Maximum Tolerated Dose (MTD) of Ra-223 Dichloride in Osteosarcoma' (100, 100 excluded), om[1]='Number of Participants With Objective Response of Osteosarcoma Indicator Lesions to 223-Radium Dichloride' across 4 arms OG000..OG003 (values: 2, 3, 2, 1, 3, 2, 1).",
+    "NCT03983668 (fetched 2026-12-23T03:02:24Z): leadSponsor='Umar Farooq', orgStudyIdInfo.id='201902747', conditions=['Lymphoma'], interventions=['CMP-001', 'Pembrolizumab'], enrollmentInfo={'count': 14, 'type': 'ACTUAL'}, status='TERMINATED', whyStopped='Manufacturing issue with investigational drug', startDate='2020-01-31', completionDate='2025-04-08', om[1]='Objective Response Rate (ORR)' across 3 arms OG000..OG002 (values: 2, 1, 2, 1, 3, 2, 3).",
+    "NCT04631029 (fetched 2026-12-23T03:02:28Z): leadSponsor='National Cancer Institute (NCI)', orgStudyIdInfo.id='NCI-2020-09916', conditions=['Extensive Stage Lung Small Cell Carcinoma', 'Malignant Solid Neoplasm', 'Metastatic Malignant Neoplasm in the Brain'], interventions=['Atezolizumab', 'Carboplatin', 'Entinostat', 'Etoposide'], enrollmentInfo={'count': 3, 'type': 'ACTUAL'}, startDate='2021-04-27', completionDate='2023-07-11', 4 distinct outcomeMeasures in 1 arm OG000 (DLTs: 1,2; Grade 3/4 AEs: 3,2; >=3 cycles: 3; PFS Rate: 1,2).",
+    "Zero cross-references exist between NCT01833520, NCT03983668, and NCT04631029 in their live JSON records."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Independently replayed ct_verify.invariants.inv_dup.outcome_table_fingerprint() on all 3 saved live API JSONs (tmp_inv-7/NCT01833520.json, NCT03983668.json, NCT04631029.json): confirmed exact hash collision '6e79dd182014f3e57c5798a3' (n_rows=7) produced strictly by sorted multiset ['1|||','1|||','2|||','2|||','2|||','3|||','3|||'] with empty spread/CI/analyses.",
+    "Attacked 'hidden shared protocol / unmerged duplicate / rollover' hypothesis by intersecting sponsors+collaborators (Bayer/MDACC vs Checkmate+MSD+Farooq+Iowa vs NCI), overallOfficials (Vivek Subbiah vs Umar Farooq vs Ryan D Gentzler), locations (city, facility), conditions, interventions, and regex NCT\\d{8} cross-references: ZERO overlap across all three pairs.",
+    "Verified that the 3 trials run in non-overlapping/disjoint clinical programs (2013-2020 sarcoma Ra-223 vs 2020-2025 lymphoma CMP-001+pembrolizumab vs 2021-2023 SCLC entinostat+atezolizumab) with completely different outcome counts (2 vs 2 vs 4), arm counts (4 vs 3 vs 1), and measure semantics. Attempt to overturn KILLED_ARTIFACT failed; Wave 1 parser blind spot confirmed."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [],
+  "regression_test_needed": "Add test_outcome_fingerprint_no_small_integer_multiset_collision to tests/test_regressions.py using fixtures modeled on NCT01833520, NCT03983668, and NCT04631029 (three unrelated studies with distinct titles, classes, units, and group counts whose only non-zero measurements collapse to sorted multiset ['1|||','1|||','2|||','2|||','2|||','3|||','3|||']); assert outcome_table_fingerprint returns None or distinct hashes by incorporating normalized outcome metadata (title/type/unit/class/group) and rejecting pure small-integer count-only tables lacking statistical entropy.",
+  "summary": "False-positive Wave 1 hash collision in inv_dup.outcome_table_fingerprint. NCT01833520 (M.D. Anderson osteosarcoma/Ra-223, N=18), NCT03983668 (Umar Farooq lymphoma/CMP-001+pembrolizumab, N=14), and NCT04631029 (NCI SCLC/entinostat+atezolizumab+chemo, N=3) are completely unrelated trials with zero shared sponsors, IDs, diseases, drugs, dates, or outcome schemas. Stripping all labels/units/groups/zeros reduced all three tables to the identical 7-element multiset ['1|||','1|||','2|||','2|||','2|||','3|||','3|||'], producing SHA-256 prefix 6e79dd182014f3e57c5798a3."
+}

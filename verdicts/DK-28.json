@@ -1,0 +1,51 @@
+{
+  "docket_id": "DK-28",
+  "invariant_id": "INV-TEMP",
+  "sub_rule": "results_submitted_before_start",
+  "nct_ids": [
+    "NCT04701814"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-7",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:53Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT04701814"
+  ],
+  "verbatim_evidence": [
+    "NCT04701814 protocolSection.statusModule (fetched 2026-12-23T03:02:53Z): studyFirstSubmitDate='2021-01-05', studyFirstSubmitQcDate='2021-01-07', studyFirstPostDateStruct={'date': '2021-01-08', 'type': 'ACTUAL'}, resultsFirstSubmitDate='2021-01-08', resultsFirstSubmitQcDate='2021-03-18', resultsFirstPostDateStruct={'date': '2021-04-14', 'type': 'ACTUAL'}, startDateStruct={'date': '2021-05-05', 'type': 'ACTUAL'}, primaryCompletionDateStruct={'date': '2021-10-22', 'type': 'ACTUAL'}, completionDateStruct={'date': '2021-11-14', 'type': 'ACTUAL'}, lastUpdateSubmitDate='2022-04-29', lastUpdatePostDateStruct={'date': '2022-05-18', 'type': 'ACTUAL'}.",
+    "Temporal gap verified: resultsFirstSubmitDate (2021-01-08) is 117 days BEFORE ACTUAL startDate (2021-05-05) and only 3 days after studyFirstSubmitDate (2021-01-05). Even after NLM QC (2021-03-18), resultsFirstPostDate (2021-04-14) publicly posted 21 days BEFORE ACTUAL startDate (2021-05-05).",
+    "Actual trial publication PMC12200015 / PMID 40575530 (J Educ Health Promot 2025;14:200, DOI 10.4103/jehp.jehp_1834_24) explicitly registers NCT04701814 (approval 'PUA 201901013') and confirms the May-Nov 2021 timeline verbatim: 'This randomized control study was conducted at the Pharos University Alexandria outpatient physical therapy clinic after Ethical approval by the Pharos University Research Ethical Committee (Approval Number PUA 201901013) and registered with ClinicalTrials.gov (NCT04701814) from May 2021 to November 2021.'",
+    "Outcome arithmetic confirms PMC12200015 reports the same dataset as CT.gov resultsSection (n=15 vs n=15): CT.gov VAS post-scores 4.2 (SD 1.474) vs 0.9 (SD 1.280) (diff 3.3; paper: Group B 0.93, mean diff 3.26); CT.gov Abduction 85.7 (SD 9.083) vs 130.9 (SD 8.302) (diff 45.2; paper: 'abduction by 45.20 degrees'); CT.gov Flexion 131.7 (SD 10.761) vs 173.4 (SD 6.544) (diff 41.7; paper: 'flexion increased by 41.73 degrees').",
+    "Compounding record corruptions on live NCT04701814 JSON: (1) referencesModule links unrelated 2009 paper PMID 20108851 as type='RESULT' (Surenkok O, Aytar A, Baltaci G. J Sport Rehabil. 2009 Nov;18(4):493-501; Turkey, N=39, 3 groups); (2) eligibilityModule.sex='FEMALE' and PMC12200015 ('30 female volleyball players') contradict baseline Sex measure ('Female': 20, 'Male': 10); (3) baseline Age, Continuous lists unitOfMeasure='weeks', value='35.2', spread='8' (vs PMC12200015 'mean age 31.63 ± 3.91 years', aged 20-35); (4) enrollmentInfo={'count': 38, 'type': 'ACTUAL'} with 8 dropouts and masking='NONE' vs PMC12200015 N=30 with blinded assessor; (5) adverseEventsModule reports deathsNumAtRisk=2 (EG000) and 1 (EG001) despite N=38/30 and states 'we found nothing so there is no any adverse event' yet lists 1 otherEvent ('Shoulder Pain', numAffected=1, numAtRisk=2)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked 'DD/MM/YYYY swap' and 'year typo (e.g., 2020 start)' hypotheses: refuted — resultsFirstSubmitQcDate='2021-03-18' proves ISO YYYY-MM-DD, startDate='2021-05-05' is symmetric, and PMC12200015 verbatim confirms 'from May 2021 to November 2021' (matching start 2021-05-05, primaryCompletion 2021-10-22, completion 2021-11-14).",
+    "Attacked 'NLM legacy migration / v1-v2 backfill' hypothesis: refuted — trial first submitted 2021-01-05 (long after 1999/FDAAA migrations), and both resultsFirstSubmitDate (2021-01-08) and QC-cleared resultsFirstPostDate (2021-04-14) strictly precede ACTUAL startDate (2021-05-05).",
+    "Evaluated 'premature/placeholder results overwritten on lastUpdateSubmitDate=2022-04-29' root cause (attempted Study History web check; CT.gov ?tab=history blocked by browse tool, no undocumented API probed): plausible submitter-error mechanism (resultsFirstSubmitDate equals studyFirstPostDate='2021-01-08', alongside bogus availIpds books and unrelated 2009 RESULT PMID 20108851), but does NOT downgrade to protocol-explained — NLM QC cleared and posted impossible pre-start results on 2021-04-14, and live JSON still carries pervasive corruptions (10 males in FEMALE-only study, age in 'weeks', AE numAtRisk=2/1 contradicting prose, masking='NONE').",
+    "Independently verified PMC12200015 text (tmp_inv-7/pmc12200015.xml, actually markdown) and Google Search Table 2 snippets: Abduction 85.73±9.08 vs 130.93±8.30, Flexion 131.67±10.76 vs 173.46±6.54, VAS Exp 0.93±1.28 match CT.gov outcomes (secondary note: PMC12200015 prose writes '41.73 degrees' vs 173.46-131.67=41.79). Verdict CONFIRMED_CORRUPTION survives all attacks."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC12200015",
+      "url": "https://europepmc.org/articles/PMC12200015",
+      "title": "Effect of modified mobilization with movement and motor learning on volleyball females players with shoulder impingement syndrome.",
+      "relevance": "Actual 2025 publication citing NCT04701814 and PUA 201901013 (PMID 40575530, DOI 10.4103/jehp.jehp_1834_24); corroborates May-Nov 2021 trial dates and matches CT.gov outcome results while contradicting sex, age, enrollment, and masking fields."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "20108851",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20108851/",
+      "title": "Acute effects of scapular mobilization in shoulder dysfunction: a double-blind randomized placebo-controlled trial.",
+      "relevance": "Erroneously linked as type=RESULT in NCT04701814 referencesModule; actually a 2009 Turkish trial (Surenkok et al., N=39, 3 arms), 12 years prior and unrelated."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live temporal corruption on NCT04701814 (Pharos University in Alexandria) that bypassed NLM QC: resultsFirstSubmitDate='2021-01-08' precedes ACTUAL startDate='2021-05-05' by 117 days, and resultsFirstPostDate='2021-04-14' publicly posted 21 days before the trial started. Cross-checking the actual 2025 OA publication (PMC12200015 / PMID 40575530) confirms the May-Nov 2021 timeline and matches the outcome means (Abduction diff 45.2°, Flexion diff 41.7°, VAS diff 3.3 vs 3.26), ruling out a simple 2021-year typo on startDate (Study History ?tab=history was not accessible via browse tool; plausible premature/placeholder 2021-01-08 results overwritten on 2022-04-29, still bypassed NLM QC on 2021-04-14). The record exhibits pervasive additional corruption: wrong 2009 RESULT PMID 20108851, 10 males in a FEMALE-only trial, age in 'weeks' (35.2), and AE numAtRisk=2/1 contradicting prose claiming zero AEs. [lit-4 audit]: Prior-art and downstream checks across PubMed (0 hits for NCT04701814; 0 citations of PMID 40575530), Europe PMC (1 hit = primary paper PMC12200015; 0 citations), arXiv (0 hits), and web found no published erratum/audit of the pre-start dates and 0 downstream contamination hits (sap-atlas.tune-ct.com only mirrors the protocol PDF). Mis-linked 2009 RESULT PMID 20108851 has 40 Europe PMC citations as an unrelated Turkish trial, not referencing NCT04701814."
+}

@@ -1,0 +1,59 @@
+{
+  "docket_id": "DK-19",
+  "invariant_id": "INV-AE",
+  "sub_rule": "event_group_affected_exceeds_at_risk",
+  "nct_ids": [
+    "NCT00329160"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-5",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:11Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00329160"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.adverseEventsModule.eventGroups[0]: {\"id\": \"EG000\", \"title\": \"Rosuvastatin\", \"description\": \"rosuvastatin 2.5 mg once daily; in those whose LDL-C remained \\\\>80 mg/dl after 4 weeks of treatment, the dosage could be titrated up to a maximum of 20 mg/day, which is the highest approved regimen by the Ministry of Health, Labor and Welfare of Japan. Subjects attended follow-up visits every 4 weeks over 76 weeks after starting treatment with rosuvastatin.\", \"seriousNumAffected\": 98, \"seriousNumAtRisk\": 213, \"otherNumAffected\": 588, \"otherNumAtRisk\": 214}",
+    "resultsSection.adverseEventsModule.frequencyThreshold: \"5\"; timeFrame: null; description: null; allCauseMortalityComment: null.",
+    "Exact Python recomputation across all 27 otherEvents terms: sum(numAffected)=588, max(numAffected)=69 (Nasopharyngitis), non-zero numEvents=0 — proving otherNumAffected=588 is the naive sum of per-term affected counts rather than unique participants affected (274.8% of 214 at risk).",
+    "Exact Python recomputation across all 61 seriousEvents terms: sum(numAffected)=98, max(numAffected)=21, non-zero numEvents=0 — proving seriousNumAffected=98 is likewise the naive sum of per-term affected counts (hidden because 98 <= 213 does not trigger affected_exceeds_at_risk).",
+    "MedDRA SOC miscoding observed simultaneously: 15 laboratory/vital-sign terms (e.g., \"Alanine Aminotransferase Increased\", \"Blood Creatine Phosphokinase Increased\", \"Gamma-Glutamyltransferase Increased\", \"Protein Urine Present\", \"Haemoglobin Decreased\") are filed under organSystem=\"Infections and infestations\" alongside Nasopharyngitis."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Protocol/design/flow audit on live NCT00329160 JSON: SINGLE_GROUP, NON_RANDOMIZED, ACTUAL enrollment=214, single flow arm FG000 (STARTED=214, COMPLETED=126, NOT COMPLETED=88), AE timeFrame=null, description=null, allCauseMortalityComment=null, frequencyThreshold='5'. Rules out crossover, sequential multi-epoch, maternal-infant dyad, and non-person-unit explanations.",
+    "Exact Python term-level recomputation: across all 27 otherEvents terms, sum(numAffected)=588 (matches EG000.otherNumAffected=588 exactly), max=69, nonzero numEvents=0, term numAtRisk={214}; across all 61 seriousEvents terms, sum(numAffected)=98 (matches EG000.seriousNumAffected=98 exactly), max=21, nonzero numEvents=0, term numAtRisk={213}. Proves naive sum-of-term-affected upload bug corrupting both non-serious (visible: 588>214) and serious (masked: 98<=213) summaries.",
+    "Checked AstraZeneca legacy XML SOC miscoding: 15/16 otherEvents terms under 'Infections and infestations' (all except 'Nasopharyngitis') are laboratory/vital-sign Investigations terms — same systematic AstraZeneca 2011-2012 XML bug seen in DK-21 (NCT00264004).",
+    "Verified tmp_inv-5/pmc3444370.xml directly: count('588')=0, count('adverse')=0, count('serious')=0; the single '98' match is HbA1c '5.92 ± 0.98%' and all 5 'event' matches are generic 'cardiac/cardiovascular events'.",
+    "Checked data/db/internal_witnesses.json: all 6 event_group_affected_exceeds_at_risk witnesses across ~617K studies come from 3 legacy 2011-2012 records (NCT00329160, NCT00264004 [AstraZeneca, 2012], NCT00452361 [Wyeth/Pfizer, 2012])."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC3444370",
+      "url": "https://europepmc.org/articles/PMC3444370",
+      "title": "High HbA1c levels correlate with reduced plaque regression during statin treatment in patients with stable coronary artery disease: results of the coronary atherosclerosis study measuring effects of rosuvastatin using intravascular ultrasound in Japanese subjects (COSMOS).",
+      "relevance": "Linked DERIVED publication (PMID 22831708, Cardiovasc Diabetol 2012) citing NCT00329160; OA full text contains 0 mentions of adverse/serious/588."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "19801853",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19801853/",
+      "title": "Effect of rosuvastatin on coronary atheroma in stable coronary artery disease: multicenter coronary atherosclerosis study measuring effects of rosuvastatin using intravascular ultrasound in Japanese subjects (COSMOS).",
+      "relevance": "Unlinked primary COSMOS trial publication (Circ J 2009;73(11):2110-7; 157 Europe PMC citations). None of the top 25 citing articles or web searches reference NCT00329160's corrupted 588/214 (274.8%) AE summary."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC12907296",
+      "url": "https://europepmc.org/articles/PMC12907296",
+      "title": "Lipid metabolism in homeostasis and disease.",
+      "relevance": "2026 review (PMID 41692800, Signal Transduct Target Ther) citing NCT00329160 in OA full text solely as an approved Phase IV hypercholesterolemia trial ID in a summary table — zero AE counts or 588 ingested (not contamination)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live AE summary corruption in NCT00329160 (COSMOS, AstraZeneca, Phase 4 single-group non-randomized rosuvastatin trial, actual enrollment=214, resultsFirstPostDate=2011-07-15). Event group EG000 reports otherNumAffected=588 with otherNumAtRisk=214 (+374 excess; 274.8% affected) and no crossover, dyad, or multi-period explanation (participantFlow has a single arm FG000, STARTED=214, COMPLETED=126, NOT COMPLETED=88). Exact summation reveals the exact upload bug mechanism: otherNumAffected (588) equals the exact sum of numAffected across all 27 otherEvents terms (with numEvents=0 on every term), and seriousNumAffected (98) likewise equals the exact sum of numAffected across all 61 seriousEvents terms (with numEvents=0 on every term) — a hidden double-counting error masked only because 98 <= seriousNumAtRisk=213. In addition, 15 laboratory/vital-sign terms are miscoded under organSystem='Infections and infestations'. Wave 1 database scan shows only 3 trials total (6 arm witnesses: NCT00329160, NCT00264004 [AstraZeneca, 2012], NCT00452361 [Wyeth/Pfizer, 2012]) fail event_group_affected_exceeds_at_risk — all legacy 2011-2012 uploads. The linked open-access subanalysis (PMC3444370 / PMID 22831708) contains zero mentions of adverse events or 588. Lit-3 audit: no prior errata or audit paper documents EG000 otherNumAffected=588 (or hidden seriousNumAffected=98 / SOC miscoding). Checked PubMed (1 exact NCT hit: PMID 22831708, 28 EPMC citations; primary paper PMID 19801853, 157 EPMC citations), Europe PMC OA (2 hits: PMC3444370 and PMC12907296 — latter lists only the NCT ID in a rosuvastatin table, 0 AE counts), arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). Verdict remains CONFIRMED_CORRUPTION (no verified peer-reviewed/arXiv/regulatory contamination)."
+}

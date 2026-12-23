@@ -1,0 +1,88 @@
+{
+  "docket_id": "DK-10",
+  "invariant_id": "INV-AE",
+  "sub_rule": "frechet_upper_bound_violated",
+  "nct_ids": [
+    "NCT00444600"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:26Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00444600"
+  ],
+  "verbatim_evidence": [
+    "NCT00444600 adverseEventsModule.eventGroups[1] (EG001): {\"id\": \"EG001\", \"title\": \"Ranibizumab + Prompt Laser\", \"description\": \"0.5 mg intravitreal ranibizumab plus prompt (within 3-10 days after injection) focal/grid photocoagulation\", \"seriousNumAffected\": 46, \"seriousNumAtRisk\": 131, \"otherNumAffected\": 97, \"otherNumAtRisk\": 97}",
+    "NCT00444600 adverseEventsModule metadata: frequencyThreshold='5', timeFrame='1 Year', description='All ocular adverse events are listed under treatment group drug. Participants with a systemic adverse event with two study eyes are listed under the sham/ranibizumab or triamcinolone combination.'",
+    "Exact recount across all 112 seriousEvents entries (0 duplicate (organSystem, term) pairs, 0 missing EG001 entries, 79 zero-count terms, 33 non-zero terms, assessmentType='NON_SYSTEMATIC_ASSESSMENT'): sum(EG001.numAffected) = 45 < seriousNumAffected = 46 (deficit = 1). Non-zero terms: Anemia=1, Arrhythmia=1, Arterial bypass operation=1, Cardiac failure=1, Cardiac failure congestive=8, Cellulitis=2, Coronary arterial stent insertion=1, Coronary artery disease=1, Death=1, Facial bones fracture=1, Fracture=1, Heart rate irregular=1, Hypotension=1, Oedema peripheral=1, Osteomyelitis=1, Peripheral vascular disorder=1, Pneumonia=1, Pulmonary oedema=1, Renal failure=3, Renal failure chronic=1, Syncope=2, Endophthalmitis=1, Arthralgia=1, Atrial fibrillation=1, Anxiety=1, Boneneoplasm malignant=1, Bradycardia=1, Lung cancer metastatic=1, Lymphoedema=1, Migraine=2, Renal failure acute=1, Salivary gland disorder=1, Joint Injury=1.",
+    "Corroborating AE module integrity defects on NCT00444600: (1) otherNumAffected == otherNumAtRisk in all 4 non-zero arms (EG000: 139/139, EG001: 97/97, EG002: 105/105, EG003: 145/145; EG004-EG006: 0/0); (2) seriousEvents typos ('Myocardial infacrtion', 'Boneneoplasm malignant'); (3) Death term totals 9 across EG000-EG006 (EG001=1) vs 17 deaths in participantFlow dropWithdraws (FG000=7, FG001=5, FG002=3, FG003=2; eye-level) and 13 1-year vascular deaths in outcomeMeasures[17] (OG000=4, OG001=7, OG002=2).",
+    "Linked RESULT PMC full text PMID 20427088 (Ophthalmology 2010;117(6):1064-1077) tabulates 'Summary of all Systemic Adverse Events through 2 Years of Follow-up*' with pooled treatment denominators (Sham N=319, Ranibizumab N=710, Triamcinolone N=369, Sham/Ranibizumab N=321, Sham/Triamcinolone N=109), rather than 1-year arm-level EG001 (N=131), so the exact missing/under-counted 1-year SAE term cannot be recovered from the paper table alone.",
+    "Literature & contamination audit (lit-2): checked 3 PubMed NCT hits (36774994, 21571677, 20008710), 7 Europe PMC OA NCT hits (incl. PMC3612765), top 25 citations each of PMIDs 20427088 (1,014 total), 22999634 (258), 25439614 (253), and 26802783 (97), 0 arXiv hits, and web/PMC/GitHub/HuggingFace searches for '46'/'131'/'Boneneoplasm'/'infacrtion'. No prior erratum, audit, or downstream ingestion of EG001 seriousNumAffected=46 found."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked Wave 1 parser blind spot in src/ct_verify/invariants/inv_ae.py:38 (skips numAffected when numAtRisk is non-int): recomputed sum(numAffected) across ALL 112 seriousEvents rows ignoring numAtRisk. Zero missing or non-int stats exist, zero duplicate (organSystem, term) pairs exist, 33 non-zero + 79 zero rows present, and EG001 sum(numAffected)=45 < seriousNumAffected=46 (deficit=1); outcome=attack FAILED, violation confirmed.",
+    "Checked frequencyThreshold truncation: frequencyThreshold='5' applies solely to otherEvents (FDAAA requires complete seriousEvents reporting regardless of threshold), and seriousEvents actually contains 79 zero-count rows and single-event (count=1) rows across all arms; outcome=attack FAILED.",
+    "Checked two-study-eye allocation rule in adverseEventsModule.description ('Participants with a systemic adverse event with two study eyes are listed under the sham/ranibizumab or triamcinolone combination.'): even if a bilateral participant's SAE row were moved from EG001 to EG004-EG006, leaving EG001.seriousNumAffected=46 while EG001 term rows sum to 45 is still an irreconcilable table contradiction; outcome=attack FAILED.",
+    "Checked otherEvents leakage/confusion: EG001 otherNumAffected=97 == otherNumAtRisk=97 (18 separate rows, sum=175); all other arms EG000-EG006 satisfy Frechet upper bound (EG000 53<=55, EG002 41<=42, EG003 57<=61, EG004 21<=21, EG005 20<=22, EG006 12<=12). Red-team caveat on inv-3's corroborating death note: PF dropWithdraws=17 is eye-level (bilateral patients double-counted) and OM[17]'s 13 vascular deaths may map to cause-specific MedDRA terms (e.g. Cardiac failure congestive) rather than 'Death', so only the EG001 46>45 Frechet violation is strictly airtight; outcome=attack FAILED on primary rule.",
+    "Checked live CT.gov API v2 status (2026-12-23, lastUpdatePostDate=2019-10-07, studyFirstPostDate ESTIMATED 2007-03-08), Wave 1 DuckDB cohort spread (28 frechet_upper_bound_violated witnesses evenly distributed 2011-2025, ruling out a single-year migration bug), and web search for NCT00444600 errata (none found); outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "20427088",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20427088/",
+      "title": "Randomized trial evaluating ranibizumab plus prompt or deferred laser or triamcinolone plus prompt laser for diabetic macular edema.",
+      "relevance": "Primary 1-year/2-year DRCR.net Protocol I report (PMC full text checked via BioC); reports pooled 2-year systemic AE table rather than 1-year EG001 arm-level counts."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "22999634",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22999634/",
+      "title": "Intravitreal ranibizumab for diabetic macular edema with prompt versus deferred laser treatment: three-year randomized trial results.",
+      "relevance": "Linked 3-year follow-up RESULT report (PMC full text checked); no 1-year EG001 serious AE total table."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "25439614",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25439614/",
+      "title": "Intravitreal Ranibizumab for diabetic macular edema with prompt versus deferred laser treatment: 5-year randomized trial results.",
+      "relevance": "Linked 5-year prompt vs deferred laser RESULT report (PMC full text checked); no 1-year EG001 serious AE total table."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "26802783",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26802783/",
+      "title": "Five-Year Outcomes of Ranibizumab With Prompt or Deferred Laser Versus Laser or Triamcinolone Plus Deferred Ranibizumab for Diabetic Macular Edema.",
+      "relevance": "Linked 5-year 4-arm RESULT report (PMC full text checked); no 1-year EG001 serious AE total table."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC3612765",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3612765/",
+      "title": "Current treatments in diabetic macular oedema: systematic review and meta-analysis.",
+      "relevance": "BMJ Open 2013 systematic review & meta-analysis (PMID 23457327, doi:10.1136/bmjopen-2012-002269); searched ClinicalTrials.gov for ongoing research (July 2012) and extracted DRCR.net trial data from publications, not EG001 seriousNumAffected=46."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "36774994",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36774994/",
+      "title": "Baseline Diabetic Retinopathy Severity and Time to Diabetic Macular Edema Resolution with Ranibizumab Treatment: A Meta-Analysis.",
+      "relevance": "Ophthalmol Retina 2023 IPD meta-analysis (doi:10.1016/j.oret.2023.02.003) including DRCR.net Protocol I (NCT00444600); evaluates DME resolution time, not 1-year EG001 serious AE counts."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "20008710",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20008710/",
+      "title": "Risk of endophthalmitis after intravitreal drug injection when topical antibiotics are not required: the diabetic retinopathy clinical research network laser-ranibizumab-triamcinolone clinical trials.",
+      "relevance": "Arch Ophthalmol 2009 safety report citing NCT00444600 and NCT00445003 (doi:10.1001/archophthalmol.2009.304); evaluates endophthalmitis incidence only, no mention of EG001 46/131 serious AE mismatch."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed hard Fréchet upper-bound (union-bound) violation on live NCT00444600: in arm EG001 ('Ranibizumab + Prompt Laser', seriousNumAtRisk=131), seriousNumAffected=46 exceeds the sum of numAffected across all 112 listed seriousEvents terms (33 non-zero terms summing to 45, 79 zero terms, 0 missing entries, 0 duplicates). Because seriousEvents has no frequency threshold (frequencyThreshold='5' applies only to otherEvents), at least one affected participant is missing from the term table or seriousNumAffected is mis-entered (+1). The record also shows seriousNumAtRisk totaling 691 participants alongside unusual otherNumAffected==otherNumAtRisk in EG000-EG003, MedDRA term typos, and lower 'Death'-term counts in seriousEvents (9) than in participantFlow (17 eyes, which can double-count bilateral patients) and OM[17] (13 1-year vascular deaths, some possibly coded under cause-specific MedDRA terms)."
+}

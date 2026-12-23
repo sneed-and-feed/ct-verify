@@ -1,0 +1,66 @@
+{
+  "docket_id": "DK-06",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "negative_ratio_estimate",
+  "nct_ids": [
+    "NCT01958671"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-2",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:32Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01958671"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[11].title = \"Change From Baseline in DBP at Week 26\" (type=\"SECONDARY\", paramType=\"LEAST_SQUARES_MEAN\", unitOfMeasure=\"mmHg\")",
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[11].analyses[0]: {\"groupIds\": [\"OG000\", \"OG002\"], \"nonInferiorityType\": \"SUPERIORITY_OR_OTHER\", \"pValue\": \"0.039\", \"pValueComment\": \"Nominal p-value\", \"statisticalMethod\": \"Constrained longitudinal data analysis\", \"statisticalComment\": \"Fixed effects for treatment, time, prior anti-hyperglycemic medication, baseline eGFR and the interaction of time by treatment.\", \"paramType\": \"Odds Ratio (OR)\", \"paramValue\": \"-1.80\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"-3.51\", \"ciUpperLimit\": \"-0.09\"}",
+    "Sibling analysis outcomeMeasures[11].analyses[1] (OG001 vs OG002) uses the identical cLDA model with \"paramType\": \"Difference in least squares means\", \"paramValue\": \"-0.37\", \"ciLowerLimit\": \"-2.09\", \"ciUpperLimit\": \"1.35\", \"pValue\": \"0.669\".",
+    "Group-level measurements confirm linear difference in mmHg, NOT log-odds or ratio: OG000 (Ertugliflozin 5 mg, n=156) = -2.52 [-3.65, -1.40]; OG001 (Ertugliflozin 15 mg, n=152) = -1.10 [-2.24, 0.05]; OG002 (Placebo, n=152) = -0.72 [-2.05, 0.60]. Exact diff OG000 - OG002 = -2.52 - (-0.72) = -1.80 mmHg. Normal check: midpoint=-1.800, halfwidth=1.710, approx SE=0.8724, z=-2.0632, two-sided p=0.0391 (matches reported p=0.039).",
+    "Across all 18 analyses in NCT01958671, paramType counts are: 'Difference in least squares means' (11), 'Difference in percentage' (4), 'Odds Ratio (OR)' (3: two legitimate logistic-regression ORs in binary om[5] HbA1c <7%, plus the mis-coded om[11].analyses[0]). No estimateComment or moreInfoModule.limitationsAndCaveats present.",
+    "Linked RESULT paper PMID 28116776 (Diabetes Obes Metab 2017; doi:10.1111/dom.12888; not OA in Europe PMC) reports HbA1c, FPG, 2-hr PPG, body weight, and SBP (no negative OR); pooled 3-trial BP paper PMID 31064361 / PMC6503446 (Cardiovasc Diabetol 2019; doi:10.1186/s12933-019-0856-7) reports DBP as placebo-adjusted LS mean difference in mmHg (5 mg: -1.8 mmHg [-2.7, -0.9]; 15 mg: -1.6 mmHg [-2.5, -0.7])."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Tested log-OR / log-scale hypothesis: KILLED — OM[11] is 'Change From Baseline in DBP at Week 26' with unit='mmHg', paramType='LEAST_SQUARES_MEAN', statisticalMethod='Constrained longitudinal data analysis' (cLDA, NOT logistic regression); exact group-mean subtraction yields OG000-OG002 = -2.52 - (-0.72) = -1.80 mmHg, and normal approximation gives SE=(3.51-0.09)/(2*1.96)=0.8725, z=-2.0631, two-sided p=0.0391 matching reported p=0.039.",
+    "Tested relative-risk-reduction / percentage-change / estimateComment / limitationsAndCaveats explanations: NONE present (no estimateComment, no limitationsAndCaveats, unit is mmHg).",
+    "Tested systematic template mis-coding across all 18 analyses in NCT01958671: 11 are 'Difference in least squares means', 4 'Difference in percentage', 2 legitimate logistic-regression 'Odds Ratio (OR)' entries on binary OM[5] (HbA1c <7%: OR=3.59 and 6.77, p<0.001), and ONLY OM[11].analyses[0] is mis-coded as 'Odds Ratio (OR)' while its identical sibling OM[11].analyses[1] (OG001-OG002=-0.38 vs -0.37) uses 'Difference in least squares means'.",
+    "Checked linked RESULT PMID 28116776 abstract (tmp_inv-2/pm_28116776.json): confirmed 'odds' refers exclusively to binary HbA1c <7.0%, and '-1.80' is absent from the abstract; pooled BP paper PMID 31064361 / PMC6503446 reports DBP in mmHg LS mean difference. Corruption survives all attacks."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "28116776",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28116776/",
+      "title": "Phase III, efficacy and safety study of ertugliflozin monotherapy in people with type 2 diabetes mellitus inadequately controlled with diet and exercise alone.",
+      "relevance": "Linked RESULT publication for NCT01958671 (VERTIS MONO, N=461); not OA in Europe PMC."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC6503446",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6503446/",
+      "title": "Effect of ertugliflozin on blood pressure in patients with type 2 diabetes mellitus: a post hoc pooled analysis of randomized controlled trials.",
+      "relevance": "Derived pooled BP analysis (PMID 31064361) including NCT01958671; confirms DBP effect is reported as placebo-adjusted LS mean difference in mmHg, not Odds Ratio."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT01958671",
+      "url": "https://clinicaltrials.gov/study/NCT01958671",
+      "title": "Efficacy and Safety Study of Ertugliflozin Monotherapy in Participants With Type 2 Diabetes Mellitus Inadequately Controlled With Diet and Exercise Alone (MK-8835-003)",
+      "relevance": "Live ClinicalTrials.gov record displaying impossible negative Odds Ratio (OR) = -1.80 [-3.51, -0.09] on continuous DBP outcome."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC11444800",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11444800/",
+      "title": "Efficacy and Safety of Ertugliflozin Compared to Placebo in Patients With Type 2 Diabetes: An Updated Systematic Review and Meta-Analysis.",
+      "relevance": "2024 meta-analysis (PMID 39354951, doi:10.1155/2024/5553327) including NCT01958671; lit-1 confirmed it pools DBP as continuous MD (-1.09 mmHg [-1.45, -0.74] for 5 mg; -1.28 mmHg [-1.91, -0.64] for 15 mg), not the corrupted OR=-1.80."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed ClinicalTrials.gov schema/label corruption in Merck Sharp & Dohme Phase 3 trial NCT01958671 (VERTIS MONO, N=461). Secondary continuous outcome 'Change From Baseline in DBP at Week 26' (mmHg, cLDA) reports paramType='Odds Ratio (OR)' with paramValue='-1.80' and 95% CI [-3.51, -0.09] (p=0.039). Arithmetic (-2.52 - (-0.72) = -1.80 mmHg, z=-2.063, p=0.0391) and sibling analyses[1] ('Difference in least squares means', -0.37) prove this is a dropdown mis-coding of a linear LS mean difference as an Odds Ratio, not a log-OR or risk reduction. lit-1 audit (PubMed, 24 Europe PMC OA hits, arXiv, and web searches, incl. full-text checks of PMC5969239, PMC6503446, and 2024 meta-analysis PMC11444800) found no prior-art erratum/audit and no downstream contamination propagating Odds Ratio=-1.80."
+}

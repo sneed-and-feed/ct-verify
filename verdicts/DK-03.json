@@ -1,0 +1,63 @@
+{
+  "docket_id": "DK-03",
+  "invariant_id": "INV-FLOW",
+  "sub_rule": "started_exceeds_actual_enrollment",
+  "nct_ids": [
+    "NCT02100631"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:35Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT02100631",
+    "https://clinicaltrials.gov/api/v2/studies/NCT02094586"
+  ],
+  "verbatim_evidence": [
+    "NCT02100631 enrollmentInfo: {\"count\": 398, \"type\": \"ACTUAL\"}",
+    "NCT02100631 participantFlowModule.preAssignmentDetails: This study included healthy volunteers (46 - 64 years) who were not previously immunized against cholera. A total of 398 subjects randomized, of which 299 received study treatment and 99 received placebo. A total of 36 subjects from the treatment group continued in the Immune Sub-study population.\n\nThe historical control subjects are not included in the protocol enrollment number for PXVX-VC-200-005. They are solely a comparator population.",
+    "NCT02100631 armGroups[2] (Historical Control): label='Historical Control: Adults Aged 18-45', type='OTHER', description='This arm consists of historical data from subjects who received a single dose of PXVX0200 in study PXVX-VC-200-004. The data was included in study PXVX-VC-200-005 as a comparator bridging population for the Day 11 seroconversion. NCT02094586 PubMed ID:29317118'",
+    "NCT02100631 participantFlowModule.periods[0].milestones[0] (STARTED): FG000=299 (PXVX0200 in Older Adults), FG001=99 (Placebo in Older Adults), FG002=2688 (Historical Control: Adults Aged 18-45). 299 + 99 = 398 (exact match to ACTUAL enrollment=398); 299 + 99 + 2688 = 3086.",
+    "NCT02100631 adverseEventsModule.eventGroups: only EG000 (296 at risk) and EG001 (99 at risk) are included (total 395 treated older adults; historical control excluded from AEs).",
+    "NCT02094586 (PXVX-VC-200-004, PMID 29317118) OM[1] 'SVA Seroconversion at Day 11' denoms: OG000 (Lot A)=892, OG001 (Lot B)=887, OG002 (Lot C)=909 -> 892 + 887 + 909 = 2688 (exact match to FG002=2688 in NCT02100631).",
+    "PMID 30772070 abstract: 'We evaluated CVD 103-HgR (PXVX0200) in adults age 46-64, compared them to previously studied adults age 18-45, and studied age-related immunogenicity across adults 18-64 years of age. ... 2979 volunteers received vaccine, including 291 age 45-64.' (291 + 2688 = 2979 exact match!).",
+    "Z3 proof replay of witnesses/INV-FLOW-000890.smt2 returned unsat (core=5: obs_started_p0_FG002, bnd_sum_started_le_enrollment, obs_started_p0_FG001, obs_enrollment_actual, obs_started_p0_FG000).",
+    "NCT02100631 OM[0] ('Seroconversion Rate at Day 11') denoms: OG000=291, OG001=2687; OM[1] ('Geometric Mean Titer (GMT)') denoms: OG000=291, OG001=2688, OG002=99 — reconciling PMID 30772070's '291 age 45-64' with FG000=299 randomized / EG000=296 treated / 291 immunogenicity-evaluable."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Re-checked live NCT02100631 participantFlowModule.periods[0] milestone conservation for all 3 groups: FG000 292+7=299, FG001 95+4=99, FG002 2688+0=2688 (all conserved), and FG000+FG001=299+99=398 matching ACTUAL enrollmentInfo.count=398 exactly.",
+    "Checked whether FG002 (2688) leaks into adverseEventsModule: NO — eventGroups contains only EG000 (296 at risk) and EG001 (99 at risk), totaling 395 treated older adults; preAssignmentDetails explicitly states 'The historical control subjects are not included in the protocol enrollment number for PXVX-VC-200-005. They are solely a comparator population.'",
+    "Cross-checked FG002=2688 against source trial NCT02094586 OM[1] denoms (892+887+909=2688 exact match) and NCT02100631 OM[0] (OG000=291, OG001=2687) / OM[1] (OG000=291, OG001=2688, OG002=99) vs linked PMID 30772070 abstract ('2979 volunteers received vaccine, including 291 age 45-64'; 291+2688=2979). Note minor non-blocking prose discrepancies: briefTitle says 'PXVX200', armGroups[0] says '> 2x10^8 CFU' vs abstract '1 x 10^9 CFU', and abstract says 'age 45-64' vs preAssignmentDetails '46 - 64 years'.",
+    "Confirmed Z3 replay remains unsat_verified strictly because smt_flow.py checks sum(STARTED) <= EnrollmentCount without excluding explicitly declared external historical-control comparator arms. Downgrade to DOWNGRADED_PROTOCOL_EXPLAINED holds."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "30772070",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30772070/",
+      "title": "Age-related immunogenicity and reactogenicity of live oral cholera vaccine CVD 103-HgR in a randomized, controlled clinical trial.",
+      "relevance": "Linked RESULT publication for NCT02100631 confirming 291 older adults + 2688 previously studied adults age 18-45 = 2979 vaccinated."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "29317118",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29317118/",
+      "title": "Safety and immunogenicity of single-dose live oral cholera vaccine strain CVD 103-HgR in healthy adults age 18-45.",
+      "relevance": "Source publication for historical comparator arm FG002 (NCT02094586 / PXVX-VC-200-004, 3146 enrolled, 2795 vaccine recipients, 2688 IEP)."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT02094586",
+      "url": "https://clinicaltrials.gov/study/NCT02094586",
+      "title": "A Phase 3 Lot to Lot Consistency Study of Live Oral Cholera Vaccine, PXVX0200 in Healthy Adults",
+      "relevance": "Source ClinicalTrials.gov record for FG002; Day 11 SVA evaluable vaccine counts 892 + 887 + 909 sum exactly to 2688."
+    }
+  ],
+  "regression_test_needed": "Optional Wave 1 enhancement (src/ct_verify/logic/smt_flow.py): recognize and exclude arm/flow groups explicitly labeled 'Historical Control' / 'comparator bridging population' / 'external control' from the Period 0 STARTED <= ACTUAL EnrollmentCount sum.",
+  "summary": "DOWNGRADED_PROTOCOL_EXPLAINED: Although Z3 replay of witnesses/INV-FLOW-000890.smt2 validly confirms unsat for 299 + 99 + 2688 <= 398, the discrepancy is 100% explained by protocol design and verbatim registry documentation. NCT02100631 enrolled 398 older adults (FG000=299 PXVX0200, FG001=99 Placebo; 299+99=398 exact match). FG002 (2688) is explicitly labeled 'Historical Control: Adults Aged 18-45', with preAssignmentDetails stating verbatim: 'The historical control subjects are not included in the protocol enrollment number for PXVX-VC-200-005. They are solely a comparator population.' Cross-checking the cited source trial NCT02094586 (PXVX-VC-200-004, PMID 29317118) confirms 892+887+909 = 2688 evaluable vaccine recipients across Lots A-C, and linked RESULT paper PMID 30772070 confirms 291 + 2688 = 2979 vaccinated subjects across both cohorts. Note that NCT02100631's briefTitle says 'PXVX200' and armGroups[0] says '> 2x10^8 CFU' vs participantFlow '> 1x10^9 CFU' (minor protocol-text inconsistency, unrelated to DK-03)."
+}

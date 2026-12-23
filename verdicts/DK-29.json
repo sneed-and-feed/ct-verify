@@ -1,0 +1,52 @@
+{
+  "docket_id": "DK-29",
+  "invariant_id": "INV-BASE",
+  "sub_rule": "grim_percentage_infeasible",
+  "nct_ids": [
+    "NCT03092791"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-8",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:12Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT03092791"
+  ],
+  "verbatim_evidence": [
+    "NCT03092791 resultsSection.baselineCharacteristicsModule.denoms[0] (top-level Randomized set, fetched 2026-12-23T03:02:12Z): {'BG000': '20', 'BG001': '20', 'BG002': '30', 'BG003': '30', 'BG004': '60', 'BG005': '60', 'BG006': '60', 'BG007': '60', 'BG008': '340'}. participantFlowModule.periods[0].milestones[STARTED] confirms the identical enrollment counts (FG002=30, FG003=30, FG004..FG007=60).",
+    "NCT03092791 resultsSection.baselineCharacteristicsModule.measures[9] ('Baseline Seropositivity', paramType='NUMBER', unitOfMeasure='percentage of participants seropositive', description='Seropositivity defined as the percentage of participants with antibody titers ≥ 8.', populationDescription=\"Randomized set included all randomized participants. Number analyzed is the number of participants with data available for analysis at the given timepoint. Data are reported for 'Toddler Lead-in Cohort and Infant Dose Ranging Cohort'.\"), classes[0] ('Sabin Type 1'): class.denoms={'BG000': '0', 'BG001': '0', 'BG002': '27', 'BG003': '26', 'BG004': '30', 'BG005': '30', 'BG006': '21', 'BG007': '26', 'BG008': '160'} and measurements={'BG002': '90.0', 'BG003': '86.7', 'BG004': '50.0', 'BG005': '50.0', 'BG006': '35.0', 'BG007': '43.3', 'BG008': '59.16'}.",
+    "Exact GRIM proof for BG002 Sabin Type 1 (pct='90.0', class.denom=27): 24/27 = 88.888889% (-1.11 pp) and 25/27 = 92.592593% (+2.59 pp); no integer k in [0, 27] yields 90.0% even with 0.05 pp truncation slack. Using top-level denom=30 yields 27/30 = 90.0% exact.",
+    "Systematic numerator-entered-as-denominator bug across ALL 6 classes x 6 active arms (36/36 cells): every single cell satisfies round(100 * class.denom / top.denom, 1) == reported_pct, causing 33/36 cells to fail exact GRIM feasibility when evaluated against class.denom (e.g., Sabin Type 2 BG002: 28/30=93.3% entered with denom=28; Salk Type 3 BG005: 9/60=15.0% entered with denom=9). Measures[0..8] correctly place 30/60/340 in class.denoms.",
+    "Second corruption in BG008 ('Total') across ALL 6 classes: BG008 reports the unweighted mean of the 6 unequal-size arm percentages (N=30,30,60,60,60,60) truncated to 2 decimals instead of pooled sum(k)/300, inflating Total seropositivity by +3.59 to +9.49 percentage points (Simpson's-paradox aggregation error): Sabin Type 1: 59.16% vs 160/300=53.33% (+5.83 pp); Sabin Type 2: 75.26% vs 215/300=71.67% (+3.59 pp); Sabin Type 3: 50.26% vs 126/300=42.00% (+8.26 pp); Salk Type 1: 54.45% vs 138/300=46.00% (+8.45 pp); Salk Type 2: 58.61% vs 155/300=51.67% (+6.94 pp); Salk Type 3: 44.16% vs 104/300=34.67% (+9.49 pp).",
+    "Unlinked primary OA publication PMC7347011 / PMID 32563609 (Vaccine 2020;38(33):5313-5323, DOI 10.1016/j.vaccine.2020.05.081; NCT03092791 referencesModule is null) Table 1 reports the Per Protocol population (toddlers N=27, 29; infants N=56, 47, 54, 55), e.g. Sabin type 1: 24 (88.9%), 25 (86.2%), 29 (51.8%), 24 (51.1%), 19 (35.2%), 23 (41.8%), and prose reports infant baseline seropositivity '44.8%, 67.9% and 30.2%' for Sabin types 1-3 (95/212, 144/212, 64/212) and '33.5%, 42.5% and 20.3%' for Salk types 1-3 (71/212, 90/212, 43/212) — confirming CT.gov's arm percentages belong to the Randomized set (N=30/60) while class.denoms erroneously store the seropositive numerators."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked 'Wave 1 picked wrong denominator / valid evaluable subgroup' hypothesis on tmp_inv-8/NCT03092791.json: refuted — inv_base.py correctly prioritizes class.denoms per CT.gov schema, 90.0% is mathematically impossible over N=27 (24/27=88.89%, 25/27=92.59%, even with 0.05 pp slack), and independently recomputing all 36/36 active arm-by-strain cells in measures[9] matches round(100*class.denom/top.denom, 1) exactly (33/36 fail GRIM with 0.05 pp slack).",
+    "Independently recomputed all 6/6 BG008 Total cells: verified every single one equals floor(100 * mean(6 unequal-arm pcts)) / 100 (59.16, 75.26, 50.26, 54.45, 58.61, 44.16) vs true pooled sum(k)/300 (53.33, 71.67, 42.00, 46.00, 51.67, 34.67; +3.59 to +9.49 pp inflation). Also audited measures[0..8] and confirmed their denom differences (measures[0,1,2,8]) are legitimate cohort splits (BG000/1 adults in years, BG002/3 toddlers in months, BG004..7 infants in weeks), isolating the numerator-as-denom bug strictly to measures[9].",
+    "Cross-checked tmp_inv-8/PMC7347011.xml prose verbatim ('44.8%, 67.9% and 30.2%' and '33.5%, 42.5% and 20.3%', citing NCT03092791); Table 1 cell '24 (88.9%)' was not present in Europe PMC markdown or search index (note for verifier if checking publisher PDF). Verdict CONFIRMED_CORRUPTION survives all attacks.",
+    "[verifier]: Directly browsed PMC7347011 full text on pmc.ncbi.nlm.nih.gov and verified Table 1 verbatim ('Baseline seropositivity n (%) | Sabin type 1: 24 (88.9), 25 (86.2), 29 (51.8), 24 (51.1), 19 (35.2), 23 (41.8)'), resolving red-4's markdown-snippet note; independently re-verified 36/36 numerator-as-denom exact matches (33/36 GRIM fails) and 6/6 unweighted-mean BG008 inflations on live NCT03092791 JSON."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC7347011",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7347011/",
+      "title": "Safety and immunogenicity of experimental stand-alone trivalent, inactivated Sabin-strain polio vaccine formulations in healthy infants: A randomized, observer-blind, controlled phase 1/2 trial.",
+      "relevance": "Unlinked primary results paper for NCT03092791 (PMID 32563609, DOI 10.1016/j.vaccine.2020.05.081); Table 1 reports Per Protocol baseline seropositivity (N=27/29 toddlers, 56/47/54/55 infants), confirming CT.gov measures[9] mixes Randomized set percentages with numerator counts entered into class.denoms and unweighted averages in BG008 Total."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC13582391",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13582391/",
+      "title": "Safety of Sabin-derived inactivated poliovirus vaccine in adult booster recipients: a systematic review and meta-analysis.",
+      "relevance": "PMID 42755970 (Front Public Health 2026, DOI 10.3389/fpubh.2026.1883550); cites PMID 32563609 (adult cohort only). Audited clean: Table 1 lists Cramer et al. Baseline seropositivity as 'Not reported' and did not ingest NCT03092791 measures[9] corrupted toddler/infant percentages."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed dual data-entry corruption in live NCT03092791 (Takeda IPV-102, TAK-195, results posted 2020-01-31) baselineCharacteristicsModule.measures[9] ('Baseline Seropositivity'). First, across 36/36 active arm-by-strain cells (Sabin/Salk Types 1-3, BG002-BG007), Takeda entered the seropositive NUMERATOR count k (e.g., 27) into class.denoms ('Number Analyzed') instead of the Randomized set denominator N (30 or 60 from top-level bc.denoms), yielding 36/36 exact matches to round(100*class.denom/top.denom, 1) and causing 33/36 cells to fail exact GRIM feasibility (BG002 Sabin Type 1: 90.0% infeasible for N=27). Second, across all 6/6 strains, the BG008 'Total' row reports the unweighted average of the 6 unequal-size arm percentages truncated to 2 decimals rather than pooled sum(k)/300, inflating Total baseline seropositivity by +3.59 to +9.49 percentage points (e.g., 59.16% vs 53.33% for Sabin Type 1; 44.16% vs 34.67% for Salk Type 3). Note also that primary publication PMID 32563609 / PMC7347011 is unlinked in referencesModule (null). [lit-4 audit]: No prior erratum/audit names NCT03092791 (general GRIM methodology by Brown & Heathers is non-specific). PubMed (0 hits for NCT03092791; 7 citing PMID 32563609), Europe PMC (12 citing PMID 32563609, incl. 2026 SR/MA PMC13582391 / PMID 42755970), arXiv (0 hits), and web checks found 0 downstream ingestion of the corrupted 90.0% (N=27) or BG008 Total values (59.16%, 44.16%); PMC13582391 Table 1 lists Cramer et al. adult baseline seropositivity as 'Not reported'."
+}

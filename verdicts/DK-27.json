@@ -1,0 +1,68 @@
+{
+  "docket_id": "DK-27",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "nct_ids": [
+    "NCT03074643",
+    "NCT03819478"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-7",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:51Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT03074643",
+    "https://clinicaltrials.gov/api/v2/studies/NCT03819478"
+  ],
+  "verbatim_evidence": [
+    "NCT03074643 (fetched 2026-12-23T03:02:49Z): orgStudyIdInfo.id='IRB00038668', secondaryId='R01AG050656' (NIH), PI='Denise Houston, PhD', briefTitle='Utilizing Protein During Weight Loss to Impact Physical Function', startDate='2017-05-03', primaryCompletionDate='2022-04-28', completionDate='2022-04-28', resultsFirstSubmitDate='2023-04-24', resultsFirstPostDate='2023-05-22', enrollmentInfo={'count': 187, 'type': 'ACTUAL'}, PF STARTED={'FG000': 62, 'FG001': 62, 'FG002': 63}.",
+    "NCT03819478 (fetched 2026-12-23T03:02:51Z): orgStudyIdInfo.id='IRB00038668-A', secondaryIds=['IRB00038668' (Wake Forest University IRB), 'K25AG058804' (NIH)], PI='Ashley Weaver, PhD', briefTitle='Utilizing Protein During Weight Loss to Impact Physical Function and Bone', startDate='2017-05-03', primaryCompletionDate='2022-04-28', completionDate='2022-04-28', resultsFirstSubmitDate='2023-11-27', resultsFirstPostDate='2024-01-19', enrollmentInfo={'count': 187, 'type': 'ACTUAL'}, PF STARTED={'FG000': 62, 'FG001': 62, 'FG002': 63}.",
+    "NCT03819478 protocolSection.descriptionModule.briefSummary verbatim: 'This study is an ancillary study to the Utilizing Protein During Weight Loss to Impact Physical Function (UPLIFT) trial (NCT03074643) to evaluate the effects of diet composition (i.e., amount of protein and carbohydrate) during a 6-month weight loss intervention and 12-months of follow-up on bone phenotypes in obese older adults.'",
+    "NCT03819478 resultsSection.adverseEventsModule.eventGroups[0].description verbatim: 'Subjects receiving the following interventions in the parent trial (NCT03074643): Lower protein / higher CHO diet for the 6-month weight loss phase...' (same explicit parent-trial NCT03074643 attribution appears in EG001 and EG002).",
+    "Exact AE table comparison: Both records report identical 21 seriousEvents and 5 otherEvents (exact match across term, organSystem, assessmentType, numEvents, numAffected, numAtRisk; total deaths=0, serious=18, other=42, atRisk=187 across 62/62/63; AE fingerprint 'af4577b25a4edb46f151832a', 35 non-zero rows; both even retain typo 'transurethral resection of prostrate'). Minor schema diff: NCT03074643 sets sourceVocabulary='MedDRA', whereas NCT03819478 omits sourceVocabulary and re-orders terms.",
+    "Distinct scientific outcomes confirm separate ancillary registration rather than unmerged duplicate: NCT03074643 has 7 physical-function/body-composition outcomes (OM fingerprint '203eee3a34d0456cd006c1d4', 35 rows; primary='Change in Expanded Short Physical Performance Battery Score'), whereas NCT03819478 has 10 CT bone-phenotype outcomes (OM fingerprint '8919b059eeccef957ff0087f', 40 rows; primary='18-month Change From Baseline in Total Hip Trabecular Volumetric Bone Mineral Density Assessed by Computed Tomography (CT) in mg/cm^3').",
+    "Europe PMC OA search for (NCT03074643 OR NCT03819478) returned 4 records including PMID 41553490 / PMC12956928 (Osteoporos Int 2026 Feb;37(2), co-authored by Weaver AA and Houston DK, N=187, RecProt / 6-mo HiProt / 18-mo HiProt)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked 'unmerged duplicate registration' hypothesis by diffing outcomes, participantFlow, baseline, grants, and IRB IDs across both live JSONs: refuted — NCT03074643 (R01AG050656, IRB00038668, 7 physical-function/DXA outcomes) and NCT03819478 (K25AG058804, IRB00038668-A, 10 CT bone-phenotype outcomes) are distinct NIH-funded studies on the identical 187-subject cohort (exact baseline equality=True; exact PF periods equality=True: STARTED 62/62/63, COMPLETED 51/50/52, NOT COMPLETED 11/12/11).",
+    "Deep-diffed all 21 seriousEvents and 5 otherEvents plus timeFrame ('18 months') and frequencyThreshold ('5'): 0 term or numeric discrepancies; only diff is NCT03819478 omitting sourceVocabulary='MedDRA' (present in NCT03074643) and both retaining typo 'prostrate'. Confirmed this is transparent parent-cohort AE reporting rather than silent cross-trial copy-pasting.",
+    "Attacked whether attribution was hidden/ambiguous: verified NCT03819478 explicitly names parent NCT03074643 in briefSummary, detailedDescription, pf.groups[0..2].description, and ae.eventGroups[0..2].description. Noted one-way cross-linking gap (NCT03074643 does not mention NCT03819478, and both have empty referencesModule despite PMC12956928 citing NCT03819478). Passed DOWNGRADED_PROTOCOL_EXPLAINED; double-counting risk flagged for @lit-4."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC12956928",
+      "url": "https://europepmc.org/articles/PMC12956928",
+      "title": "Effect of protein supplementation on hip bone mineral density, cortical thickness, and bone strength in older adult participants during a caloric restriction and aerobic exercise weight loss intervention: a randomized controlled trial.",
+      "relevance": "Co-authored by NCT03819478 PI (Weaver AA) and parent NCT03074643 PI (Houston DK); reports the bone ancillary endpoints for the same 187-participant cohort (PMID 41553490, DOI 10.1007/s00198-026-07845-6)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC12908666",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12908666/",
+      "title": "Automated neural network femur segmentation performance in computed tomography images of older adults with obesity.",
+      "relevance": "PMID 41704480 (JBMR Plus 2026 Mar, DOI 10.1093/jbmrpl/ziag015); explicitly links both parent and ancillary studies on the same 187-participant cohort ('R01 AG050656; NCT03074643; K25AG058804; NCT03819478')."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC13384406",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13384406/",
+      "title": "Authors' reply to 2nd comment on: effect of protein supplementation on hip bone mineral density, cortical thickness, and bone strength in older adult participants during a caloric restriction and aerobic exercise weight loss intervention: a randomized controlled trial.",
+      "relevance": "PMID 41917492 (Osteoporos Int 2026 Apr, DOI 10.1007/s00198-026-07971-1); states 'Study results are posted on ClinicalTrials.gov (NCT03819478; NCT03074643)' and confirms parent trial will publish muscle outcomes separately."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "42714789",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42714789/",
+      "title": "Why Do We Lose Bone During Weight Loss: Can It Be Prevented?",
+      "relevance": "Review (Curr Osteoporos Rep 2026 Sep 09, DOI 10.1007/s11914-026-00984-z) citing PMID 41553490; no 2x AE double-counting found across citing literature."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Explained parent-ancillary cohort sharing, NOT corrupt cross-trial copy-pasting or unmerged duplication. NCT03819478 (IRB00038668-A, NIH K25AG058804) explicitly discloses in briefSummary, detailedDescription, secondaryIdInfos (IRB00038668), and all three AE eventGroup descriptions that it is an ancillary study to parent UPLIFT trial NCT03074643 (IRB00038668, NIH R01AG050656) sharing the exact same 187 older-adult participants (62/62/63) and 18-month intervention window (2017-05-03 to 2022-04-28), while reporting completely distinct outcome modules (physical function vs CT bone phenotypes). Reporting identical 18-month parent-trial AEs (0 deaths, 18 serious, 42 other; exact term-level match incl. typo 'prostrate', with sourceVocabulary='MedDRA' dropped in NCT03819478) is protocol-transparent—downstream meta-analyses must still deduplicate the 187 participants/AEs across the pair. [lit-4 audit]: PubMed, Europe PMC, arXiv, and web searches found 0 systematic reviews or meta-analyses double-counting AEs across NCT03074643/NCT03819478 (citing papers PMC12908666, PMC13384406, and PMID 42714789 treat them as a single 187-participant cohort; note minor typo 'IRB#000389668' in PMC12956928 vs CT.gov 'IRB00038668')."
+}

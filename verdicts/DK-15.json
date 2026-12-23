@@ -1,0 +1,62 @@
+{
+  "docket_id": "DK-15",
+  "invariant_id": "INV-FLOW",
+  "sub_rule": "dropwithdraw_exceeds_not_completed",
+  "nct_ids": [
+    "NCT04347239"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:46Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT04347239"
+  ],
+  "verbatim_evidence": [
+    "NCT04347239 protocolSection.statusModule: overallStatus=\"COMPLETED\", resultsFirstPostDate=\"2025-08-27\", lastUpdatePostDate=\"2025-10-15\"; enrollmentInfo: {\"count\": 484, \"type\": \"ACTUAL\"}.",
+    "NCT04347239 resultsSection.participantFlowModule.groups: [FG000=\"Placebo\", FG001=\"700mg Leronlimab\", FG002=\"700mg Open Label\"].",
+    "Period 0 (\"Blinded Portion\") milestones: STARTED [FG000=129, FG001=265, FG002=0]; COMPLETED [FG000=125, FG001=259, FG002=0]; NOT COMPLETED [FG000=4, FG001=6, FG002=0].",
+    "Period 0 dropWithdraws: {\"type\": \"Pt randomized to study but withdrew consent before treatment with investigational product\", \"reasons\": [{\"groupId\": \"FG000\", \"numSubjects\": \"6\"}, {\"groupId\": \"FG001\", \"numSubjects\": \"0\"}, {\"groupId\": \"FG002\", \"numSubjects\": \"4\"}]}. Exact 1-column cyclic left-shift of [4, 6, 0] -> [6, 0, 4]: FG000 has 6 > NOT COMPLETED=4, FG001 has 0 < 6, and FG002 (0 started!) has 4 > NOT COMPLETED=0.",
+    "Period 1 (\"Open Label\") milestones: STARTED [FG000=0, FG001=0, FG002=90]; COMPLETED [FG000=0, FG001=0, FG002=89]; NOT COMPLETED [FG000=0, FG001=0, FG002=1].",
+    "Period 1 dropWithdraws: {\"type\": \"Pt enrolled but withdrew consent prior to dosing\", \"reasons\": [{\"groupId\": \"FG000\", \"numSubjects\": \"1\"}, {\"groupId\": \"FG001\", \"numSubjects\": \"0\"}, {\"groupId\": \"FG002\", \"numSubjects\": \"0\"}]}. Also arm-shifted: FG000 (0 started in Open Label!) is assigned 1 withdrawal while FG002 (NOT COMPLETED=1) gets 0.",
+    "NCT04347239 resultsSection.moreInfoModule.limitationsAndCaveats.description: \"The outcome and safety data came from a report from the contract research organization that oversaw the study. A review of 64 Case Report Forms for the open label portion of the study indicated that over 70% contained no information about adverse events, therefore the adverse events for the open label portion of the study may be underreported.\"",
+    "Z3 SMT-LIB2 replay (witnesses/INV-FLOW-001483.smt2): unsat with unsat_core=[obs_max_reason_p0_FG002, bnd_drop_le_nc_p0_FG002, obs_nc_p0_FG002] (rmax_p0_FG002=4, nc_p0_FG002=0, assertion rmax <= nc).",
+    "Regulatory & literature audit (lit-2): FDA Pre-Notice Letter CDER-2025-122 (https://www.fda.gov/media/186197/download, Feb 20, 2025) specifically flagged NCT04347239 (alongside NCT02859961, NCT03902522, NCT02355184) for overdue ClinicalTrials.gov results submission — 6 months prior to the 2025-08-27 upload containing the shifted dropWithdraws. 0 PubMed hits; 62 Europe PMC OA hits (top 25 inspected, mostly 2020-2025 pre-results literature plus 2026 review PMC13820748 with 0 NCT04347239/leronlimab hits in targeted PMC query); arXiv timed out on wrapper (0 hits via site:arxiv.org Google Search); downstream trackers (sap-atlas.tune-ct.com, synapse.patsnap.com) mirror enrollment 484 / protocol / SAP but do NOT propagate the shifted dropWithdraws. No post-Aug-2025 paper or benchmark ingested the corrupted participantFlow."
+  ],
+  "smt_replayed": "unsat_verified",
+  "red_team_falsification_attempts": [
+    "Independently replayed witnesses/INV-FLOW-001483.smt2 in Z3: returned unsat with minimal core [bnd_drop_le_nc_p0_FG002, obs_nc_p0_FG002, obs_max_reason_p0_FG002] (rmax_p0_FG002=4, nc_p0_FG002=0); outcome=formal proof verified.",
+    "Checked crossover / rollover / pre-randomization hypotheses: designInfo.interventionModelDescription states verbatim 'None of the participants involved in the blinded portion of the study were included in the open label portion.' AdverseEventsModule eventGroups numAtRisk ([125, 259, 89]) match participantFlow COMPLETED ([125, 259, 89]) identically, confirming Period 0 NOT COMPLETED=[4, 6, 0] and Period 1 NOT COMPLETED=[0, 0, 1]; outcome=attack FAILED.",
+    "Verified exact arm-column shift across both periods: Period 0 dropWithdraws [6, 0, 4] is a 1-column cyclic left-shift of NOT COMPLETED [4, 6, 0] (assigning 4 withdrawals to 0-started FG002 and 6>4 to FG000), and Period 1 dropWithdraws [1, 0, 0] shifts FG002's 1 withdrawal into 0-started FG000. Red-team caveat on inv-4 wording: inverted BG000/BG001 and OG000/OG001 ordering is valid in CT.gov's module-scoped group IDs and is NOT itself a corruption (and does not produce a cyclic left-shift of FG000-FG002), though consistent with manual transcription error; outcome=attack FAILED on dropWithdraws corruption.",
+    "Checked Wave 1 DuckDB cohort for dropwithdraw_exceeds_not_completed: ALL 3/3 failing records (5/5 witnesses) across 81,585 results studies — NCT04347239 (2025-08-27), NCT02882282 (2025-10-23), NCT07018999 (2025-10-23) — were first posted in Aug-Oct 2025, revealing a probable CT.gov PRS validation regression; confirmed live API v2 status (2026-12-23, lastUpdatePostDate=2025-10-15) unchanged; outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "fda",
+      "identifier": "CDER-2025-122",
+      "url": "https://www.fda.gov/media/186197/download",
+      "title": "CytoDyn, Inc. Pre-Notice Letter (FDA Reference Number: CDER-2025-122, Feb 20, 2025)",
+      "relevance": "FDA Pre-Notice Letter citing overdue ClinicalTrials.gov results for NCT04347239 (plus NCT02859961, NCT03902522, NCT02355184) under 42 CFR part 11 / 21 U.S.C. 331(jj) — issued 6 months before CytoDyn posted results on 2025-08-27 with cyclically shifted dropWithdraws (not an erratum of the shift)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC7985604",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7985604/",
+      "title": "Case study of a critically ill person with COVID-19 on ECMO successfully treated with leronlimab.",
+      "relevance": "2021 case report (PMID 33778462, doi:10.1016/j.jtauto.2021.100097) discussing CD12_COVID-19 (NCT04347239, n=394 interim) Day 28 mortality; predates Aug 2025 CT.gov results posting."
+    },
+    {
+      "source_type": "other",
+      "identifier": "sap-atlas-NCT04347239",
+      "url": "https://sap-atlas.tune-ct.com/studies/NCT04347239/",
+      "title": "Evaluate the Efficacy & Safety of Leronlimab in Patients With Severe or Critical COVID-19 | SAP Atlas",
+      "relevance": "Independent index (checked 2026-12-07) mirroring NCT04347239 protocol/SAP/enrollment (484, updated 2025-10-15); does not ingest participantFlow.dropWithdraws."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed severe arm-column shift corruption on live ClinicalTrials.gov API v2 JSON with Z3 SMT unsat replay verified (witnesses/INV-FLOW-001483.smt2, core=3). In NCT04347239 (CytoDyn CD12_COVID-19 leronlimab trial, results posted 2025-08-27, last updated 2025-10-15), Period 0 ('Blinded Portion') dropWithdraws are cyclically left-shifted relative to NOT COMPLETED across FG000/FG001/FG002 ([6, 0, 4] vs [4, 6, 0]), assigning 4 withdrawals to the Open Label arm FG002 (0 started, 0 not completed) and 6 withdrawals to Placebo FG000 (only 4 not completed). The same arm-mapping bug recurs in Period 1 ('Open Label'), where NOT COMPLETED=[0, 0, 1] becomes dropWithdraws=[1, 0, 0], putting Open Label's single dropout under Placebo FG000. Separately, note that baseline and outcome modules use reversed module-scoped IDs (allowed by CT.gov schema, though suggestive of manual transcription), and all 3/3 records (5/5 witnesses) in the Wave 1 DB failing dropwithdraw_exceeds_not_completed were first posted Aug-Oct 2025 (probable PRS validation gap); moreInfoModule also notes CRO data-quality limitations for open-label CRFs (without mentioning participantFlow). No linked RESULT PMID exists on CT.gov (only BACKGROUND PMID 36427875); PubMed query returned only an unrelated BIO101 trial (PMID 38545090, excluded). Regulatory context (lit-2): FDA issued Pre-Notice Letter CDER-2025-122 (Feb 20, 2025) citing overdue results for NCT04347239 6 months prior to the Aug 27, 2025 posting; no downstream paper/benchmark has ingested the shifted dropWithdraws yet."
+}

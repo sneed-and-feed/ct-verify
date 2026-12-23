@@ -1,0 +1,158 @@
+{
+  "docket_id": "DK-02",
+  "invariant_id": "INV-XREF-PUB",
+  "sub_rule": "retracted_result_publication",
+  "nct_ids": [
+    "NCT00149227"
+  ],
+  "verdict": "LITERATURE_CONTAMINATION",
+  "confidence": "high",
+  "investigator_worker": "inv-1",
+  "red_team_worker": "red-1",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:29Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00149227"
+  ],
+  "verbatim_evidence": [
+    "NCT00149227 protocolSection.referencesModule.references[1]: {\"pmid\": \"19723695\", \"type\": \"RESULT\", \"citation\": \"Sawada T, Yamada H, Dahlof B, Matsubara H; KYOTO HEART Study Group. Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study. Eur Heart J. 2009 Oct;30(20):2461-9. doi: 10.1093/eurheartj/ehp363. Epub 2009 Aug 31.\", \"retractions\": [{\"pmid\": \"23376450\", \"source\": \"Eur Heart J. 2013 Apr;34(14):1023\"}]}",
+    "NCT00149227 statusModule dates: resultsFirstPostDateStruct={\"date\": \"2012-12-12\", \"type\": \"ESTIMATED\"}, lastUpdatePostDateStruct={\"date\": \"2012-12-12\", \"type\": \"ESTIMATED\"}.",
+    "PubMed query '19723695[uid] AND \"Retracted Publication\"[pt]' returned ['19723695'], confirming formal retraction indexing.",
+    "Retraction notice PMID 23376450 (doi:10.1093/eurheartj/eht030, European Heart Journal 2013 Apr;34(14):1023, published online 01 February 2013): 'This article has been retracted by the journal. Critical problems existed with some of the data reported in the above paper. The editors of the European Heart Journal hereby retract this paper and discourage citations of it.'",
+    "PMID 31099864 (JAMA Netw Open 2019) abstract: 'all 5 key articles on the valsartan clinical trials were retracted after the revelation of data falsification ... the Kyoto Heart Study, Jikei Heart Study, SMART (Shiga Microalbuminuria Reduction Trial), VART (Valsartan Amlodipine Randomized Trial), and Nagoya Heart Study.'",
+    "NCT00149227 resultsSection.moreInfoModule.limitationsAndCaveats.description contains NO retraction warning: \"The study was performed using PROBE design, which does not exclude possible bias for softer endpoints such as angina and TIA. However, all softer endpoints were diagnosed by CAG and CT/MRI. We believe that under reporting would be unlikely.\"",
+    "NCT00149227 OM[0] ('New Onset or Recurrence of Stroke') remains POSTED with unamended/anomalous analysis fields: paramType='Cox Proportional Hazard', paramValue='0.8', ciLowerLimit='-0.975', ciUpperLimit='0.975', dispersionType='STANDARD_DEVIATION', dispersionValue='2', pValue='<0.05'. Also OM[5], OM[10], OM[11], OM[13] are NOT_POSTED, and participantFlow reports 0 NOT COMPLETED across 3031 subjects despite 54 all-cause deaths in OM[9] (22+32).",
+    "Europe PMC get_citations MED/19723695 returned 93/93 citations (26 published 2014-2024; saved to tmp_lit-1/cites_19723695_all.json). Full-text BioC audits (tmp_lit-1/pm_ft_*.json) confirmed 0 occurrences of 'retract' in 4 post-retraction peer-reviewed articles, including 2020 BMC Cardiovasc Disord meta-analysis PMID 32316917 / PMC7175553 (Table 1 includes 'KYOTO HEART (2009) [37]' among 45 RCTs / 170,794 participants) and 2023 Int J Cardiol Cardiovasc Risk Prev study PMID 37325253 / PMC10267569 (10 years post-retraction).",
+    "Public ML benchmarks ingest NCT00149227 unflagged: (a) ncbi/TrialGPT-Criterion-Annotations (NLM/DIR BioNLP Group, companion to Nat Commun 2024 PMID 39557832 / PMC11574183) evaluates patient sigir-20141 against NCT00149227 in rows 21-30; (b) mteb/BIRCO-ClinicalTrial-Test (arXiv:2402.14151, redistributed in MTEB arXiv:2210.07316 and MMTEB arXiv:2502.13595) labels (query-id=20141, corpus-id=NCT00149227, score=1) as relevant ('1 and 2 are considered relevant').",
+    "NCT00149227 adverseEventsModule.eventGroups: EG000 (Valsartan) seriousNumAffected=0/1517, otherNumAffected=0/1517; EG001 (Non-ARB) seriousNumAffected=0/1514, otherNumAffected=0/1514; seriousEvents=[], otherEvents=[] — directly contradicted by OM[9] All Cause Mortality (OG000=22, OG001=32; total 54 deaths), OM[0] Stroke (25+46=71), and PF NOT COMPLETED=0/0."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Searched the entire live NCT00149227 JSON (including derivedSection, statusModule, moreInfoModule.limitationsAndCaveats, whyStopped, and referencesModule) for 'retract': confirmed references[1].retractions=[{'pmid': '23376450', 'source': 'Eur Heart J. 2013 Apr;34(14):1023'}] IS present (auto-synced from PubMed), so Wave 1's 'unflagged' predicate technically misfires via pubmed_audit.py ignoring ref.retractions; however, NO retraction warning appears anywhere in resultsSection or limitationsAndCaveats (lastUpdatePostDate='2012-12-12', pre-retraction).",
+    "Independently audited NCT00149227 resultsSection to test whether the posted registry table itself is benign: FAILED — adverseEventsModule reports seriousNumAffected=0 and otherNumAffected=0 across 3,031 high-CV-risk patients (1517+1514) and participantFlow reports NOT COMPLETED=0 for all 3,031 subjects, directly contradicting OM[9] All Cause Mortality (OG000=22, OG001=32; 54 deaths) and OM[0] Stroke (OG000=25, OG001=46; 71 strokes).",
+    "Audited NCT00149227 OM[0] Cox analysis: confirmed paramValue='0.8' matches the verbatim 20% risk-reduction sample-size assumption in groupDescription rather than a valid Cox estimate, accompanied by nonsensical 95% CI [-0.975, 0.975] (symmetric around 0, not 0.8) and dispersionType='STANDARD_DEVIATION', dispersionValue='2'.",
+    "Verified tmp_inv-1/dk02_ret_pt.json=['19723695'], retract_abstracts.json (PMID 23376450 doi:10.1093/eurheartj/eht030; PMID 31099864 doi:10.1001/jamanetworkopen.2019.3817), and epmc_19723695_cites.json (hitCount=93, incl. 2020-2024 publications such as PMIDs 38708586, 37461345, 37325253, 36342266). Verdict kept KNOWN_ERRATA for the retracted-publication flag itself, with urgent handoff to @lit-1 to audit post-retraction uncritical citations for upgrade to LITERATURE_CONTAMINATION."
+  ],
+  "contamination_hits": [
+    {
+      "citing_source": {
+        "source_type": "europepmc",
+        "identifier": "PMC7175553",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7175553/",
+        "title": "Assessing the risk of angiotensin receptor blockers on major cardiovascular events: a systematic review and meta-analysis of randomized controlled trials.",
+        "relevance": "Peer-reviewed 45-RCT (170,794-participant) systematic review and meta-analysis (PMID 32316917, BMC Cardiovasc Disord 2020 Apr 21;20:188, doi:10.1186/s12872-020-01466-5) published 7 years after retraction of PMID 19723695."
+      },
+      "contaminated_claim": "Includes retracted KYOTO HEART Study (ref [37]: Sawada et al., Eur Heart J 2009;30(20):2461-2469, doi:10.1093/eurheartj/ehp363) directly in Table 1 ('KYOTO HEART (2009) [37] | Patients with uncontrolled hypertension | 31 centres from Kyoto, Japan | Valsartan | Non-ARB therapy') among 45 RCTs / 170,794 participants synthesized, with 0 occurrences of 'retract' across the 32,721-char BioC full text.",
+      "impact_severity": "high"
+    },
+    {
+      "citing_source": {
+        "source_type": "europepmc",
+        "identifier": "PMC10267569",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10267569/",
+        "title": "The impact of statins addind to the fixed combination antihypertensive therapy on the arterial stiffness in patients with moderate and severe hypertension.",
+        "relevance": "Peer-reviewed study (PMID 37325253, Int J Cardiol Cardiovasc Risk Prev 2023 Sep, doi:10.1016/j.ijcrp.2023.200190) citing PMID 19723695 10 years post-retraction."
+      },
+      "contaminated_claim": "Cites 'For the KYOTO HEART Study Group. Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study' unflagged in bibliography (indexed in Europe PMC citations of MED/19723695), with 0 occurrences of 'retract' across the 39,924-char BioC full text.",
+      "impact_severity": "medium"
+    },
+    {
+      "citing_source": {
+        "source_type": "europepmc",
+        "identifier": "PMC7114815",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7114815/",
+        "title": "Real-world use of ACEI/ARB in diabetic hypertensive patients before the initial diagnosis of obstructive coronary artery disease: patient characteristics and long-term follow-up outcome.",
+        "relevance": "Peer-reviewed cohort study (PMID 32238168, J Transl Med 2020 Apr 1;18:150, doi:10.1186/s12967-020-02314-y) citing PMID 19723695 7 years post-retraction."
+      },
+      "contaminated_claim": "Cites retracted KYOTO HEART Study (PMID 19723695) unflagged in bibliography (indexed in Europe PMC citations of MED/19723695), with 0 occurrences of 'retract' across the 40,224-char BioC full text.",
+      "impact_severity": "medium"
+    },
+    {
+      "citing_source": {
+        "source_type": "europepmc",
+        "identifier": "PMC4039330",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4039330/",
+        "title": "Different angiotensin receptor blockers and incidence of diabetes: a nationwide population-based cohort study.",
+        "relevance": "Peer-reviewed cohort study (PMID 24886542, Cardiovasc Diabetol 2014 May 14, doi:10.1186/1475-2840-13-91) citing PMID 19723695 1 year post-retraction."
+      },
+      "contaminated_claim": "Cites retracted KYOTO HEART Study (PMID 19723695) unflagged in bibliography (indexed in Europe PMC citations of MED/19723695), with 0 occurrences of 'retract' across the 31,293-char BioC full text.",
+      "impact_severity": "low"
+    },
+    {
+      "citing_source": {
+        "source_type": "other",
+        "identifier": "ncbi/TrialGPT-Criterion-Annotations",
+        "url": "https://huggingface.co/datasets/ncbi/TrialGPT-Criterion-Annotations",
+        "title": "ncbi/TrialGPT-Criterion-Annotations (Hugging Face Dataset)",
+        "relevance": "Public NLM/DIR BioNLP Group benchmark dataset accompanying TrialGPT (Nat Commun 2024, PMID 39557832, PMC11574183, doi:10.1038/s41467-024-53081-z)."
+      },
+      "contaminated_claim": "Rows 21-30 ingest NCT00149227 ('Add-on Effects of Valsartan on Morbi- Mortality (KYOTO HEART Study)') for criterion-level patient-to-trial eligibility matching (patient sigir-20141) with no retraction warning.",
+      "impact_severity": "medium"
+    },
+    {
+      "citing_source": {
+        "source_type": "other",
+        "identifier": "mteb/BIRCO-ClinicalTrial-Test",
+        "url": "https://huggingface.co/datasets/mteb/BIRCO-ClinicalTrial-Test",
+        "title": "mteb/BIRCO-ClinicalTrial-Test (Hugging Face Dataset)",
+        "relevance": "Public clinical-trial retrieval benchmark from BIRCO (arXiv:2402.14151), redistributed in MTEB (arXiv:2210.07316) and MMTEB (arXiv:2502.13595)."
+      },
+      "contaminated_claim": "Test split labels (query-id: 20141, corpus-id: NCT00149227, score: 1) where 'Relevance is graded (0, 1, 2), where 1 and 2 are considered relevant', retaining the retracted KYOTO HEART Study as a positive retrieval target without flagging retraction.",
+      "impact_severity": "medium"
+    }
+  ],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "19723695",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19723695/",
+      "title": "Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study.",
+      "relevance": "Retracted primary RESULT publication linked by NCT00149227 (KYOTO HEART Study, doi:10.1093/eurheartj/ehp363); tagged 'Retracted Publication'[pt] on PubMed."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "23376450",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23376450/",
+      "title": "Retraction of: Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study [Eur Heart J (2009) 30:2461-2469, doi: 10.1093/eurheartj/ehp363].",
+      "relevance": "Official April 2013 retraction notice in European Heart Journal (doi:10.1093/eurheartj/eht030), also referenced inside NCT00149227 references[1].retractions."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "10.1093/eurheartj/eht030",
+      "url": "https://academic.oup.com/eurheartj/article/34/14/1023/473163",
+      "title": "Retraction of: Effects of valsartan on morbidity and mortality in uncontrolled hypertensive patients with high cardiovascular risks: KYOTO HEART Study",
+      "relevance": "Publisher retraction page stating verbatim: 'Critical problems existed with some of the data reported in the above paper. The editors of the European Heart Journal hereby retract this paper and discourage citations of it.'"
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "31099864",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31099864/",
+      "title": "Payments From Pharmaceutical Companies to Authors Involved in the Valsartan Scandal in Japan.",
+      "relevance": "JAMA Netw Open (2019; PMC6537813) documenting retraction of Kyoto Heart Study after revelation of data falsification."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "39557832",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39557832/",
+      "title": "Matching patients to clinical trials with large language models.",
+      "relevance": "TrialGPT paper (Nat Commun 2024;15(1):9074; PMC11574183; doi:10.1038/s41467-024-53081-z) releasing ncbi/TrialGPT-Criterion-Annotations which contains NCT00149227."
+    },
+    {
+      "source_type": "arxiv",
+      "identifier": "2402.14151",
+      "url": "https://arxiv.org/abs/2402.14151",
+      "title": "BIRCO: A Benchmark of Information Retrieval Tasks with Complex Objectives",
+      "relevance": "Primary paper for mteb/BIRCO-ClinicalTrial-Test (also redistributed via MMTEB arXiv:2502.13595 and MTEB arXiv:2210.07316), which marks NCT00149227 as relevant (score=1)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC8830339",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8830339/",
+      "title": "Retracted publications in pharmacy systematic reviews",
+      "relevance": "Prior-art systematic audit (J Med Libr Assoc 2022) of retracted publications cited in pharmacy systematic reviews; does not flag NCT00149227's unamended CT.gov resultsSection."
+    }
+  ],
+  "regression_test_needed": "Wave 1 enhancement (src/ct_verify/xref/pubmed_audit.py:208-221): inspect ref.get('retractions') on CT.gov API v2 reference objects so predicates distinguish (a) unflagged retracted RESULT PMIDs from (b) PubMed-synced ref.retractions where resultsSection itself remains unamended.",
+  "summary": "Upgraded from KNOWN_ERRATA to LITERATURE_CONTAMINATION (lit-1 audit): Although live NCT00149227 API v2 JSON auto-synced references[1].retractions=[{pmid:'23376450'}] for the retracted KYOTO HEART Study (PMID 19723695, retracted Feb/Apr 2013 for data problems/valsartan scandal, doi:10.1093/eurheartj/eht030), its resultsSection (last updated 2012-12-12) stays posted with zero warning in limitationsAndCaveats and severe internal corruption (0 SAE / 0 other AE / 0 NOT COMPLETED across 3,031 patients despite 54 deaths and 71 strokes; bogus Cox HR=0.8 CI [-0.975, 0.975]). Crucially, Europe PMC documents 93 citations (26 post-2013), and full-text audits confirm unflagged post-retraction reuse with 0 mentions of 'retract' in 4 peer-reviewed papers—including a 2020 45-RCT (170,794-patient) meta-analysis (PMC7175553 / PMID 32316917, Table 1) and a 2023 study 10 years post-retraction (PMC10267569 / PMID 37325253)—plus ingestion unflagged into two public ML benchmarks: ncbi/TrialGPT-Criterion-Annotations (Nat Commun 2024 PMID 39557832) and mteb/BIRCO-ClinicalTrial-Test (arXiv:2402.14151; score=1 relevant). Note: 2024 MS trial review PMID 38708586 and 2023 health-policy paper PMID 36794862 do acknowledge the valsartan scandal/withdrawal and are excluded from contamination_hits."
+}

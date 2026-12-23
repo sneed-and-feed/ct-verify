@@ -1,0 +1,63 @@
+{
+  "docket_id": "DK-30",
+  "invariant_id": "INV-TEMP",
+  "sub_rule": "withdrawn_with_nonzero_enrollment",
+  "nct_ids": [
+    "NCT01202513"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-8",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:14Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01202513"
+  ],
+  "verbatim_evidence": [
+    "NCT01202513 protocolSection.statusModule (fetched 2026-12-23T03:02:14Z): overallStatus='WITHDRAWN', whyStopped='regulatory reasons', statusVerifiedDate='2010-07', startDateStruct={'date': '2010-08'}, primaryCompletionDateStruct={'date': '2010-11', 'type': 'ACTUAL'}, completionDateStruct={'date': '2010-11', 'type': 'ACTUAL'}, studyFirstSubmitDate='2010-09-14', studyFirstSubmitQcDate='2010-09-15', studyFirstPostDateStruct={'date': '2010-09-16', 'type': 'ESTIMATED'}, lastUpdateSubmitDate='2011-08-02', lastUpdatePostDateStruct={'date': '2011-08-03', 'type': 'ESTIMATED'}, hasResults=false.",
+    "NCT01202513 protocolSection.designModule.enrollmentInfo: {'count': 20, 'type': 'ACTUAL'}. detailedDescription states: 'In this study, twenty patients with vitiligo will be treated with topical Bimatoprost o.o3% ophthalmic solution for 4 months to elucidate its efficacy and tolerability in stable vitiligo.'",
+    "Official ClinicalTrials.gov policy definition (https://clinicaltrials.gov/policy/protocol-definitions): 'Withdrawn: Study halted prematurely, prior to enrollment of first participant.' — directly contradicted by enrollmentInfo={'count': 20, 'type': 'ACTUAL'} and ACTUAL primaryCompletionDate/completionDate of '2010-11'.",
+    "External corroboration from MDedge Dermatology News (Bruce Jancin, June 29, 2011) reporting PI Dr. Tarun Narang (Gian Sagar Medical College, Banur, India — exact PI and institution of NCT01202513) presenting results at the World Congress of Dermatology in Seoul (May 2011): 'He reported on 10 patients with localized vitiligo who applied bimatoprost 0.03% ophthalmic solution at a dose of 1 drop per 2 cm2 of affected skin twice daily for 4 months. ... During 6 months of follow-up, three patients with lesions on the trunk or extremities that initially responded to treatment relapsed... Dr. Narang said he decided to conduct this first-ever study of the drug as a treatment for vitiligo.'",
+    "Additional legacy metadata anomalies: statusVerifiedDate ('2010-07') precedes studyFirstSubmitDate ('2010-09-14') and lastUpdateSubmitDate ('2011-08-02'); referencesModule contains only 6 BACKGROUND PMIDs (no RESULT or DERIVED links); PubMed/Europe PMC searches for 'NCT01202513' returned 0 hits."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked 'leftover ESTIMATED target enrollment' and 'pre-2017 NLM auto-flip to ACTUAL' hypotheses on tmp_inv-8/NCT01202513.json: refuted — not only are enrollmentInfo ('count': 20, 'type': 'ACTUAL') AND primaryCompletionDate/completionDate ('2010-11', 'type': 'ACTUAL') all marked ACTUAL, but independent Google Search corroborated 3 trade-press reports (MDedge June 29, 2011; Plastic Surgery Practice July 5, 2011; Dermatology Times June 1, 2013) quoting exact PI Dr. Tarun Narang (Gian Sagar Medical College, Banur, India) presenting 10 treated patients from this bimatoprost 0.03% pilot at the May 2011 World Congress of Dermatology in Seoul.",
+    "Attacked 'could the 10-patient WCD report be an earlier separate pilot?' hypothesis: improbable because the WCD presentation was May 2011 (just before lastUpdateSubmitDate='2011-08-02') matching the protocol's exact drug, dose, 4-month regimen, blinded observer, PI, and institution — and even hypothetically disregarding external press, CT.gov's own record internally contradicts WITHDRAWN (0 enrolled by definition) with ACTUAL enrollment=20 and ACTUAL completion='2010-11' (likely sponsor meant TERMINATED after regulatory halt). Verdict CONFIRMED_CORRUPTION survives all attacks."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "CT.gov-protocol-definitions",
+      "url": "https://clinicaltrials.gov/policy/protocol-definitions",
+      "title": "Protocol Registration Data Element Definitions for Interventional and Observational Studies",
+      "relevance": "Defines 'Withdrawn' as 'Study halted prematurely, prior to enrollment of first participant' (requiring 0 enrolled), contradicting NCT01202513's ACTUAL enrollmentInfo count=20 and ACTUAL completion dates."
+    },
+    {
+      "source_type": "other",
+      "identifier": "MDedge-36218",
+      "url": "https://www.mdedge.com/edermatologynews/article/36218/pigmentation-disorders/bimatoprost-repigments-vitiligo-patient-skin",
+      "title": "Bimatoprost Repigments Vitiligo Patient Skin",
+      "relevance": "June 29, 2011 Dermatology News report of PI Dr. Tarun Narang (Gian Sagar Medical College) presenting 10 treated patients from this pilot study at the May 2011 World Congress of Dermatology, proving participants were actually enrolled despite the WITHDRAWN status added on 2011-08-02."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC4444136",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4444136/",
+      "title": "Terminated Trials in the ClinicalTrials.gov Results Database: Evaluation of Availability of Primary Outcome Data and Reasons for Termination.",
+      "relevance": "PMID 26011295 (PLoS One 2015, DOI 10.1371/journal.pone.0127242); prior-art context confirming Trials ending prior to enrolling any participants are defined as 'withdrawn' vs 'terminated' (>=1 enrolled); does not specifically mention NCT01202513."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "CT.gov-results-definitions",
+      "url": "https://clinicaltrials.gov/policy/results-definitions",
+      "title": "Results Data Element Definitions for Interventional and Observational Studies",
+      "relevance": "Current ClinicalTrials.gov policy page defining 'Withdrawn: The study stopped early, before enrolling its first participant.' (updated Dec 31, 2024)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live status-vs-enrollment contradiction on legacy record NCT01202513 (Gian Sagar Medical College and Hospital, India; last updated 2011-08-02, no results posted). The record declares overallStatus='WITHDRAWN' (whyStopped='regulatory reasons'), which ClinicalTrials.gov defines strictly as 'Study halted prematurely, prior to enrollment of first participant', yet simultaneously records enrollmentInfo={'count': 20, 'type': 'ACTUAL'} alongside ACTUAL primaryCompletionDate and completionDate of '2010-11'. External reporting from the May 2011 World Congress of Dermatology (MDedge Dermatology News, June 29, 2011) proves PI Dr. Tarun Narang actually enrolled and treated 10 vitiligo patients (with 4 months of dosing and 6-month follow-up), refuting both the WITHDRAWN status (zero enrolled) and a benign leftover-ESTIMATED explanation (and also pointing to an apparent 20 vs 10 count mismatch). [lit-4 audit]: No prior erratum or audit names NCT01202513. PubMed (0 hits), Europe PMC (0 hits), arXiv (0 hits), and web searches found only registry mirrors (ctv.veeva.com, ichgcp.net) and a reagent vendor table (medchemexpress.cn, omitting status/enrollment); 0 peer-reviewed papers, meta-analyses, or ML benchmarks cited the conflicting WITHDRAWN/ACTUAL=20 record."
+}

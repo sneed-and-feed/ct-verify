@@ -1,0 +1,56 @@
+{
+  "docket_id": "DK-31",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "locale_decimal_comma_in_numeric",
+  "nct_ids": [
+    "NCT02831998"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-8",
+  "red_team_worker": "red-4",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:17Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT02831998"
+  ],
+  "verbatim_evidence": [
+    "NCT02831998 resultsSection.outcomeMeasuresModule.outcomeMeasures[0].analyses[0] ('Bacterial Reduction', PRIMARY, 10 minutes post product application, OG000 vs OG001, fetched 2026-12-23T03:02:17Z): paramType='Median Difference (Final Values)', paramValue='-0,052', ciPctValue='95', ciNumSides='TWO_SIDED', ciLowerLimit='-0.188', ciUpperLimit='0.083'.",
+    "Midpoint of dot-formatted CI [-0.188, 0.083] is -0.0525 (consistent with intended -0.052), whereas standard US-locale parsers stripping ',' as a thousands separator misparse paramValue='-0,052' as -52 (1,000x magnitude error). Every other numeric field in the study uses '.' (OM[0].analyses[1]: paramValue='2.627', ci=['2.396', '2.858']; OM[1].analyses[0]: paramValue='-0.018', ci=['-0.102', '0.065']; OM[1].analyses[1]: paramValue='1.909', ci=['1.766', '2.053']).",
+    "Sponsor is US-based ('Zurex Pharma, Inc.', Middleton, WI), confirming this is a manual comma-for-period typo that bypassed NLM QC (resultsFirstSubmitQcDate='2021-07-15', resultsFirstPostDate='2021-07-19', lastUpdatePostDate='2023-02-08').",
+    "Additional registry anomalies in NCT02831998 vs DERIVED-only OA publication PMC7282856 / PMID 32131912 (Infect Control Hosp Epidemiol 2020;41(6):653-659, DOI 10.1017/ice.2020.27): (1) referencesModule links PMID 32131912 as type='DERIVED' (not 'RESULT'); (2) OM[0].analyses[0] labels paramType='Median Difference (Final Values)' while groupDescription specifies a linear regression 'Average Treatment Effect'; (3) sign convention flips between OM[0].analyses[0] (OG000=4.83 minus OG001=4.78 gives +0.05, yet paramValue='-0,052') and analyses[1] (OG000=4.83 minus OG002=2.23 gives +2.60, paramValue='2.627'); (4) OM[0] labels spread='0.1' as 'Standard Deviation', whereas PMC7282856 Table 4B reports Z3 groin 10-min means 4.83 (95% CI 4.72-4.95, n=330 -> SE=0.0587, implied SD=1.066) and 4.80 (95% CI 4.68-4.92, n=326 -> SE=0.0612, implied SD=1.105), indicating ~10x under-scaled dispersion (likely SE rounded to 0.1 mislabeled as SD)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attacked 'benign locale export / non-numeric string / thousands separator' hypotheses on tmp_inv-8/NCT02831998.json: refuted — sponsor is US-based (Zurex Pharma, Inc., site Sterling, VA), every other value in the study (incl. ciLowerLimit='-0.188' and ciUpperLimit='0.083' in the exact same row) uses '.', and the CI midpoint is -0.0525, confirming intended -0.052 was entered with a comma typo '-0,052' (misparsed as -52 by thousands-stripping tools).",
+    "Independently verified PMC7282856.xml Table 4B values verbatim ('4.83 (4.72–4.95)', '4.80 (4.68–4.92)', citing NCT02831998): recomputed implied SE/SD = 0.0587/1.066 (n=330) and 0.0612/1.105 (n=326) vs CT.gov spread='0.1' labeled 'Standard Deviation', corroborating the secondary SE-as-SD defect. Also noted inv_stat.py line 105 executes 'continue' after flagging locale_decimal_comma_in_numeric, suppressing downstream checks on the same analysis row (note: Table 5 '-0.038' was not found in the Europe PMC markdown snippet). Verdict CONFIRMED_CORRUPTION survives all attacks.",
+    "[verifier]: Directly verified Table 5 '−0.038' (Unicode minus U+2212, Groin 10 min Z3) in PMC7282856 XML/full text (explaining why red-4's ASCII '-0.038' substring search missed it), and confirmed live NCT02831998 OM[0].analyses[0] paramValue='-0,052' on fresh API v2 JSON."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC7282856",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7282856/",
+      "title": "Antiseptic efficacy of an innovative perioperative surgical skin preparation: A confirmatory FDA phase 3 analysis.",
+      "relevance": "Linked as DERIVED (PMID 32131912, DOI 10.1017/ice.2020.27); Table 1 confirms NCT02831998 (Z3) groin 10-min counts (330/326/68), Table 4B implies SD ~1.07-1.11 vs CT.gov 'SD=0.1', and Table 5 reports Z3 10-min groin paired mean diff -0.038 (not -52)."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "CT.gov-results-qc-criteria",
+      "url": "https://clinicaltrials.gov/submit-studies/prs-help/results-quality-control-review-criteria",
+      "title": "Results Quality Control Review Criteria | ClinicalTrials.gov",
+      "relevance": "Explicitly requires: 'Numerical values use a period for the decimal point and either a comma for the thousands separator or no separator (e.g., 1,234,567.89 or 1234567.89).'"
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC4617780",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4617780/",
+      "title": "Reporting Discrepancies between the ClinicalTrials.gov Results Database and Peer-Reviewed Publications.",
+      "relevance": "Hartung et al., PMID 24687070 (Ann Intern Med 2014;160(7):477-83, DOI 10.7326/M13-0480); general prior-art audit of CT.gov vs publication discrepancies (pre-dates NCT02831998; no mention of decimal-comma bug)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live numeric-format corruption in NCT02831998 (Zurex Pharma, Inc., US; results posted 2021-07-19, last updated 2023-02-08): primary outcome 'Bacterial Reduction' (outcomeMeasures[0].analyses[0]) stores paramValue='-0,052' with a comma instead of a period alongside dot-formatted 95% CI ['-0.188', '0.083'] (midpoint -0.0525). Because every other numeric value in the record uses '.' and the sponsor is US-based, this is an unambiguous manual typo that bypassed NLM QC and causes standard thousands-stripping parsers to read -52 (1,000x error). Cross-checking the DERIVED-only OA publication (PMC7282856 / PMID 32131912) also exposes secondary registry quality issues: likely SE-as-SD mislabeling (spread='0.1' vs implied SD ~1.07-1.11 from Table 4B CIs), Median-vs-Mean ATE label mismatch, and inconsistent sign convention between analyses[0] and analyses[1]. [lit-4 audit]: No prior erratum or audit mentions NCT02831998's '-0,052' typo, and PMID 32131912 has no PubMed erratum/retraction links. PubMed (1 hit = PMID 32131912; 3 citing papers: 41892814, 38588520, 34773423), Europe PMC (1 hit = PMC7282856; 5 citing papers incl. 37890954, 36049573), arXiv (0 hits), and web searches found 0 downstream papers/benchmarks propagating '-0,052' or '-52' (arca.inc mirrors metadata only)."
+}

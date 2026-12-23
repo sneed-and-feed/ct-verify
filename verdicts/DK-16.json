@@ -1,0 +1,67 @@
+{
+  "docket_id": "DK-16",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "binary_2x2_pvalue_mismatch",
+  "nct_ids": [
+    "NCT01436357"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:46Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT01436357"
+  ],
+  "verbatim_evidence": [
+    "NCT01436357 protocolSection.statusModule: overallStatus=\"COMPLETED\", resultsFirstPostDate=\"2019-07-22\", lastUpdatePostDate=\"2019-11-19\"; leadSponsor=\"National Institute of Allergy and Infectious Diseases (NIAID)\"; enrollmentInfo: {\"count\": 548, \"type\": \"ACTUAL\"}.",
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[3] (type=\"PRIMARY\"): title=\"Number of Participants With Severe Local and/or Systemic Solicited Reactogenicity Signs and Symptoms in the 8 Days (Day 0-7) After First Vaccination\"; denoms: OG000=\"274\", OG001=\"272\"; measurements: OG000=\"0\", OG001=\"0\".",
+    "outcomeMeasures[3].analyses[0]: {\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"0.00\", \"statisticalMethod\": \"Fisher Exact\", \"paramType\": \"Risk Difference (RD)\", \"paramValue\": \"0.0\", \"ciNumSides\": \"TWO_SIDED\"} (no pValueComment, statisticalComment, or estimateComment).",
+    "SciPy exact Fisher test recomputation across all Fisher Exact primary safety outcomes in NCT01436357: OM[1] (70/274 vs 48/272) reported='0.029', scipy_fisher_2s=0.028891; OM[2] (73/228 vs 49/227) reported='0.015', scipy_fisher_2s=0.014780; OM[3] (0/274 vs 0/272) reported='0.00', scipy_fisher_2s=1.000000 (less=1.0, greater=1.0); OM[5] (2/228 vs 0/227) reported='0.499', scipy_fisher_2s=0.498901.",
+    "PMID 33567193 (DERIVED, NEJM 2021) abstract: \"The percentages of participants with serious adverse events were similar in the two groups.\" and \"the HCV vaccine regimen did not cause serious adverse events, produced HCV-specific T-cell responses, and lowered the peak HCV RNA level, but it did not prevent chronic HCV infection.\"",
+    "Full-text verification of NIHPA author manuscript PMC8367093 (NEJM 2021;384(6):541-549, PMID 33567193, retrieved via web browse; not CC-BY OA in Europe PMC) Table 3 verbatim: \"Severe solicited local adverse event†‡: Vaccine 0/274 0 (0–1) ... Placebo 0/272 0 (0–1)\" and \"Severe solicited systemic adverse event†§: Vaccine 0/274 0 (0–1) ... Placebo 0/272 0 (0–1)\". Zero p=0.00 appears in the published manuscript, proving CT.gov OM[3] pValue='0.00' originated in PRS data-entry/export rather than NEJM.",
+    "Literature & contamination audit (lit-2): 2 PubMed NCT hits (33567193, 33463551), 45 Europe PMC OA hits (25 inspected incl. 2022-2026 reviews PMC13098474, PMC12656939, PMC11359353, PMC10220683, PMC9214603, PMC9862019, PMC8009437, and IDWeek 2019 abstract PMC6809985), 0 arXiv hits (via site:arxiv.org Google Search), and 0 web/GitHub/HuggingFace hits propagate OM[3] pValue='0.00'. No erratum found."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Checked OM[3] metadata, description, populationDescription, analyses[0], and moreInfoModule for multiplicity adjustment, non-inferiority, one-sided alpha, or alternate denominators: none present (nonInferiorityType='SUPERIORITY', ciNumSides='TWO_SIDED', statisticalMethod='Fisher Exact', paramType='Risk Difference (RD)', paramValue='0.0', pValue='0.00', no comment fields); outcome=attack FAILED.",
+    "Independently recomputed exact Fisher test for [[0, 274], [0, 272]] using SciPy: two-sided p=1.000000, less=1.000000, greater=1.000000 (chi-squared undefined due to zero row margin — plausible spreadsheet/script divide-by-zero defaulting to 0.00, or RD='0.0' copy-paste); outcome=attack FAILED.",
+    "Verified internal calibration against all other Fisher Exact primary safety outcomes in NCT01436357: OM[1] [[70,204],[48,224]] reported '0.029' vs Fisher 0.028891; OM[2] [[73,155],[49,178]] reported '0.015' vs Fisher 0.014780; OM[5] [[2,226],[0,227]] reported '0.499' vs Fisher 0.498901 (all 3-decimal exact matches), while sibling zero-event OM[4] (0/274 vs 0/272) omitted analyses entirely — proving '0.00' (2 decimals) is an erroneous entry falsely implying p<0.005 on a null safety endpoint; outcome=attack FAILED.",
+    "Confirmed live CT.gov API v2 status (2026-12-23, lastUpdatePostDate=2019-11-19) unchanged; outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "33567193",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33567193/",
+      "title": "Randomized Trial of a Vaccine Regimen to Prevent Chronic HCV Infection.",
+      "relevance": "Primary trial publication (NEJM 2021, DOI 10.1056/NEJMoa2023345), listed as DERIVED reference on NCT01436357; not open access in Europe PMC."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC8367093",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8367093/",
+      "title": "Randomized Trial of a Vaccine Regimen to Prevent Chronic HCV Infection.",
+      "relevance": "NIHPA author manuscript of primary NEJM 2021 publication (PMID 33567193, doi:10.1056/NEJMoa2023345). Table 3 verbatim confirms severe solicited local and systemic AEs after Dose 1 are 0/274 (0%, 95% CI 0-1) vs 0/272 (0%, 95% CI 0-1) with NO p=0.00 anywhere in the manuscript."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC11359353",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11359353/",
+      "title": "Update on Hepatitis C Vaccine: Results and Challenges.",
+      "relevance": "Viruses 2024 review (PMID 39205311, doi:10.3390/v16081337) discussing NCT01436357 efficacy (14/202 chronic HCV infections); does not propagate CT.gov OM[3] pValue='0.00'."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC10220683",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10220683/",
+      "title": "Current Hepatitis C Vaccine Candidates Based on the Induction of Neutralizing Antibodies.",
+      "relevance": "Viruses 2023 review (PMID 37243237, doi:10.3390/v15051151) citing NCT01436357 efficacy only; no mention of p=0.00 reactogenicity."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live statistical corruption on ClinicalTrials.gov API v2 JSON for NIAID Phase 1/2 HCV vaccine trial NCT01436357. Primary safety endpoint OM[3] (severe solicited reactogenicity after first vaccination) reports 0/274 vs 0/272 events with Risk Difference=0.0 and statisticalMethod='Fisher Exact', yet enters pValue='0.00' (no pValueComment/statisticalComment). Exact Fisher test on [[0, 274], [0, 272]] yields p=1.0 (two-sided, less, and greater). Every other Fisher Exact safety outcome in the same study (OM[1], OM[2], OM[5]) matches exact two-sided scipy.stats.fisher_exact rounded to 3 decimals (0.029 vs 0.028891; 0.015 vs 0.014780; 0.499 vs 0.498901), proving '0.00' (2 decimals, echoing RD=0.0 or a zero-event placeholder) is a data-entry/export bug that falsely indicates p<0.005 significance on a null primary safety outcome. Compare OM[4] (0/274 vs 0/272), which properly omitted analyses. Full-text verification of NIHPA author manuscript PMC8367093 (NEJM 2021, PMID 33567193) Table 3 confirms 0/274 vs 0/272 (0%, 95% CI 0-1) with NO p=0.00, proving the error arose in CT.gov PRS entry/export; no downstream reviews propagate p=0.00."
+}

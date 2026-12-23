@@ -1,0 +1,76 @@
+{
+  "docket_id": "DK-12",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "study_post_before_submit",
+  "nct_ids": [
+    "NCT00074490"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-3",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:26Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00074490",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00077480",
+    "https://clinicaltrials.gov/api/v2/studies?query.term=AREA%5BStudyFirstPostDate%5DRANGE%5B1999-01-01%2C2005-12-31%5D+AND+AREA%5BStudyFirstSubmitDate%5DRANGE%5B2006-01-01%2C2026-12-31%5D&pageSize=50&countTotal=true"
+  ],
+  "verbatim_evidence": [
+    "NCT00074490 protocolSection.identificationModule: nctId='NCT00074490', nctIdAliases=['NCT00077480'], orgStudyIdInfo={'id': '040055'}, secondaryIdInfos=[{'id': '04-C-0055'}]",
+    "NCT00074490 protocolSection.statusModule dates: studyFirstSubmitDate='2006-06-19', studyFirstSubmitQcDate='2003-12-12', studyFirstPostDateStruct={\"date\": \"2003-12-15\", \"type\": \"ESTIMATED\"}, startDateStruct={\"date\": \"2004-01-01\", \"type\": \"ACTUAL\"}. Submit is 917 days after Post and 920 days after QcDate.",
+    "Alias check: https://clinicaltrials.gov/api/v2/studies/NCT00077480 resolves to canonical nctId='NCT00074490' with identical studyFirstSubmitDate='2006-06-19' and studyFirstPostDate='2003-12-15'.",
+    "Systematic NIH legacy-migration cohort discovered via live API v2 query (post 1999-2005 AND submit 2006-2026): totalCount=27. ALL 27/27 records are NIH intramural institutes ({'National Heart, Lung, and Blood Institute (NHLBI)': 4, 'National Institute of Neurological Disorders and Stroke (NINDS)': 4, 'National Cancer Institute (NCI)': 11, 'National Institutes of Health Clinical Center (CC)': 3, 'National Institute of Dental and Craniofacial Research (NIDCR)': 1, 'National Institute of Allergy and Infectious Diseases (NIAID)': 1, 'National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)': 2, 'Eunice Kennedy Shriver National Institute of Child Health and Human Development (NICHD)': 1}), ALL 27/27 have studyFirstPostDateStruct.type='ESTIMATED' with studyFirstSubmitQcDate 1-3 days prior to post date, 13/27 carry nctIdAliases, and ALL 27/27 share tightly clustered batch studyFirstSubmitDate values in June-July 2006 or July 2007: {'2006-07-03': 1, '2006-07-12': 6, '2006-07-13': 4, '2006-06-19': 7, '2006-07-07': 4, '2007-07-31': 2, '2006-06-30': 1, '2006-07-11': 1, '2006-07-14': 1}. Examples: NCT00001880 (sub=2006-07-03, qc=1999-11-03, post=1999-11-04); NCT00021541 (sub=2006-06-19, qc=2001-07-21, post=2001-07-23, alias=NCT00029354); NCT00043472 (sub=2006-06-19, qc=2002-08-08, post=2002-08-09, aliases=NCT00049049/NCT00284544); NCT00001931 (sub=2007-07-31, qc=2002-12-09, post=2002-12-10).",
+    "Official ClinicalTrials.gov schema docs (https://clinicaltrials.gov/data-api/about-api/study-data-structure) define StudyFirstSubmitDate as 'The date on which the study sponsor or investigator first submitted a study record to ClinicalTrials.gov. There is typically a delay of a few days between the first submitted date and the record's availability on ClinicalTrials.gov (the first posted date).'",
+    "Linked RESULT paper PMID 23426943 (Blood 2013;121(15):2864-74, doi:10.1182/blood-2012-08-446872) reports a 40-patient Phase 2 T-Rapa cohort from this multi-arm protocol and is unaffected by the registry date-field migration defect.",
+    "Literature & contamination audit (lit-2): 0 PubMed/arXiv hits for NCT00074490; 3 Europe PMC OA NCT hits (PMC10651673, PMC4776221, PMC4237825) plus PMC5101132 (control cohort mention) and PMID 20661232 (alias NCT00077480) and all 23/23 citations of PMID 23426943 checked; no prior-art audit/NLM release note documents the 2006-2007 NIH batch overwrite (checked PMC6591874, PMC7749162, CT.gov release notes/API docs). Commercial tracker arca.inc/tools/clinical-trial-tracker/NCT00074490 displays study start/completion/results-posted without studyFirstSubmitDate. Note methodology hazard: JMIR 2018 (PMID 30485832 / PMC6315268) classifies prospective vs retrospective registration via study_first_submitted vs start_date (for 2010-2013 completions); applying that rule to NCT00074490 would falsely classify it as ~2.5 yrs retrospective instead of prospective (QC 2003-12-12 < start 2004-01-01)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attempted downgrade to KNOWN_ERRATA via NLM docs and web search: official ClinicalTrials.gov Study Data Structure docs define StudyFirstSubmitDate as strictly preceding StudyFirstPostDate ('typically a delay of a few days') and contain no errata acknowledging the 2006/2007 batch overwrite; web searches for release notes/migration disclosures returned zero matching errata notices; outcome=attack FAILED (not documented KNOWN_ERRATA).",
+    "Attempted downgrade via studyFirstPostDateStruct.type='ESTIMATED': ESTIMATED reflects NLM's 2017 retrospective tagging of pre-2017 post dates, NOT why studyFirstSubmitDate='2006-06-19' falls 920d after studyFirstSubmitQcDate='2003-12-12' and 917d after studyFirstPostDate='2003-12-15'; outcome=attack FAILED.",
+    "Expanded cohort verification across ALL 50 study_post_before_submit records in Wave 1 DuckDB (617,293 studies) plus live API v2 range queries (post 2006-01-01..2025-12-31 with submit >=2006-06-19 / >=2011 / >=2016 / >=2021 / >=2026 = 0 records outside 2006-04-27/28): ALL 50/50 fall into 3 NLM migration/pipeline cohorts — (A) 27 NIH intramural records posted 1999-2005 with batch submit dates June-July 2006 (25) or 2007-07-31 (2), all ESTIMATED, 13/27 with nctIdAliases (NCT00074490 belongs here); (B) 14 records across diverse international sponsors ALL posted 2006-04-27 / submitted 2006-04-28 (1-day clock glitch); (C) 9 early 2000-2003 short-gap records (1-30d, 7/9 NIH intramural). Zero records posted after 2006-04-27 fail; outcome=confirmed systematic historical NLM migration corruption.",
+    "Confirmed live CT.gov API v2 status (2026-12-23, lastUpdatePostDate=2018-12-31) unchanged; clinical results in PMID 23426943 unaffected by metadata overwrite; outcome=CONFIRMED_CORRUPTION sustained."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "study-data-structure",
+      "url": "https://clinicaltrials.gov/data-api/about-api/study-data-structure",
+      "title": "Study Data Structure | ClinicalTrials.gov",
+      "relevance": "Official NLM API v2 field definitions stating StudyFirstSubmitDate precedes StudyFirstPostDate by typically a few days."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "23426943",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23426943/",
+      "title": "Phase 2 clinical trial of rapamycin-resistant donor CD4+ Th2/Th1 (T-Rapa) cells after low-intensity allogeneic hematopoietic cell transplantation.",
+      "relevance": "Linked RESULT paper for NCT00074490 (40-patient T-Rapa Phase 2 cohort); confirms active trial from the 2004 era."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "30485832",
+      "url": "https://www.jmir.org/2018/12/e11924/",
+      "title": "Nonpublication Rates and Characteristics of Registered Randomized Clinical Trials in Digital Health: Cross-Sectional Analysis.",
+      "relevance": "JMIR 2018 (PMC6315268, doi:10.2196/11924) illustrating standard meta-research methodology: compares 'study_first_submitted' to 'start_date' to classify prospective vs retrospective registration — demonstrating the misclassification hazard created by overwritten studyFirstSubmitDate values like NCT00074490 (2006-06-19 vs start 2004-01-01, QC 2003-12-12); JMIR 2018 itself covered 2010-2013 completions, so NCT00074490 was not in its sample."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "31234923",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6591874/",
+      "title": "Some data quality issues at ClinicalTrials.gov.",
+      "relevance": "Trials 2019 (doi:10.1186/s13063-019-3408-2) prior-art audit of ClinicalTrials.gov PI/Responsible Party fields; does not document the 2006-2007 NIH batch studyFirstSubmitDate overwrite."
+    },
+    {
+      "source_type": "clinicaltrials",
+      "identifier": "NCT00029354",
+      "url": "https://clinicaltrials.gov/study/NCT00029354",
+      "title": "R115777 to Treat Children With Neurofibromatosis Type 1 and Plexiform Neurofibromas",
+      "relevance": "Independent NIH cohort sibling (canonical NCT00021541) corroborating batch overwrite via web search: First Submitted 2006-06-19, First Submitted QC 2001-07-21, First Posted (Estimated) 2001-07-23."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed systematic NLM/NIH legacy-migration database corruption on live NCT00074490 (alias NCT00077480, NCI protocol 04-C-0055): studyFirstSubmitDate='2006-06-19' falls 917 days after studyFirstPostDate='2003-12-15' (type=ESTIMATED) and 920 days after studyFirstSubmitQcDate='2003-12-12', violating NLM's own StudyFirstSubmitDate <= StudyFirstPostDate semantics. Live API v2 cohort query exposes 27 total records with post<=2005 and submit>=2006: 27/27 are NIH intramural institutes (11 NCI, 4 NHLBI, 4 NINDS, 3 NIH CC, 2 NIDDK, 1 NIDCR, 1 NIAID, 1 NICHD), 27/27 have ESTIMATED post dates 1-3 days after studyFirstSubmitQcDate, 13/27 have nctIdAliases, and 27/27 cluster on batch import dates in June-July 2006 (25 studies, incl. 7 on 2006-06-19) or 2007-07-31 (2 studies)—indicating PRS batch migration overwrote studyFirstSubmitDate while retaining original QC/post timestamps."
+}

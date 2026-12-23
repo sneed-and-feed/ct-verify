@@ -1,0 +1,99 @@
+{
+  "docket_id": "DK-13",
+  "invariant_id": "INV-DUP",
+  "sub_rule": "ae_table_exact_clone",
+  "nct_ids": [
+    "NCT00255151",
+    "NCT00255164"
+  ],
+  "verdict": "DOWNGRADED_PROTOCOL_EXPLAINED",
+  "confidence": "high",
+  "investigator_worker": "inv-4",
+  "red_team_worker": "red-2",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:46Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00255151",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00255164"
+  ],
+  "verbatim_evidence": [
+    "NCT00255151 protocolSection.identificationModule.orgStudyIdInfo: {\"id\": \"T-EE04-087\"}; secondaryIdInfos: [{\"id\": \"U1111-1114-1767\", \"type\": \"REGISTRY\", \"domain\": \"WHO\"}]",
+    "NCT00255164 protocolSection.identificationModule.orgStudyIdInfo: {\"id\": \"T-EE04-086\"}; secondaryIdInfos: [{\"id\": \"U1111-1114-1355\", \"type\": \"REGISTRY\", \"domain\": \"WHO\"}]",
+    "NCT00255151 protocolSection.descriptionModule.detailedDescription: \"Because the development plan for Dexlansoprazole MR formulation was revised, the results of 2 identical studies, T-EE04-086 (NCT00255164) and T-EE04-087 (this study, NCT00255151), were combined and analyzed as a single larger study referred to as study T-EE04-086. A total of 451 subjects were included in the combined analysis: 237 subjects were enrolled into Study T-EE04-086, and 214 subjects were enrolled into Study T-EE04-087.\"",
+    "NCT00255164 protocolSection.descriptionModule.detailedDescription: \"Because the development plan for Dexlansoprazole MR formulation was revised, the results of 2 identical studies, T-EE04-086 (this study, NCT00255164) and T-EE04-087 (NCT00255151), were combined and analyzed as a single larger study referred to as study T-EE04-086. A total of 451 subjects were included in the combined analysis: 237 subjects were enrolled into Study T-EE04-086, and 214 subjects were enrolled into Study T-EE04-087.\"",
+    "Both records share byte-for-byte identical adverseEventsModule (7 seriousEvents + 5 otherEvents = 12 terms, 36 arm-level stats cells; eventGroups: EG000 Placebo QD seriousNumAffected=0/otherNumAffected=7, EG001 Dexlansoprazole MR 60 mg QD seriousNumAffected=2/otherNumAffected=33, EG002 Dexlansoprazole MR 90 mg QD seriousNumAffected=5/otherNumAffected=25) and identical baselineCharacteristicsModule (140/159/152/451).",
+    "Both records list enrollmentInfo: {\"count\": 451, \"type\": \"ACTUAL\"}, nctIdAliases: None, identical studyFirstSubmitDate=\"2005-11-15\", studyFirstPostDate=\"2005-11-17\", resultsFirstSubmitDate=\"2009-02-20\", resultsFirstPostDate=\"2009-08-28\", and lastUpdatePostDate=\"2012-02-03\". NCT00255151 lists 100 US locations and 1 RESULT PMID (19681809); NCT00255164 lists 96 US locations and 3 RESULT PMIDs (19681809, 19735233, 20195905).",
+    "PMID 19681809 abstract: \"Patients (n = 451) with erosive oesophagitis healed in either of two dexlansoprazole MR healing trials randomly received dexlansoprazole MR 60 or 90 mg or placebo once daily in this double-blind trial.\"",
+    "Howden et al. 2009 Materials and Methods (via Ovid snippet for DOI 10.1111/j.1365-2036.2009.04119.x): \"This Phase 3, randomized, double-blind, placebo-controlled, 6-month trial originally consisted of two identical study protocols (ClinicalTrials.gov identifiers NCT00255164 and NCT00255151). Prior to initiation, it was decided to combine the data from these two trials and analyse them as for a single well-powered larger study.\"",
+    "Literature & double-counting audit (lit-2): 0 PubMed/arXiv hits for NCT00255151 or NCT00255164; sole Europe PMC OA hit PMC3209587 (PMID 21844923) is Takeda's pooled placebo-withdrawal analysis; citing 2024 SR/MA PMC10816097 (PMID 38279248) cites Howden et al. 2009 [36] once (0 NCT double-count hits across 34,083-char full text). Peer-reviewed literature avoids 2x double-counting because authors cite PMID 19681809, not the two registry records. However, commercial CT.gov bulk-download aggregator arca.inc (as of Dec 18, 2026) independently displays 'Enrolled: 451' on BOTH NCT00255151 and NCT00255164 pages while omitting detailedDescription's pooling disclosure ('long texts are shortened'), concretely demonstrating the 451+451=902 scraper hazard (kept DOWNGRADED_PROTOCOL_EXPLAINED because arca.inc is a commercial mirror, not a peer-reviewed paper, systematic review, meta-analysis, regulatory doc, or ML benchmark)."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Attempted upgrade to CONFIRMED_CORRUPTION by testing whether NCT00255151 and NCT00255164 are truly distinct protocols with silently copy-pasted results: confirmed distinct orgStudyIdInfo ('T-EE04-087' vs 'T-EE04-086'), distinct WHO UTNs ('U1111-1114-1767' vs 'U1111-1114-1355'), and distinct site footprints (98 vs 96 unique facility+city+zip sites, only 19 overlapping), proving they were two separate protocols; outcome=distinct protocols confirmed.",
+    "Diffed full resultsSection modules byte-for-byte between live JSONs: adverseEventsModule, baselineCharacteristicsModule, moreInfoModule, and participantFlowModule.periods/groups/recruitmentDetails are identical (21 non-zero AE stats rows out of 36 total cells matches inv_dup.py fingerprint). Only capitalization in preAssignmentDetails and minor wording in OM[4].analyses[0..1].pValueComment ('each dexlansoprazole MR dose' vs 'each dose') differ; outcome=matches disclosed single pooled dataset.",
+    "Verified explicit disclosure both on-registry and in publication: detailedDescription on BOTH NCT records discloses combining T-EE04-086 (n=237) and T-EE04-087 (n=214) into a single n=451 analysis, and Ovid/AP&T full text (DOI 10.1111/j.1365-2036.2009.04119.x, PMID 19681809) states verbatim 'Prior to initiation, it was decided to combine the data from these two trials and analyse them as for a single well-powered larger study.'; outcome=DOWNGRADED_PROTOCOL_EXPLAINED sustained (not fabrication/silent clone).",
+    "Evaluated residual downstream hazard: both records list enrollmentInfo.count=451 (ACTUAL) instead of 237/214 and have nctIdAliases=None, creating a real 451+451=902 double-counting trap for naive scrapers/benchmarks; explicitly forwarded to @lit-2 for contamination audit."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "19681809",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19681809/",
+      "title": "Clinical trial: efficacy and safety of dexlansoprazole MR 60 and 90 mg in healed erosive oesophagitis - maintenance of healing and symptom relief.",
+      "relevance": "Primary RESULT paper for both NCT00255151 and NCT00255164; reports the combined n=451 analysis of the two identical protocols."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "19735233",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19735233/",
+      "title": "Safety profile of dexlansoprazole MR, a proton pump inhibitor with a novel dual delayed release formulation: global clinical trial experience.",
+      "relevance": "Pooled Takeda safety publication (n=4270) linked as RESULT on NCT00255164 only."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "20195905",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20195905/",
+      "title": "Validation of the PAGI-SYM and PAGI-QOL among healing and maintenance of erosive esophagitis clinical trial participants.",
+      "relevance": "Pooled PRO validation publication (n=4092) linked as RESULT on NCT00255164 only."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "10.1111/j.1365-2036.2009.04119.x",
+      "url": "https://www.ovid.com/journals/alpt/fulltext/10.1111/j.1365-2036.2009.04119.x~clinical-trial-efficacy-and-safety-of-dexlansoprazole-mr-60",
+      "title": "Clinical trial: efficacy and safety of dexlansoprazole MR 60 and 90 mg in healed erosive oesophagitis - maintenance of healing and symptom relief (Ovid full-text snippet)",
+      "relevance": "Confirms both NCT00255164 and NCT00255151 were combined prior to initiation and analyzed as one study."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "38279248",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10816097/",
+      "title": "The Effect of Dexlansoprazole on Gastroesophageal Reflux Disease: A Systematic Review and Meta-Analysis.",
+      "relevance": "Int J Mol Sci 2024 systematic review & meta-analysis (PMC10816097, doi:10.3390/ijms25021247) citing PMID 19681809 as Howden et al. [36] once (full text verified: 0 hits for NCT00255151/NCT00255164/451/237/214; no double-counting)."
+    },
+    {
+      "source_type": "pubmed",
+      "identifier": "21844923",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3209587/",
+      "title": "Withdrawing PPI therapy after healing esophagitis does not worsen symptoms or cause persistent hypergastrinemia: analysis of dexlansoprazole MR clinical trial data.",
+      "relevance": "Am J Gastroenterol 2011 (PMC3209587, doi:10.1038/ajg.2011.220); sole Europe PMC OA hit for both NCT00255151 and NCT00255164 — sponsor retrospective analysis of placebo cohort (N=287 across trials), not double-counting."
+    },
+    {
+      "source_type": "other",
+      "identifier": "arca-NCT00255151",
+      "url": "https://www.arca.inc/tools/clinical-trial-tracker/NCT00255151",
+      "title": "Dexlansoprazole MR Phase 3 Trial (NCT00255151) | Arca",
+      "relevance": "Commercial ClinicalTrials.gov bulk-download tracker (as of Dec 18, 2026) listing 'with 451 participants enrolled' while omitting detailedDescription pooling disclosure ('long texts are shortened')."
+    },
+    {
+      "source_type": "other",
+      "identifier": "arca-NCT00255164",
+      "url": "https://www.arca.inc/tools/clinical-trial-tracker/NCT00255164",
+      "title": "Dexlansoprazole MR Phase 3 Trial (NCT00255164) | Arca",
+      "relevance": "Commercial ClinicalTrials.gov bulk-download tracker (as of Dec 18, 2026) independently listing 'with 451 participants enrolled' while omitting detailedDescription pooling disclosure (demonstrates real-world 451+451=902 double-counting hazard, though NOT a peer-reviewed paper/benchmark)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Downgraded as protocol-explained intentional pooling, NOT copy-pasted fabrication or accidental duplicate registration. NCT00255164 (T-EE04-086, n=237) and NCT00255151 (T-EE04-087, n=214) were two identical Takeda Phase 3 maintenance protocols whose data were intentionally combined into a single n=451 analysis, explicitly disclosed verbatim in detailedDescription on both CT.gov records and in PMID 19681809. Literature audit (lit-2) found NO double-counting in peer-reviewed syntheses (e.g., 2024 SR/MA PMC10816097 / PMID 38279248 cites Howden et al. 2009 once; sole EPMC OA hit PMC3209587 is Takeda's retrospective withdrawal analysis), because papers cite the single publication PMID 19681809. However, both records independently set enrollmentInfo.count=451 with nctIdAliases=None, and commercial CT.gov bulk-download aggregator arca.inc (Dec 18, 2026) omits detailedDescription while displaying 'Enrolled: 451' separately on both pages — demonstrating the concrete 451+451=902 double-counting hazard for automated scrapers."
+}

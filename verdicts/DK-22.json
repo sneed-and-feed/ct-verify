@@ -1,0 +1,61 @@
+{
+  "docket_id": "DK-22",
+  "invariant_id": "INV-STAT",
+  "sub_rule": "ci_inverted_bounds",
+  "nct_ids": [
+    "NCT00690326"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-6",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:36Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00690326"
+  ],
+  "verbatim_evidence": [
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[2] (title='Glycosylated Haemoglobin(HbA1c)', paramType='MEAN', dispersionType='Standard Deviation', unitOfMeasure='percentage'): OG000 (n=43) value='6.0465' spread='0.6974'; OG001 (n=43) value='6.0881' spread='0.8984'",
+    "resultsSection.outcomeMeasuresModule.outcomeMeasures[2].analyses[0]: {\"groupIds\": [\"OG000\", \"OG001\"], \"nonInferiorityType\": \"SUPERIORITY\", \"pValue\": \"0.811\", \"pValueComment\": \"apriori threshold for statistical significance p\\<0.05\", \"statisticalMethod\": \"t-test, 2 sided\", \"paramType\": \"Mean Difference (Final Values)\", \"paramValue\": \"-0.0416\", \"ciPctValue\": \"95\", \"ciNumSides\": \"TWO_SIDED\", \"ciLowerLimit\": \"0.3049\", \"ciUpperLimit\": \"-0.3881\"}",
+    "Python exact recomputation from raw arm stats (n1=n2=43, mean1=6.0465, sd1=0.6974, mean2=6.0881, sd2=0.8984): diff=-0.0416; Student 2-sided t (df=84): t=-0.2399, SE=0.173439, p=0.8110, 95% CI=[-0.3865, 0.3033]; Welch t (df=79.13): p=0.8111, 95% CI=[-0.3868, 0.3036]. Midpoint of reported [0.3049, -0.3881] is exactly -0.0416 (lower/upper bounds swapped).",
+    "Authors' 2025 paper (Chakkola, Pisharody & Jayakumar, Int J Med Pub Health 2025;15(4):2775-2783, DOI:10.70034/ijmedph.2025.4.496, explicitly citing 'NCT:00690326'), p. 2780 item 3: \"3.t test for Hb A1c-t test after intervention period: After BCC, mean &SD 6.0465;0.6974 Control/comparison group, 6.0881;0.8984. t statistic= -0. 2388.P = 0.8117 CI [-0.3881,0.3047].\"",
+    "Secondary corruption OM[3].analyses[0] (pre-contemplation/action counts [[5,38],[25,18]], Fisher p=9.98e-6): CT.gov reports \"pValue\": \">0.001\" (sign inverted), whereas paper p. 2780 reports \"Grouping variable intervention is significant P<0.001.estimate=3.961, CI [2.596 -5.326]\"",
+    "Secondary corruption protocolSection.referencesModule: 18 unrelated background PMIDs (1981-2024, e.g. 7006392 Richter 1981, 34879977 IDF Atlas, 37301218 Anjana 2023) plus 3 non-PMIDs (incl. 'pacompendium.com') are mis-tagged as type='RESULT', copied from the 2025 paper's bibliography."
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Live OM[2] ('Glycosylated Haemoglobin(HbA1c)', SECONDARY, MEAN, SD, percentage) audit on NCT00690326 JSON: OG000 (n=43) 6.0465±0.6974 vs OG001 (n=43) 6.0881±0.8984; analyses[0] stores paramValue='-0.0416', ciLowerLimit='0.3049', ciUpperLimit='-0.3881', pValue='0.811', TWO_SIDED, 95% CI, SUPERIORITY. No rounding, locale comma, log-scale, or comment explanation can justify ciLowerLimit > ciUpperLimit (gap=0.6930; midpoint=-0.0416 matches paramValue identically).",
+    "Independent Python recomputation from raw arms (n1=n2=43): diff=-0.0416; Student 2-sided t (df=84) SE=0.173439, t=-0.2399, p=0.8110, 95% CI=[-0.3865, 0.3033]; Welch t (df=79.13) p=0.8111, 95% CI=[-0.3868, 0.3036].",
+    "Independent web check of Chakkola et al. (Int J Med Pub Health Dec 2025;15(4):2775-2783, DOI:10.70034/ijmedph.2025.4.496): confirmed paper metadata, HbA1c 'P=0.8117', and Oct 2026 BMC Public Health scoping review ResearchGate listing (416613899). Note: exact 'CI [-0.3881,0.3047]' string did not appear in Google Search's indexed snippet (truncated PDF), so primary proof rests on the mathematically impossible live JSON bounds plus raw arm recomputation.",
+    "Confirmed co-occurring live corruptions: OM[3] ([[5,38],[25,18]], exact Fisher p=9.98e-6) flips sign to pValue='>0.001'; protocolSection.referencesModule holds 22 refs (19 with PMIDs, 3 without incl. 'pacompendium.com'), mis-tagging 18 background references as type='RESULT'.",
+    "Caught Wave 1 inv_stat.py bug: ci_inverted_bounds at line 149 does not prevent fall-through to line 184, causing NCT00690326 to emit a spurious duplicate ci_excludes_null_but_nonsig_p witness.",
+    "[verifier]: Directly browsed Chakkola et al. 2025 public full text on ResearchGate (DOI 10.70034/ijmedph.2025.4.496) and confirmed verbatim p. 2780 item 3 ('3.t test for Hb A1c-t test after intervention period: After BCC, mean &SD 6.0465;0.6974 Control/comparison group, 6.0881;0.8984. t statistic= -0. 2388.P = 0.8117 CI [-0.3881,0.3047].'), item 5 ('Grouping variable intervention is significant P<0. 001.estimate=3.961, CI [2.596 -5.326]'), p. 2776 ('pmc.ncbi.nlm.nih+2'), and year inconsistencies (2006 vs 2015 vs 2016) — resolving red-3/lit-3's truncated-snippet caveat."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "journal_web",
+      "identifier": "10.70034/ijmedph.2025.4.496",
+      "url": "https://www.researchgate.net/publication/399981483_EFFECTIVENESS_OF_'BEHAVIORAL_CHANGE_COMMUNICATION_MODEL'_IN_PROMOTING_PHYSICAL_ACTIVITY_AMONG_FEMALES_WITH_TYPE_2_DIABETES_MELLITUS_A_RANDOMIZED_CONTROLLED_TRIAL",
+      "title": "Effectiveness of 'Behavioral Change Communication Model' in Promoting Physical Activity Among Females with Type 2 Diabetes Mellitus: A Randomized Controlled Trial",
+      "relevance": "Primary trial publication (Int J Med Pub Health 2025;15(4):2775-2783) citing NCT:00690326; reports HbA1c 95% CI in the correct order [-0.3881, 0.3047] (P=0.8117), proving the CT.gov inversion [0.3049, -0.3881] was introduced at registry data entry (results posted 2026-04-15)."
+    },
+    {
+      "source_type": "journal_web",
+      "identifier": "10.1186/s12889-026-30011-w",
+      "url": "https://www.researchgate.net/publication/416613899_Interventions_promoting_healthy_behaviours_for_hypertension_and_diabetes_management_in_South_Asia_a_scoping_review",
+      "title": "Interventions promoting healthy behaviours for hypertension and diabetes management in South Asia: a scoping review",
+      "relevance": "BMC Public Health (Oct 2026) scoping review citing Chakkola et al. 2025 (confirmed via UQ eSpace UQ:a750ffe to search PubMed/Embase/WoS rather than CT.gov results and not pool effectiveness estimates)."
+    },
+    {
+      "source_type": "other",
+      "identifier": "UQ:a750ffe",
+      "url": "https://espace.library.uq.edu.au/view/UQ:a750ffe",
+      "title": "Interventions promoting healthy behaviours for hypertension and diabetes management in South Asia: a scoping review (UQ eSpace metadata)",
+      "relevance": "Authoritative repository record for BMC Public Health (2026-10-22, DOI 10.1186/s12889-026-30011-w) confirming it searched PubMed, Embase.com, and Web of Science Core Collection (to 2026-08-20) — NOT ClinicalTrials.gov results — and mapped trial characteristics rather than pooling effectiveness estimates."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live API v2 data-entry corruption in NCT00690326 (results first posted 2026-04-15, Thiruvananthapuram Medical College): secondary outcome OM[2] 'Glycosylated Haemoglobin(HbA1c)' stores inverted 95% CI bounds ciLowerLimit='0.3049' > ciUpperLimit='-0.3881' (paramValue='-0.0416', pValue='0.811'). Exact 2-sided Student t-test recomputation from raw arms (OG000 6.0465±0.6974 n=43 vs OG001 6.0881±0.8984 n=43) yields diff=-0.0416, p=0.8110, 95% CI=[-0.3865, 0.3033], and the midpoint of [0.3049, -0.3881] is exactly -0.0416. The authors' primary paper (Chakkola et al., Int J Med Pub Health Dec 2025, DOI 10.70034/ijmedph.2025.4.496, citing NCT:00690326; not indexed in PubMed) prints the non-inverted CI [-0.3881, 0.3047] (0.0002 upper-limit transcription discrepancy vs 0.3049). Severe co-occurring registry entry errors found: OM[3] flips ordinal regression p-value sign to '>0.001' (paper: P<0.001; Fisher p=9.98e-6), and 18 unrelated background bibliography PMIDs plus 'pacompendium.com' are mis-tagged type='RESULT'. Also note internal study-year inconsistencies in the 2025 paper (2006 vs 2015 vs 2016) and a leftover 'pmc.ncbi.nlm.nih+2' citation artifact. Lit-3 audit: verified UQ eSpace metadata for the Oct 22, 2026 BMC Public Health scoping review (DOI 10.1186/s12889-026-30011-w), confirming it searched PubMed, Embase.com, and Web of Science (NOT ClinicalTrials.gov) up to 2026-08-20 and did not pool effectiveness estimates (does not ingest the inverted CT.gov CI [0.3049, -0.3881]). PubMed (0 exact NCT hits; Chakkola 2025 not indexed in PubMed), Europe PMC OA (0 exact NCT hits; 0 hits for DOI/Chakkola), arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). Independent verifier directly browsed the public Chakkola et al. 2025 full text on ResearchGate and confirmed verbatim p. 2780 'CI [-0.3881,0.3047]' (P=0.8117) and 'P<0. 001.estimate=3.961, CI [2.596 -5.326]' alongside live Student-t recomputation. Verdict remains CONFIRMED_CORRUPTION."
+}

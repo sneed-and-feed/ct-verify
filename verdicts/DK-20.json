@@ -1,0 +1,86 @@
+{
+  "docket_id": "DK-20",
+  "invariant_id": "INV-SCHEMA",
+  "sub_rule": "results_post_before_submit",
+  "nct_ids": [
+    "NCT00521339"
+  ],
+  "verdict": "CONFIRMED_CORRUPTION",
+  "confidence": "high",
+  "investigator_worker": "inv-5",
+  "red_team_worker": "red-3",
+  "verifier_worker": "verifier",
+  "verifier_status": "APPROVED",
+  "live_api_checked_utc": "2026-12-23T03:02:11Z",
+  "live_api_urls": [
+    "https://clinicaltrials.gov/api/v2/studies/NCT00521339",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00258427",
+    "https://clinicaltrials.gov/api/v2/studies/NCT02314169",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00345579",
+    "https://clinicaltrials.gov/api/v2/studies/NCT00144963"
+  ],
+  "verbatim_evidence": [
+    "NCT00521339 protocolSection.statusModule: \"resultsFirstSubmitDate\": \"2014-10-14\", \"resultsFirstSubmitQcDate\": \"2010-04-30\", \"resultsFirstPostDateStruct\": {\"date\": \"2010-05-27\", \"type\": \"ESTIMATED\"}, \"dispFirstSubmitDate\": \"2010-08-24\", \"dispFirstPostDateStruct\": {\"date\": \"2010-08-27\", \"type\": \"ESTIMATED\"}, \"lastUpdateSubmitDate\": \"2020-04-22\", \"lastUpdatePostDateStruct\": {\"date\": \"2020-05-07\", \"type\": \"ACTUAL\"}.",
+    "Exact date gaps in NCT00521339: resultsFirstSubmitDate (2014-10-14) is 1,601 days AFTER resultsFirstPostDate (2010-05-27) and 1,628 days AFTER resultsFirstSubmitQcDate (2010-04-30); meanwhile resultsFirstPostDate is 27 days after resultsFirstSubmitQcDate (normal QC-to-post delay).",
+    "Sibling NCT00258427 (Masonic Cancer Center, University of Minnesota): resultsFirstSubmitQcDate=\"2011-02-22\", resultsFirstPostDateStruct={\"date\": \"2011-03-23\", \"type\": \"ESTIMATED\"}, resultsFirstSubmitDate=\"2021-09-15\" (3,829d gap).",
+    "Sibling NCT02314169 (National Cancer Institute): resultsFirstSubmitQcDate=\"2018-07-13\", resultsFirstPostDateStruct={\"date\": \"2018-08-07\", \"type\": \"ACTUAL\"}, resultsFirstSubmitDate=\"2026-01-21\" (2,724d gap — active as recently as Jan 2026).",
+    "Sibling NCT00345579 (GlaxoSmithKline): resultsFirstSubmitQcDate=\"2009-04-20\", resultsFirstPostDateStruct={\"date\": \"2009-06-11\", \"type\": \"ESTIMATED\"}, resultsFirstSubmitDate=\"2012-06-15\" (1,100d gap).",
+    "Sibling NCT00144963 (Acrotech Biopharma Inc.): resultsFirstSubmitQcDate=\"2011-12-07\", resultsFirstPostDateStruct={\"date\": \"2012-01-18\", \"type\": \"ESTIMATED\"}, resultsFirstSubmitDate=\"2012-05-11\" (114d gap).",
+    "Linked RESULT PMID 23986162 abstract (J Drugs Dermatol 2013): \"A total of 30 patients were enrolled... Clinicaltrials.gov Identifier: NCT00521339.\" (Note: 31 vs 30 is explained in participantFlow milestones[1] comment: \"1 participant withdrew consent prior to first visit and was excluded from safety population\".)"
+  ],
+  "smt_replayed": "not_applicable",
+  "red_team_falsification_attempts": [
+    "Full live statusModule audit on NCT00521339 and all 4 sibling JSONs in tmp_inv-5/ (NCT00258427, NCT02314169, NCT00345579, NCT00144963): 5/5 show identical inverted ordering resultsFirstSubmitQcDate < resultsFirstPostDate < resultsFirstSubmitDate (114d to 3,829d inversions). Ruled out dispFirstSubmitDate confusion (2010-08-24 in NCT00521339) and legacy 1999-11-04 / pre-2007 FDAAA backfill (NCT02314169 posted ACTUAL 2018-08-07, submit overwritten to 2026-01-21).",
+    "Checked official NLM API v2 Study Data Structure definitions and web search for known errata/release notes: NLM explicitly notes 'Results First Posted with QC Comments' only allows Post to precede QC, NEVER Submit to follow both QC and Post by 1,601-3,829 days. No NLM erratum or release note acknowledging this bug was found.",
+    "Verified via live web search snippet that https://clinicaltrials.gov/study/NCT02314169 publicly displays 'Results First Submitted. 2026-01-21. Results First Submitted that Met QC Criteria. 2018-07-13. Results First Posted. 2018-08-07.' — confirming the inverted date is exposed in NLM's public UI, not just an API export quirk.",
+    "Discovered systemic Wave 1 casing bug in src/ct_verify/invariants/inv_temp.py:56,59: reads uppercase 'studyFirstSubmitQCDate' / 'resultsFirstSubmitQCDate' instead of API v2 mixed-case 'studyFirstSubmitQcDate' / 'resultsFirstSubmitQcDate', causing 0 study_qc_before_submit and 0 results_qc_before_submit hits across ~617K studies in data/db/internal_witnesses.json (vs 17 results_post_before_submit and 50 study_post_before_submit hits).",
+    "Cross-checked linked RESULT PMID 23986162 (2013): confirms results existed before 2014-10-14; N=30 vs CT.gov N=31 is explained verbatim by participantFlow milestone comment ('1 participant withdrew consent prior to first visit and was excluded from safety population')."
+  ],
+  "contamination_hits": [],
+  "literature_sources": [
+    {
+      "source_type": "pubmed",
+      "identifier": "23986162",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23986162/",
+      "title": "Efficacy, tolerability, and pharmacodynamics of apremilast in recalcitrant plaque psoriasis: a phase II open-label study.",
+      "relevance": "Linked RESULT publication (J Drugs Dermatol 2013 Aug;12(8):888-97) citing NCT00521339; confirms study timeline and 30 dosed patients (1 of 31 withdrew pre-dose). Does not mention the NLM timestamp inversion."
+    },
+    {
+      "source_type": "other",
+      "identifier": "clinicaltrials-data-structure",
+      "url": "https://clinicaltrials.gov/data-api/about-api/study-data-structure",
+      "title": "Study Data Structure | ClinicalTrials.gov",
+      "relevance": "Official NLM API v2 field definitions stating ResultsFirstSubmitDate is when summary results are first submitted and ResultsFirstPostDate is when results first become available after QC (noting early availability only for 'Results First Posted with QC Comments', which does not explain Submit > QC > Post by 1,601-3,829 days)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC6591874",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6591874/",
+      "title": "Some data quality issues at ClinicalTrials.gov.",
+      "relevance": "Prior-art CT.gov data quality audit (PMID 31234923, Trials 2019) examining PI/RP metadata defects; does not document resultsFirstPostDate < resultsFirstSubmitDate or NLM overwriting resultsFirstSubmitDate."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC4617780",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4617780/",
+      "title": "Reporting Discrepancies between the ClinicalTrials.gov Results Database and Peer Reviewed Publications.",
+      "relevance": "Prior-art CT.gov results-database audit (Hartung et al., PMID 24687070, Ann Intern Med 2014); does not document the NLM resultsFirstSubmitDate > resultsFirstPostDate timestamp inversion."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC10819567",
+      "url": "https://europepmc.org/articles/PMC10819567",
+      "title": "Phosphodiesterase-4 Inhibition in the Management of Psoriasis.",
+      "relevance": "2023 Pharmaceutics review (PMID 38258034) returned by Europe PMC search for NCT00521339 (summarizes apremilast psoriasis trials; does not reference or ingest the NLM 2014 vs 2010 timestamp inversion)."
+    },
+    {
+      "source_type": "europepmc",
+      "identifier": "PMC5486098",
+      "url": "https://europepmc.org/articles/PMC5486098",
+      "title": "PDE4 Inhibition and Inflammatory Bowel Disease: A Novel Therapeutic Avenue.",
+      "relevance": "2017 IJMS review (PMID 28617319) returned by Europe PMC search for NCT00521339 (background PDE4 overview; does not mention the timestamp inversion)."
+    }
+  ],
+  "regression_test_needed": null,
+  "summary": "Confirmed live systematic NLM ClinicalTrials.gov submission-pipeline timestamp corruption in NCT00521339 (Amgen/Celgene, apremilast CC-10004-PSOR-004). Although NLM defines resultsFirstSubmitDate as the date results are first submitted, live API v2 JSON shows resultsFirstSubmitQcDate=2010-04-30 and resultsFirstPostDate=2010-05-27 (a normal 27-day QC-to-post gap), while resultsFirstSubmitDate=2014-10-14 — 1,601 days after posting and 1,628 days after QC acceptance (also violating results_qc_before_submit). This is NOT an isolated sponsor typo or legacy 1999 backfill: Wave 1 internal_witnesses.json contains 17 results_post_before_submit records spanning diverse academic, NIH, and industry sponsors, and live verification of 4 additional siblings (NCT00258427, NCT02314169, NCT00345579, NCT00144963) reveals the exact same broken ordering (resultsFirstSubmitQcDate < resultsFirstPostDate < resultsFirstSubmitDate) in 5/5 sampled studies — including NCT02314169 (NCI, posted ACTUAL 2018-08-07) whose resultsFirstSubmitDate was overwritten to 2026-01-21 (2,724d inversion). Consistent with an active NLM PRS bug overwriting resultsFirstSubmitDate on later re-submissions or record transfers; any FDAAA compliance / timeliness audit using resultsFirstSubmitDate is silently corrupted. Note that the linked RESULT PMID 23986162's N=30 vs CT.gov N=31 is legitimately explained by 1 pre-dose consent withdrawal. Lit-3 prior-art & contamination audit: searched NLM API v2 documentation, PubMed CT.gov audit literature (15 titled audits incl. PMID 24687070/PMC4617780, PMID 31234923/PMC6591874, PMID 32755266, PMID 29025842, PMID 36962222, PMID 39189062, PMID 41254018), Europe PMC OA (2 hits: PMC10819567, PMC5486098), PubMed (1 hit: PMID 23986162, 54 EPMC citations), arXiv (0 hits via API and web), and FDA/Cochrane/GitHub/HuggingFace (0 hits). No prior publication or NLM erratum documents the QC < Post < Submit timestamp inversion; verdict remains CONFIRMED_CORRUPTION."
+}
